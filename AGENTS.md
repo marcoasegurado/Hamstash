@@ -1,5 +1,170 @@
-# OpenCode entry point
+# AGENTS.md — Hamstash
+ 
+Instructions for the AI coding agent (Opencode). Read this file and `PLAN.md` before doing anything.
+ 
+## 1. Project
+ 
+**Hamstash** is a free Android (and iPhone-compatible) expense and allowance tracker, built as a practice project.
+The user logs in, records expenses and income, and sees how much of their allowance is left until the next one.
+ 
+- Platform: mobile app (Expo / React Native). Tested on an **Android phone** with Expo Go.
+- Currency: **Philippine peso (₱) only**. Format as `₱1,250.00` (use `Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })`).
+- Data is **synced online** (Supabase). Login is **email + password only**.
+- Everything must stay **free** (free tiers only) and live on **GitHub**.
+### Version 1 features
+- Email + password sign up, login, logout
+- Add / edit / delete expenses and income (amount, category, date, note)
+- Default categories + custom categories (add, edit, delete)
+- Allowance tracker: user enters allowance amount and next allowance date; app shows allowance left and days to go
+- Screens: Login, Sign up, Home, Add transaction, History, Categories, Settings
+### Out of scope for v1 (do NOT build unless asked)
+Monthly budget warnings, charts/reports, receipt photos, Google sign-in, offline mode, multiple currencies, push notifications.
+ 
+## 2. Tech stack
+ 
+| Area | Choice |
+|---|---|
+| App | Expo (latest SDK), React Native, **TypeScript (strict)** |
+| Navigation | `expo-router` (file-based), bottom tabs: Home, History, Categories, Settings |
+| Backend | **Supabase** (Auth + Postgres) via `@supabase/supabase-js` |
+| Session storage | `@react-native-async-storage/async-storage` |
+| Animations | `react-native-reanimated` (Lottie only if asked) |
+| Icons | `lucide-react-native` + `react-native-svg` |
+| Font | **Inter** via `@expo-google-fonts/inter` (Regular, Medium, SemiBold, Bold) |
+| Gestures | `react-native-gesture-handler` (swipe to delete) |
+| Date picking | `@react-native-community/datetimepicker` |
+ 
+Ask before adding any library that is not listed here.
+ 
+## 3. Design reference (Figma MCP)
+ 
+**Always match the Figma design.** Use the Figma MCP tools in Opencode to read the design before building each screen.
+ 
+- File: https://www.figma.com/design/1mN976aYTk6iNMi00rhAtV/Hamstash-UI?t=XtM5pRidQBhef5hr-0
+- `fileKey`: `1mN976aYTk6iNMi00rhAtV`
+| Screen | Node ID | Status |
+|---|---|---|
+| Login | `1:2` | Designed |
+| Sign up | `2:2` | Designed |
+| Home | `4:2` | Designed |
+| Add transaction | `27:2` | Designed |
+| History | `31:2` | Designed |
+| Categories | `33:2` | Designed |
+| Settings | `34:2` | Designed |
+| Hamster mascot (inside Login) | `1:16` | Designed |
 
-OpenCode automatically discovers `AGENTS.md` (plural). Read and follow `AGENT.md` and `PLAN.md` in the project root before inspecting, editing, or generating project files.
+**Component library** (reuse these instead of redrawing):
 
-`AGENT.md` contains the full Hamstash project instructions, technical constraints, Figma reference, security requirements, and workflow rules. `PLAN.md` is the ordered implementation checklist. Follow the approval gates in both files.
+| Asset | Node ID |
+|---|---|
+| Mascot / Character (Happy, Excited, Thinking) | `25:150` |
+| Mascot / Avatar (Primary, Lavender, Cream) | `25:281` |
+| Brand / App Icon (Primary, Simple, Light) | `25:182` |
+| Brand / Icon (Savings, History, Coin, Sparkle, Paw, Crown, Add) | `25:210` |
+| Brand / Logo & Marks | `25:238` |
+| Mascot & brand exploration board | `10:2` (reference only — do not copy) |
+ 
+How to use it:
+1. Call `get_design_context` with `fileKey` and the screen's `nodeId` (and a screenshot) before writing the screen.
+2. The reference code Figma returns is a **reference only**. Rewrite it as React Native (`StyleSheet`, `View`, `Text`, `Pressable`). No web/Tailwind/HTML output.
+3. All Version 1 screens are designed. If a new screen is needed and has no node, **stop and tell Marco** so he can design it first. If he says to continue, copy the style of the Home screen.
+4. The hamster mascot: export it from Figma node `1:16` (SVG or PNG) into `assets/`, or rebuild with `react-native-svg`. Do not redraw it from scratch by eye. For larger mascot use, prefer the `Mascot / Character` component at `25:150`.
+5. Do not change the design (colors, spacing, layout) without asking.
+
+**Open design questions (do not guess — ask Marco):**
+
+These are places where the designs disagree with the rules in this file. Until Marco decides, treat them as unresolved.
+
+1. **Category name:** the design shows `Fun`; section 5 lists `Entertainment`. Which is correct?
+2. **History times:** History displays times (`Food · 12:30 PM`), but `transactions.date` has no time and Add transaction has no time picker. Decide: drop the time, add a time column + picker, or use `created_at`.
+3. **History extras:** filter pills (`All / Expenses / Income`), month navigator, search icon, and per-day totals are in the design but not in section 6. Confirm they are in scope.
+4. **Change password:** Settings shows it, but it is not in the Version 1 feature list. Confirm whether it is in scope.
+5. **Default categories:** section 5 says defaults are editable and deletable, but the Categories design only shows edit/delete on custom categories. Confirm the intended behavior.
+6. **Money formatting:** Home summary cards show `₱2,000` (no decimals) while section 1 requires `₱1,250.00`. Confirm whether summary cards use compact formatting.
+7. **Forgot password:** Login links to it, but no screen is designed and it is not in scope.
+
+## 4. Design tokens
+ 
+Put these in `src/theme/` (`colors.ts`, `spacing.ts`, `typography.ts`). Never hardcode hex values in screens.
+ 
+**Colors**
+| Token | Hex | Use |
+|---|---|---|
+| primary | `#7C3AED` | buttons, links, active tab, progress fill |
+| primaryDark | `#4C1D95` | amounts, labels |
+| primarySoft | `#8B5CF6` / `#A78BFA` | decorative circles |
+| text | `#1F1147` | main text |
+| textMuted | `#6B6490` | secondary text |
+| placeholder | `#9A90C4` | placeholders, inactive tab |
+| background | `#F5F3FF` | screen background (inside app) |
+| inputBg | `#F5F3FF` | input fields |
+| border | `#DDD6FE` | input border |
+| pill | `#EDE9FE` | chips, progress track, row border |
+| white | `#FFFFFF` | cards |
+| expense | `#E11D48` | expense amounts (tint `#FFE4E6`) |
+| income | `#16A34A` | income amounts (tint `#DCFCE7`) |
+| coin | `#FBBF24` / `#F59E0B` | coin decoration |
+| hamster | `#F9C784` (fur), `#F9A8D4` / `#F472B6` (pink) | mascot |
+ 
+**Default category colors (tint / icon):** Food `#FFEDD5` / `#EA580C`, Transport `#DBEAFE` / `#2563EB`, School `#FCE7F3` / `#DB2777`.
+ 
+**Shape and spacing**
+- Design frame: 360 × 800 (Android). Use flexible layouts; do not hardcode widths.
+- Radii: big cards 28, auth card top corners 36, inputs and buttons 16, list rows 18, pills 20.
+- Input / button height: 56. Screen padding: 24 on auth screens, 20 on Home.
+- Shadows: cards get a soft purple shadow; the primary button has a purple glow.
+**Typography (Inter):** title 28 Bold, amount 38 Bold, section title 16 Bold, body 14–15 Regular/Medium, label 13 Medium, caption 12.
+ 
+**Icons:** Lucide, 20–22 px, stroke 2.
+ 
+## 5. Data model (Supabase)
+ 
+All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid not null references auth.users(id) on delete cascade`, and `created_at timestamptz default now()`.
+ 
+- `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`
+- `transactions`: `type text check (type in ('expense','income'))`, `amount numeric(12,2) check (amount > 0)`, `category_id uuid references categories(id) on delete set null`, `date date`, `note text`
+- `allowances`: `amount numeric(12,2)`, `received_date date`, `next_date date` (the **latest** row is the current allowance)
+**Security rules (mandatory)**
+- Row Level Security **enabled on every table**.
+- Policies: a user can select / insert / update / delete only rows where `user_id = auth.uid()`.
+- Only the **anon key** goes in the app. The **service role key must never** be in the app or in Git.
+- Keys live in `.env` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`). `.env` is in `.gitignore`. Commit a `.env.example` instead.
+**Default categories** (created for each new user, editable and deletable): Food, Transport, School, Load/Data, Shopping, Entertainment, Others.
+ 
+## 6. Business rules
+ 
+- **Allowance left** = current allowance amount − sum of expenses with `date >= received_date`.
+- **Days to go** = `next_date` − today (show "Today" at 0, and handle past dates gracefully).
+- **Progress bar** = spent ÷ allowance amount, capped at 100%.
+- Income and Expenses cards on Home show totals for the current allowance period.
+- Home shows the 3 most recent transactions; "See all" opens History.
+- History groups by date; swipe left to delete (with confirmation); tap to edit.
+- Never allow zero or negative amounts. Validate every form and show friendly error messages.
+## 7. Code conventions
+ 
+- Folders: `app/` (routes), `src/components/`, `src/theme/`, `src/lib/` (Supabase client, formatters), `src/hooks/`, `src/types/`, `assets/`.
+- TypeScript strict. No `any`. Generate Supabase types if possible.
+- One component per file, small and reusable (Button, Input, Card, TransactionRow, CategoryChip, etc.).
+- Keep data access in `src/lib/` or hooks, not inside screens.
+- Handle loading, empty, and error states on every screen.
+- Keep animations subtle and smooth (Reanimated). Do not make animations block the UI.
+- Comments only where the code is not obvious.
+## 8. Workflow rules for the agent
+ 
+1. **Work one step of `PLAN.md` at a time.** Do not jump ahead.
+2. Before coding a screen, read its Figma node (section 3).
+3. After each step: say what you changed, how to run and test it (`npx expo start`, scan the QR code with Expo Go on Android), then **stop and wait for Marco's confirmation**.
+4. When a step is confirmed, tick its checkbox in `PLAN.md`.
+5. Make small Git commits with clear messages (`feat: add login screen`, `fix: ...`). Never commit secrets, `.env`, or `node_modules`.
+6. Marco is a student learning to build apps with AI. Briefly explain new concepts in plain language, and keep explanations short.
+7. If something is unclear or the design is missing, **ask one question** instead of guessing.
+8. If a command or build fails, show the exact error and fix the root cause. Do not hide or skip errors.
+9. Stay free: no paid services, no paid APIs.
+## 9. Commands
+ 
+```bash
+npm install            # install dependencies
+npx expo start         # run the app (scan the QR code with Expo Go)
+npx tsc --noEmit       # type check
+```
+ 
