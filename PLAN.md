@@ -25,11 +25,11 @@ Where the designs disagree with `AGENTS.md`, Marco's decisions are recorded in `
 ---
  
 ## Step 1 — Project setup
-- [ ] Create the Expo project: `npx create-expo-app@latest hamstash --template` (TypeScript, expo-router)
-- [ ] Run `npx expo start` and open the app on the Android phone with Expo Go
-- [ ] Create a GitHub repo, add `.gitignore` (include `.env`), and push the first commit
-- [ ] Add `AGENTS.md` and `PLAN.md` to the repo root
-**Done when:** the starter app opens on the phone and the repo is on GitHub.
+- [x] Create the Expo project: `npx create-expo-app@latest hamstash --template` (TypeScript, expo-router)
+- [x] Run `npx expo start` and open the app on the Android phone with Expo Go
+- [x] Create a GitHub repo, add `.gitignore` (include `.env`), and push the first commit
+- [x] Add `AGENTS.md` and `PLAN.md` to the repo root
+**Done when:** the starter app opens on the phone and the repo is on GitHub. ✅
  
 ## Step 2 — Supabase setup (Marco does this with guidance)
 - [ ] Create a free Supabase project
