@@ -71,9 +71,9 @@ Figma: Login `1:2`, Sign up `2:2`
  
 ## Step 7 — Categories screen
 Figma: Categories `33:2`
-- [ ] Categories screen: default + custom categories with icons and colors
-- [ ] Add, edit, and delete **all** categories (default and custom)
-**Done when:** the screen matches the design and changes persist.
+- [x] Categories screen: default + custom categories with icons and colors
+- [x] Add, edit, and delete **all** categories (default and custom)
+**Done when:** the screen matches the design and changes persist. ✅
  
 ## Step 8 — Add transaction
 Figma: Add transaction `27:2`
