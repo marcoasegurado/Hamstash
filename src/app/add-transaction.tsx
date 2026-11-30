@@ -52,12 +52,14 @@ export default function AddTransactionScreen() {
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Pick the first category once they load, and recover if the selected one
-  // disappears (for example, it was deleted on the Categories tab).
+  // Expenses need a category, so preselect the first one and recover if the
+  // selected category disappears (for example, it was deleted on the
+  // Categories tab). Income can be saved without a category.
   useEffect(() => {
+    if (type !== 'expense') return;
     if (categoryId && categories.some((category) => category.id === categoryId)) return;
     setCategoryId(categories[0]?.id ?? null);
-  }, [categories, categoryId]);
+  }, [categories, categoryId, type]);
 
   function goBack() {
     if (router.canGoBack()) {
@@ -151,7 +153,10 @@ export default function AddTransactionScreen() {
 
         <View style={styles.categorySection}>
           <View style={styles.categoryHeader}>
-            <Text style={styles.categoryTitle}>Category</Text>
+            <View style={styles.categoryTitleRow}>
+              <Text style={styles.categoryTitle}>Category</Text>
+              {type === 'income' ? <Text style={styles.optional}>Optional</Text> : null}
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Manage categories"
@@ -175,13 +180,20 @@ export default function AddTransactionScreen() {
                     category={category}
                     isSelected={category.id === categoryId}
                     onPress={(selected) => {
-                      setCategoryId(selected.id);
+                      // Income categories are optional, so tapping the
+                      // selected chip again clears it.
+                      const isClearing = type === 'income' && selected.id === categoryId;
+                      setCategoryId(isClearing ? null : selected.id);
                       setError(null);
                     }}
                   />
                 ))}
                 <NewCategoryChip onPress={() => setShowCategoryForm(true)} />
               </View>
+
+              {type === 'income' ? (
+                <Text style={styles.hint}>Optional — tap a selected category to clear it.</Text>
+              ) : null}
 
               {categoriesError && categories.length === 0 ? (
                 <View style={styles.categoriesError}>
@@ -292,11 +304,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  categoryTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   categoryTitle: {
     fontFamily: fonts.bold,
     fontSize: 15,
     lineHeight: 21,
     color: colors.text,
+  },
+  optional: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    overflow: 'hidden',
+    borderRadius: radii.pill,
+    backgroundColor: colors.pill,
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    lineHeight: 16,
+    color: colors.textMuted,
   },
   manage: {
     fontFamily: fonts.semiBold,
@@ -318,6 +346,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 18,
+    color: colors.textMuted,
+  },
+  hint: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.textMuted,
   },
   categoriesError: {

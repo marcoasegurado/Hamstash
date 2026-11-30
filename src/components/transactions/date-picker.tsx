@@ -34,12 +34,11 @@ export function TransactionDatePicker({
         value={value}
         mode="date"
         display="default"
-        onChange={(event, selected) => {
+        onValueChange={(_event, selected) => {
+          onChange(selected);
           onClose();
-          if (event.type === 'set' && selected) {
-            onChange(selected);
-          }
         }}
+        onDismiss={onClose}
       />
     );
   }
@@ -67,7 +66,7 @@ export function TransactionDatePicker({
             value={draft}
             mode="date"
             display="spinner"
-            onChange={(_event, selected) => {
+            onValueChange={(_event, selected) => {
               if (selected) setDraft(selected);
             }}
           />
