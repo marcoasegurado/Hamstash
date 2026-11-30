@@ -1,0 +1,104 @@
+/**
+ * Hand-written Supabase types for the tables in supabase/migrations.
+ * Regenerate with `supabase gen types typescript` once the schema changes.
+ */
+export type Database = {
+  public: {
+    Tables: {
+      allowances: {
+        Row: {
+          id: string;
+          user_id: string;
+          created_at: string;
+          amount: number;
+          received_date: string;
+          next_date: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          created_at?: string;
+          amount: number;
+          received_date: string;
+          next_date: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          created_at?: string;
+          amount?: number;
+          received_date?: string;
+          next_date?: string;
+        };
+        Relationships: [];
+      };
+      transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          created_at: string;
+          type: 'expense' | 'income';
+          amount: number;
+          category_id: string | null;
+          date: string;
+          note: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          created_at?: string;
+          type: 'expense' | 'income';
+          amount: number;
+          category_id?: string | null;
+          date: string;
+          note?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          created_at?: string;
+          type?: 'expense' | 'income';
+          amount?: number;
+          category_id?: string | null;
+          date?: string;
+          note?: string | null;
+        };
+        Relationships: [];
+      };
+      categories: {
+        Row: {
+          id: string;
+          user_id: string;
+          created_at: string;
+          name: string;
+          icon: string | null;
+          color: string | null;
+          is_default: boolean;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          created_at?: string;
+          name: string;
+          icon?: string | null;
+          color?: string | null;
+          is_default?: boolean;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          created_at?: string;
+          name?: string;
+          icon?: string | null;
+          color?: string | null;
+          is_default?: boolean;
+        };
+        Relationships: [];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: { [_ in never]: never };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
