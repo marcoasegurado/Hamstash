@@ -14,6 +14,14 @@ export const colors = {
   border: '#DDD6FE',
   pill: '#EDE9FE',
   white: '#FFFFFF',
+  whiteSoft: 'rgba(255, 255, 255, 0.8)',
+  whiteMuted: 'rgba(255, 255, 255, 0.6)',
+  whiteGhost: 'rgba(255, 255, 255, 0.2)',
+  overlay: 'rgba(31, 17, 71, 0.45)',
+
+  waveLight: '#BFA8FF',
+  waveStroke: '#D7C8FF',
+  waveDeep: '#5B21B6',
 
   expense: '#E11D48',
   expenseTint: '#FFE4E6',

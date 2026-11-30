@@ -2,7 +2,9 @@
 export const spacing = {
   xxs: 2,
   xs: 4,
+  micro: 6,
   sm: 8,
+  tight: 10,
   md: 12,
   lg: 16,
   xl: 20,
