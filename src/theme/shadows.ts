@@ -29,6 +29,15 @@ export const shadows = {
       shadowRadius: 8,
     },
   }),
+  button: Platform.select<ViewStyle>({
+    android: { elevation: 8 },
+    default: {
+      shadowColor: '#7C3AED',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.4,
+      shadowRadius: 8,
+    },
+  }),
   fab: Platform.select<ViewStyle>({
     android: { elevation: 20 },
     default: {

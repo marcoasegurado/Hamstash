@@ -13,11 +13,12 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { useAuthRedirect } from '@/hooks/use-auth-redirect';
 import { colors } from '@/theme';
 
 // With two top-level groups Expo Router would otherwise pick (auth) as the
-// first screen on a cold start. Pin the app to the tabs until Step 4 adds
-// session-based redirects.
+// first screen on a cold start.
 export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
@@ -25,38 +26,53 @@ export const unstable_settings = {
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function RootNavigator() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  const { isLoading } = useAuth();
+  const isReady = (fontsLoaded || fontError !== null) && !isLoading;
+
+  // Wait for the saved session before deciding where to send the user.
+  useAuthRedirect(isReady);
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (isReady) {
       void SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [isReady]);
 
-  if (!fontsLoaded && !fontError) {
+  if (!isReady) {
     return null;
   }
 
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <SafeAreaProvider>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}>
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="add-transaction" options={{ presentation: 'modal' }} />
-        </Stack>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="add-transaction" options={{ presentation: 'modal' }} />
+      </Stack>
+    </>
   );
 }
 

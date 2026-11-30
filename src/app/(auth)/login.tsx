@@ -1,24 +1,130 @@
 import { Link } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, spacing } from '@/theme';
+import { AuthHeader } from '@/components/auth/auth-header';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/use-auth';
+import { isValidEmail } from '@/lib/validation';
+import { colors, fonts, radii, spacing, typography } from '@/theme';
 
-/** Placeholder — the real Login screen is Step 4. */
 export default function LoginScreen() {
+  const { signIn } = useAuth();
+  const insets = useSafeAreaInsets();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit() {
+    if (isSubmitting) return;
+
+    setError(null);
+
+    if (!email.trim()) {
+      setError('Enter your email address.');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError('Enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setError('Enter your password.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await signIn(email, password);
+    setIsSubmitting(false);
+
+    if (result.error) {
+      setError(result.error);
+    }
+    // On success the auth listener moves the user to the tabs.
+  }
+
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe}>
-        <Text style={styles.brand}>Hamstash</Text>
-        <Text style={styles.note}>Login screen comes in Step 4.</Text>
-        <Link href="/signup" style={styles.link}>
-          Go to Sign up
-        </Link>
-        <Link href="/" style={styles.link}>
-          Preview tabs
-        </Link>
-      </SafeAreaView>
-    </View>
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}>
+        <AuthHeader />
+
+        <View style={[styles.card, { paddingBottom: insets.bottom + spacing.xxl }]}>
+          <View style={styles.heading}>
+            <Text style={styles.title}>Welcome back!</Text>
+            <Text style={styles.subtitle}>See how much allowance you have left.</Text>
+          </View>
+
+          <Input
+            label="Email"
+            icon={Mail}
+            value={email}
+            onChangeText={(value) => {
+              setEmail(value);
+              setError(null);
+            }}
+            placeholder="you@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+          />
+
+          <Input
+            label="Password"
+            icon={Lock}
+            isPassword
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              setError(null);
+            }}
+            placeholder="••••••••"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="done"
+            onSubmitEditing={handleSubmit}
+          />
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <Button
+            label="Log in"
+            onPress={handleSubmit}
+            loading={isSubmitting}
+            rightIcon={<ArrowRight size={18} color={colors.white} strokeWidth={2.25} />}
+          />
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Don’t have an account?</Text>
+            <Link href="/signup" style={styles.footerLink}>
+              Sign up
+            </Link>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -27,28 +133,52 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.primary,
   },
-  safe: {
-    flex: 1,
+  content: {
+    flexGrow: 1,
+  },
+  card: {
+    flexGrow: 1,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.giant + spacing.sm,
+    gap: spacing.xl,
+  },
+  heading: {
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    gap: spacing.md,
+    gap: 6,
   },
-  brand: {
-    fontFamily: fonts.bold,
-    fontSize: 32,
-    color: colors.white,
-  },
-  note: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.85)',
+  title: {
+    ...typography.title,
     textAlign: 'center',
   },
-  link: {
+  subtitle: {
+    ...typography.bodySmall,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  error: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.expense,
+  },
+  footer: {
+    marginTop: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingTop: spacing.lg,
+  },
+  footerText: {
+    ...typography.bodySmall,
+    color: colors.textMuted,
+  },
+  footerLink: {
     fontFamily: fonts.semiBold,
-    fontSize: 15,
-    color: colors.white,
-    textDecorationLine: 'underline',
+    fontSize: 14,
+    color: colors.primary,
   },
 });
