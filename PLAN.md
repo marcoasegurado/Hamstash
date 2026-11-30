@@ -42,12 +42,12 @@ Where the designs disagree with `AGENTS.md`, Marco's decisions are recorded in `
 **Done when:** tables exist, RLS is on, a test insert as a logged-in user works, and a second account cannot see or touch it. ✅
  
 ## Step 3 — Theme and navigation
-- [ ] Add theme files (`colors`, `spacing`, `typography`) from the tokens in `AGENTS.md`
-- [ ] Load the Inter font
-- [ ] Set up routes: auth group (Login, Sign up) and tabs (Home, History, Categories, Settings)
-- [ ] Build the custom bottom navigation with the floating **+** button (see Home, node `4:2`)
-- [ ] Add the Supabase client in `src/lib/supabase.ts`
-**Done when:** you can move between placeholder tabs and the + button is in place.
+- [x] Add theme files (`colors`, `spacing`, `typography`) from the tokens in `AGENTS.md`
+- [x] Load the Inter font
+- [x] Set up routes: auth group (Login, Sign up) and tabs (Home, History, Categories, Settings)
+- [x] Build the custom bottom navigation with the floating **+** button (see Home, node `4:2`)
+- [x] Add the Supabase client in `src/lib/supabase.ts`
+**Done when:** you can move between placeholder tabs and the + button is in place. ✅
  
 ## Step 4 — Login and Sign up
 Figma: Login `1:2`, Sign up `2:2`
