@@ -51,13 +51,13 @@ Where the designs disagree with `AGENTS.md`, Marco's decisions are recorded in `
  
 ## Step 4 — Login and Sign up
 Figma: Login `1:2`, Sign up `2:2`
-- [ ] Reusable `Input` and `Button` components
-- [ ] Login screen (email + password, show/hide password, error messages). Omit the "Forgot password?" link — out of scope for v1.
-- [ ] Sign up screen (email, password, confirm password, validation)
-- [ ] Hamster mascot asset exported from node `1:16`
-- [ ] Session handling: stay logged in; redirect to tabs when logged in and to Login when not
-- [ ] Logout action (temporary button is fine until Settings)
-**Done when:** you can sign up, log out, log in, and the session survives closing the app.
+- [x] Reusable `Input` and `Button` components
+- [x] Login screen (email + password, show/hide password, error messages). Omit the "Forgot password?" link — out of scope for v1.
+- [x] Sign up screen (email, password, confirm password, validation)
+- [x] Hamster mascot asset exported from node `1:16`
+- [x] Session handling: stay logged in; redirect to tabs when logged in and to Login when not
+- [x] Logout action (temporary button is fine until Settings)
+**Done when:** you can sign up, log out, log in, and the session survives closing the app. ✅
  
 ## Step 5 — Allowance setup data layer
 - [ ] Hook to read and save the current allowance (amount, received date, next date)
