@@ -25,6 +25,7 @@ export const colors = {
   coinText: '#B45309',
 
   hamsterFur: '#F9C784',
+  hamsterPawOutline: '#E09A4A',
   hamsterPink: '#F9A8D4',
   hamsterPinkDark: '#F472B6',
 } as const;

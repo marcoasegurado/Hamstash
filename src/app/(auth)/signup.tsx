@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AuthDecorations } from '@/components/auth/auth-decorations';
 import { AuthHeader } from '@/components/auth/auth-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -153,6 +154,8 @@ export default function SignUpScreen() {
             </Link>
           </View>
         </View>
+
+        <AuthDecorations />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts } from '@/theme';
 
 const wave = require('@/assets/images/auth/header-wave.png');
-const mascot = require('@/assets/images/auth/mascot.png');
-const paw = require('@/assets/images/auth/paw.png');
 
 type CoinProps = {
   size: number;
@@ -51,13 +49,6 @@ export function AuthHeader() {
       <Sparkle size={16} color={colors.white} fill={colors.white} style={styles.sparkleOne} />
       <Sparkle size={12} color={colors.white} fill={colors.white} style={styles.sparkleTwo} />
       <Sparkle size={10} color={colors.white} fill={colors.white} style={styles.sparkleThree} />
-
-      <View style={styles.paws}>
-        <Image source={paw} style={styles.paw} resizeMode="contain" />
-        <Image source={paw} style={styles.paw} resizeMode="contain" />
-      </View>
-
-      <Image source={mascot} style={styles.mascot} resizeMode="contain" />
     </View>
   );
 }
@@ -67,7 +58,6 @@ const styles = StyleSheet.create({
     height: 210,
     position: 'relative',
     justifyContent: 'flex-end',
-    zIndex: 2,
   },
   wave: {
     position: 'absolute',
@@ -110,25 +100,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 170,
     left: 60,
-  },
-  paws: {
-    position: 'absolute',
-    bottom: -11,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  paw: {
-    width: 30,
-    height: 22,
-  },
-  mascot: {
-    position: 'absolute',
-    bottom: -10,
-    alignSelf: 'center',
-    width: 140,
-    height: 132,
   },
 });
