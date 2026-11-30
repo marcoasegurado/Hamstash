@@ -1,6 +1,6 @@
 import { Check, StickyNote } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -25,13 +25,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useTransactions } from '@/hooks/use-transactions';
-import { toDateOnly } from '@/lib/allowance';
+import { toDateOnly, parseDateOnly } from '@/lib/allowance';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
 export default function AddTransactionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const isEditing = Boolean(id);
 
   const {
     categories,
@@ -41,7 +43,7 @@ export default function AddTransactionScreen() {
     addCategory,
     refetch: refetchCategories,
   } = useCategories();
-  const { addTransaction, isSaving } = useTransactions();
+  const { addTransaction, updateTransaction, getTransaction, isSaving } = useTransactions();
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState('');
@@ -51,15 +53,48 @@ export default function AddTransactionScreen() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isLoadingTransaction, setIsLoadingTransaction] = useState(isEditing);
+  const [loadFailed, setLoadFailed] = useState<string | null>(null);
 
-  // Expenses need a category, so preselect the first one and recover if the
-  // selected category disappears (for example, it was deleted on the
+  // Editing: load the existing transaction and fill the form once.
+  useEffect(() => {
+    if (!id) return;
+
+    let isActive = true;
+    setIsLoadingTransaction(true);
+    setLoadFailed(null);
+
+    void getTransaction(id).then((result) => {
+      if (!isActive) return;
+
+      if (result.error || !result.transaction) {
+        setLoadFailed(result.error ?? 'That transaction could not be found.');
+        setIsLoadingTransaction(false);
+        return;
+      }
+
+      const transaction = result.transaction;
+      setType(transaction.type);
+      setAmount(Number(transaction.amount).toFixed(2));
+      setCategoryId(transaction.category_id);
+      setDate(parseDateOnly(transaction.date));
+      setNote(transaction.note ?? '');
+      setIsLoadingTransaction(false);
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, [id, getTransaction]);
+
+  // New expenses need a category, so preselect the first one and recover if
+  // the selected category disappears (for example, it was deleted on the
   // Categories tab). Income can be saved without a category.
   useEffect(() => {
-    if (type !== 'expense') return;
+    if (isEditing || type !== 'expense') return;
     if (categoryId && categories.some((category) => category.id === categoryId)) return;
     setCategoryId(categories[0]?.id ?? null);
-  }, [categories, categoryId, type]);
+  }, [categories, categoryId, type, isEditing]);
 
   function goBack() {
     if (router.canGoBack()) {
@@ -70,7 +105,7 @@ export default function AddTransactionScreen() {
   }
 
   async function handleSave() {
-    if (isSaving) return;
+    if (isSaving || isLoadingTransaction) return;
 
     setError(null);
 
@@ -89,13 +124,16 @@ export default function AddTransactionScreen() {
       return;
     }
 
-    const result = await addTransaction({
+    const input = {
       type,
       amount: parsedAmount,
       categoryId,
       date: toDateOnly(date),
       note: note.trim() ? note.trim() : null,
-    });
+    };
+
+    const result =
+      isEditing && id ? await updateTransaction(id, input) : await addTransaction(input);
 
     if (result.error) {
       setError(result.error);
@@ -113,19 +151,42 @@ export default function AddTransactionScreen() {
     return result;
   }
 
+  const saveLabel = isEditing
+    ? 'Save changes'
+    : type === 'expense'
+      ? 'Save expense'
+      : 'Save income';
+
   return (
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
 
-      <AddTransactionHeader onBack={goBack} />
+      <AddTransactionHeader
+        onBack={goBack}
+        title={isEditing ? 'Edit transaction' : 'Add transaction'}
+      />
 
       <View
         style={[styles.sheetBackground, { top: insets.top + 126 }]}
         pointerEvents="none"
       />
 
+      {isEditing && isLoadingTransaction ? (
+        <View style={[styles.loadState, { top: insets.top + 126 }]}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.stateText}>Loading transaction…</Text>
+        </View>
+      ) : loadFailed ? (
+        <View style={[styles.loadState, { top: insets.top + 126 }]}>
+          <View style={styles.loadErrorCard}>
+            <Text style={styles.loadErrorTitle}>Couldn’t open that transaction</Text>
+            <Text style={styles.loadErrorText}>{loadFailed}</Text>
+            <Button label="Go back" onPress={goBack} />
+          </View>
+        </View>
+      ) : (
       <ScrollView
         style={[styles.scroll, { top: insets.top + 84 }]}
         contentContainerStyle={[
@@ -242,7 +303,7 @@ export default function AddTransactionScreen() {
         ) : null}
 
         <Button
-          label={type === 'expense' ? 'Save expense' : 'Save income'}
+          label={saveLabel}
           onPress={() => {
             void handleSave();
           }}
@@ -250,6 +311,7 @@ export default function AddTransactionScreen() {
           rightIcon={<Check size={18} color={colors.white} strokeWidth={2.5} />}
         />
       </ScrollView>
+      )}
 
       <CategoryFormSheet
         visible={showCategoryForm}
@@ -290,6 +352,37 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  loadState: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xxl,
+    gap: spacing.md,
+  },
+  loadErrorCard: {
+    width: '100%',
+    gap: spacing.md,
+    padding: spacing.xl,
+    backgroundColor: colors.white,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.pill,
+  },
+  loadErrorTitle: {
+    fontFamily: fonts.semiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.text,
+  },
+  loadErrorText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textMuted,
   },
   content: {
     paddingHorizontal: layout.screenPadding,

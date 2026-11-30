@@ -31,10 +31,14 @@ function Coin({ size, top, left }: CoinProps) {
 
 type AddTransactionHeaderProps = {
   onBack: () => void;
+  title?: string;
 };
 
-/** Purple header for the Add transaction modal (Figma node 27:2). */
-export function AddTransactionHeader({ onBack }: AddTransactionHeaderProps) {
+/** Purple header for the Add/Edit transaction modal (Figma node 27:2). */
+export function AddTransactionHeader({
+  onBack,
+  title = 'Add transaction',
+}: AddTransactionHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -64,7 +68,7 @@ export function AddTransactionHeader({ onBack }: AddTransactionHeaderProps) {
         </Pressable>
 
         <Text style={styles.title} numberOfLines={1}>
-          Add transaction
+          {title}
         </Text>
 
         <View style={styles.spacer} />
