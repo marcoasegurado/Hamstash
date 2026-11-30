@@ -65,9 +65,9 @@ Figma: Login `1:2`, Sign up `2:2`
 **Done when:** values are saved in Supabase and the helpers return correct numbers for sample data. ✅
  
 ## Step 6 — Categories data layer
-- [ ] Hook for listing, adding, editing, and deleting categories
-- [ ] Default categories appear for a new account
-**Done when:** a new account has the default categories and custom ones can be created.
+- [x] Hook for listing, adding, editing, and deleting categories
+- [x] Default categories appear for a new account
+**Done when:** a new account has the default categories and custom ones can be created. ✅
  
 ## Step 7 — Categories screen
 Figma: Categories `33:2`
