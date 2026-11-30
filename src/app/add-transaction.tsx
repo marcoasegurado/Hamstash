@@ -183,7 +183,7 @@ export default function AddTransactionScreen() {
                 <NewCategoryChip onPress={() => setShowCategoryForm(true)} />
               </View>
 
-              {categoriesError ? (
+              {categoriesError && categories.length === 0 ? (
                 <View style={styles.categoriesError}>
                   <Text style={styles.error}>{categoriesError}</Text>
                   <Pressable
