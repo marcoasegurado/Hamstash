@@ -32,14 +32,14 @@ Where the designs disagree with `AGENTS.md`, Marco's decisions are recorded in `
 **Done when:** the starter app opens on the phone and the repo is on GitHub. ✅
  
 ## Step 2 — Supabase setup (Marco does this with guidance)
-- [ ] Create a free Supabase project
-- [ ] Create tables `categories`, `transactions`, `allowances` (see `AGENTS.md` section 5)
-- [ ] Enable Row Level Security and add per-user policies on all three tables (rules in `AGENTS.md` section 5)
-- [ ] Block a transaction from referencing another user's category, in the database
-- [ ] Add a way to create the default categories for each new user (database trigger or first-login seed)
-- [ ] Create `.env` (URL + anon key) and `.env.example`
-- [ ] Test with two accounts: neither can read, change, or delete the other's rows
-**Done when:** tables exist, RLS is on, a test insert as a logged-in user works, and a second account cannot see or touch it.
+- [x] Create a free Supabase project
+- [x] Create tables `categories`, `transactions`, `allowances` (see `AGENTS.md` section 5)
+- [x] Enable Row Level Security and add per-user policies on all three tables (rules in `AGENTS.md` section 5)
+- [x] Block a transaction from referencing another user's category, in the database
+- [x] Add a way to create the default categories for each new user (database trigger or first-login seed)
+- [x] Create `.env` (URL + anon key) and `.env.example`
+- [x] Test with two accounts: neither can read, change, or delete the other's rows
+**Done when:** tables exist, RLS is on, a test insert as a logged-in user works, and a second account cannot see or touch it. ✅
  
 ## Step 3 — Theme and navigation
 - [ ] Add theme files (`colors`, `spacing`, `typography`) from the tokens in `AGENTS.md`
