@@ -16,9 +16,11 @@ type InputProps = TextInputProps & {
   icon: LucideIcon;
   isPassword?: boolean;
   error?: string;
+  /** Override the leading icon colour (defaults to placeholder / primary on focus). */
+  iconColor?: string;
 };
 
-export function Input({ label, icon: Icon, isPassword, error, ...props }: InputProps) {
+export function Input({ label, icon: Icon, isPassword, error, iconColor, ...props }: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -30,7 +32,11 @@ export function Input({ label, icon: Icon, isPassword, error, ...props }: InputP
       <Text style={styles.label}>{label}</Text>
 
       <View style={[styles.inputRow, { borderColor }]}>
-        <Icon size={20} color={isFocused ? colors.primary : colors.placeholder} strokeWidth={2} />
+        <Icon
+          size={20}
+          color={iconColor ?? (isFocused ? colors.primary : colors.placeholder)}
+          strokeWidth={2}
+        />
 
         <TextInput
           {...props}

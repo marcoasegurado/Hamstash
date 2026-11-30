@@ -20,6 +20,15 @@ export const shadows = {
       shadowRadius: 6,
     },
   }),
+  segment: Platform.select<ViewStyle>({
+    android: { elevation: 4 },
+    default: {
+      shadowColor: '#4D1A99',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 5,
+    },
+  }),
   sheet: Platform.select<ViewStyle>({
     android: { elevation: 10 },
     default: {

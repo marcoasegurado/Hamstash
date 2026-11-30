@@ -2,9 +2,8 @@ import { Plus, Sparkle } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PurpleWave } from '@/components/decorations/purple-wave';
 import { colors, fonts, layout, spacing } from '@/theme';
-
-import { CategoriesWave } from './categories-wave';
 
 type CoinProps = {
   size: number;
@@ -44,7 +43,7 @@ export function CategoriesHeader({ onAdd }: CategoriesHeaderProps) {
   return (
     <View style={[styles.header, { height: headerHeight }]}>
       <View style={styles.wave} pointerEvents="none">
-        <CategoriesWave />
+        <PurpleWave />
       </View>
 
       <View style={styles.decorations} pointerEvents="none">

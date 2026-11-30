@@ -2,8 +2,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
-/** Soft flowing wave behind the Categories title (Figma node 35:17). */
-export function CategoriesWave() {
+/** Soft flowing wave behind the purple screen headers (Figma node 35:17). */
+export function PurpleWave() {
   return (
     <Svg
       width="100%"

@@ -1,47 +1,332 @@
+import { Check, StickyNote } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, layout, radii, spacing, typography } from '@/theme';
+import { CategoryFormSheet } from '@/components/categories/category-form-sheet';
+import { AddTransactionHeader } from '@/components/transactions/add-transaction-header';
+import { AmountCard } from '@/components/transactions/amount-card';
+import { CategoryChip, NewCategoryChip } from '@/components/transactions/category-chip';
+import { DateField } from '@/components/transactions/date-field';
+import { TransactionDatePicker } from '@/components/transactions/date-picker';
+import { TypeToggle } from '@/components/transactions/type-toggle';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useCategories, type CategoryInput } from '@/hooks/use-categories';
+import { useTransactions } from '@/hooks/use-transactions';
+import { toDateOnly } from '@/lib/allowance';
+import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import type { TransactionType } from '@/types/models';
 
-/** Placeholder — the real Add transaction screen is Step 8. */
 export default function AddTransactionScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+
+  const {
+    categories,
+    isLoading: isLoadingCategories,
+    isSaving: isSavingCategory,
+    error: categoriesError,
+    addCategory,
+    refetch: refetchCategories,
+  } = useCategories();
+  const { addTransaction, isSaving } = useTransactions();
+
+  const [type, setType] = useState<TransactionType>('expense');
+  const [amount, setAmount] = useState('');
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [date, setDate] = useState(() => new Date());
+  const [note, setNote] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Pick the first category once they load, and recover if the selected one
+  // disappears (for example, it was deleted on the Categories tab).
+  useEffect(() => {
+    if (categoryId && categories.some((category) => category.id === categoryId)) return;
+    setCategoryId(categories[0]?.id ?? null);
+  }, [categories, categoryId]);
+
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
+  async function handleSave() {
+    if (isSaving) return;
+
+    setError(null);
+
+    const parsedAmount = Number(amount);
+    if (!amount.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setError('Enter an amount greater than zero.');
+      return;
+    }
+
+    if (type === 'expense' && !categoryId) {
+      setError(
+        isLoadingCategories
+          ? 'Categories are still loading. Try again in a moment.'
+          : 'Pick a category for this expense.',
+      );
+      return;
+    }
+
+    const result = await addTransaction({
+      type,
+      amount: parsedAmount,
+      categoryId,
+      date: toDateOnly(date),
+      note: note.trim() ? note.trim() : null,
+    });
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+
+    goBack();
+  }
+
+  async function handleCreateCategory(input: CategoryInput) {
+    const result = await addCategory(input);
+    if (!result.error && result.category) {
+      setCategoryId(result.category.id);
+    }
+    return result;
+  }
+
   return (
-    <View style={styles.root}>
-      <StatusBar style="dark" />
-      <SafeAreaView style={styles.safe}>
-        <Text style={styles.title}>Add transaction</Text>
-        <Text style={styles.note}>
-          The expense / income form arrives in Step 8. Swipe down or press back to close.
-        </Text>
-      </SafeAreaView>
-    </View>
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar style="light" />
+
+      <AddTransactionHeader onBack={goBack} />
+
+      <View
+        style={[styles.sheetBackground, { top: insets.top + 126 }]}
+        pointerEvents="none"
+      />
+
+      <ScrollView
+        style={[styles.scroll, { top: insets.top + 84 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.xxl },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        showsVerticalScrollIndicator={false}>
+        <TypeToggle
+          value={type}
+          onChange={(next) => {
+            setType(next);
+            setError(null);
+          }}
+        />
+
+        <AmountCard
+          value={amount}
+          onChangeText={(next) => {
+            setAmount(next);
+            setError(null);
+          }}
+        />
+
+        <View style={styles.categorySection}>
+          <View style={styles.categoryHeader}>
+            <Text style={styles.categoryTitle}>Category</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Manage categories"
+              hitSlop={8}
+              onPress={() => router.dismissTo('/categories')}>
+              <Text style={styles.manage}>Manage</Text>
+            </Pressable>
+          </View>
+
+          {isLoadingCategories ? (
+            <View style={styles.categoriesState}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.stateText}>Loading categories…</Text>
+            </View>
+          ) : (
+            <>
+              <View style={styles.chips}>
+                {categories.map((category) => (
+                  <CategoryChip
+                    key={category.id}
+                    category={category}
+                    isSelected={category.id === categoryId}
+                    onPress={(selected) => {
+                      setCategoryId(selected.id);
+                      setError(null);
+                    }}
+                  />
+                ))}
+                <NewCategoryChip onPress={() => setShowCategoryForm(true)} />
+              </View>
+
+              {categoriesError ? (
+                <View style={styles.categoriesError}>
+                  <Text style={styles.error}>{categoriesError}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Try loading categories again"
+                    hitSlop={8}
+                    onPress={() => {
+                      void refetchCategories();
+                    }}>
+                    <Text style={styles.manage}>Try again</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          )}
+        </View>
+
+        <DateField
+          value={date}
+          onPress={() => {
+            setShowDatePicker(true);
+          }}
+        />
+
+        <Input
+          label="Note"
+          icon={StickyNote}
+          iconColor={colors.primary}
+          value={note}
+          onChangeText={(next) => {
+            setNote(next);
+            setError(null);
+          }}
+          placeholder="e.g., Lunch with friends (optional)"
+          maxLength={120}
+          autoCapitalize="sentences"
+          returnKeyType="done"
+        />
+
+        {error ? (
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
+
+        <Button
+          label={type === 'expense' ? 'Save expense' : 'Save income'}
+          onPress={() => {
+            void handleSave();
+          }}
+          loading={isSaving}
+          rightIcon={<Check size={18} color={colors.white} strokeWidth={2.5} />}
+        />
+      </ScrollView>
+
+      <CategoryFormSheet
+        visible={showCategoryForm}
+        category={null}
+        isSaving={isSavingCategory}
+        onClose={() => setShowCategoryForm(false)}
+        onSubmit={handleCreateCategory}
+        onDelete={async () => ({ error: null })}
+      />
+
+      <TransactionDatePicker
+        visible={showDatePicker}
+        value={date}
+        onChange={setDate}
+        onClose={() => setShowDatePicker(false)}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.primary,
   },
-  safe: {
-    flex: 1,
+  sheetBackground: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    ...shadows.sheet,
+  },
+  scroll: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  content: {
     paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.xxl,
+    paddingTop: spacing.micro,
+    gap: spacing.lg - 2,
+  },
+  categorySection: {
+    gap: spacing.tight,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  categoryTitle: {
+    fontFamily: fonts.bold,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.text,
+  },
+  manage: {
+    fontFamily: fonts.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.primary,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  title: {
-    ...typography.title,
-    fontSize: 24,
-    lineHeight: 30,
+  categoriesState: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
-  note: {
-    ...typography.bodySmall,
+  stateText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.textMuted,
-    backgroundColor: colors.white,
-    borderRadius: radii.row,
-    borderWidth: 1,
-    borderColor: colors.pill,
-    padding: spacing.lg,
+  },
+  categoriesError: {
+    gap: spacing.xs,
+  },
+  error: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.expense,
   },
 });
