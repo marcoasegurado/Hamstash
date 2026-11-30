@@ -77,11 +77,11 @@ Figma: Categories `33:2`
  
 ## Step 8 — Add transaction
 Figma: Add transaction `27:2`
-- [ ] Expense / Income toggle
-- [ ] Amount input (₱), category chips, date picker, note
-- [ ] Validation (amount > 0, category required for expenses)
-- [ ] Save to Supabase and return to the previous screen
-**Done when:** a new expense and a new income appear in the database with the right values.
+- [x] Expense / Income toggle
+- [x] Amount input (₱), category chips, date picker, note
+- [x] Validation (amount > 0, category required for expenses)
+- [x] Save to Supabase and return to the previous screen
+**Done when:** a new expense and a new income appear in the database with the right values. ✅
  
 ## Step 9 — History
 Figma: History `31:2`
