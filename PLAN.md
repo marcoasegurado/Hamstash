@@ -20,7 +20,7 @@ Work **one step at a time**. After each step: explain what changed, how to test 
 
 All Version 1 screens are designed. If a step needs a screen that has no Figma node, stop and tell Marco.
 
-There are 7 open design questions where the designs disagree with `AGENTS.md` (category naming, History times, extra History controls, change password, default category editing, money formatting, forgot password). They are listed in `AGENTS.md` section 3. Resolve them before the step that depends on them.
+Where the designs disagree with `AGENTS.md`, Marco's decisions are recorded in `AGENTS.md` section 3 — those decisions win over the design.
  
 ---
  
@@ -52,7 +52,7 @@ There are 7 open design questions where the designs disagree with `AGENTS.md` (c
 ## Step 4 — Login and Sign up
 Figma: Login `1:2`, Sign up `2:2`
 - [ ] Reusable `Input` and `Button` components
-- [ ] Login screen (email + password, show/hide password, error messages)
+- [ ] Login screen (email + password, show/hide password, error messages). Omit the "Forgot password?" link — out of scope for v1.
 - [ ] Sign up screen (email, password, confirm password, validation)
 - [ ] Hamster mascot asset exported from node `1:16`
 - [ ] Session handling: stay logged in; redirect to tabs when logged in and to Login when not
@@ -72,7 +72,7 @@ Figma: Login `1:2`, Sign up `2:2`
 ## Step 7 — Categories screen
 Figma: Categories `33:2`
 - [ ] Categories screen: default + custom categories with icons and colors
-- [ ] Add, edit, and delete custom categories
+- [ ] Add, edit, and delete **all** categories (default and custom)
 **Done when:** the screen matches the design and changes persist.
  
 ## Step 8 — Add transaction
@@ -85,7 +85,9 @@ Figma: Add transaction `27:2`
  
 ## Step 9 — History
 Figma: History `31:2`
-- [ ] List of all transactions grouped by date
+- [ ] List of all transactions grouped by date, showing the **date only** (no time)
+- [ ] Filter pills (All / Expenses / Income), month navigator, and per-day totals
+- [ ] No search icon in v1
 - [ ] Tap to edit, swipe to delete (with confirmation)
 - [ ] Empty and loading states
 **Done when:** you can edit and delete transactions and the list updates.
@@ -94,7 +96,7 @@ Figma: History `31:2`
 Figma: Home `4:2`
 - [ ] Greeting header and avatar
 - [ ] Allowance card: amount left, days to go pill, progress bar, spent of total
-- [ ] Income and Expenses summary cards
+- [ ] Income and Expenses summary cards (compact format, e.g. `₱2,000`; all other amounts use `₱1,250.00`)
 - [ ] Recent transactions (latest 3) with "See all" to History
 - [ ] If no allowance is set yet, show a friendly prompt to set one
 **Done when:** Home matches the design using real data, and numbers update after adding a transaction.
@@ -104,6 +106,7 @@ Figma: Settings `34:2`
 - [ ] Show the account email
 - [ ] Set allowance amount and next allowance date
 - [ ] Logout button
+- [ ] Hide the "Change password" row — out of scope for v1
 **Done when:** changing the allowance in Settings updates Home.
  
 ## Step 12 — Animations and polish

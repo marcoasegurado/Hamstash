@@ -71,17 +71,17 @@ How to use it:
 4. The hamster mascot: export it from Figma node `1:16` (SVG or PNG) into `assets/`, or rebuild with `react-native-svg`. Do not redraw it from scratch by eye. For larger mascot use, prefer the `Mascot / Character` component at `25:150`.
 5. Do not change the design (colors, spacing, layout) without asking.
 
-**Open design questions (do not guess — ask Marco):**
+**Design decisions (resolved — follow these, they override the designs where they differ):**
 
-These are places where the designs disagree with the rules in this file. Until Marco decides, treat them as unresolved.
+The designs disagreed with this file in a few places. Marco has decided:
 
-1. **Category name:** the design shows `Fun`; section 5 lists `Entertainment`. Which is correct?
-2. **History times:** History displays times (`Food · 12:30 PM`), but `transactions.date` has no time and Add transaction has no time picker. Decide: drop the time, add a time column + picker, or use `created_at`.
-3. **History extras:** filter pills (`All / Expenses / Income`), month navigator, search icon, and per-day totals are in the design but not in section 6. Confirm they are in scope.
-4. **Change password:** Settings shows it, but it is not in the Version 1 feature list. Confirm whether it is in scope.
-5. **Default categories:** section 5 says defaults are editable and deletable, but the Categories design only shows edit/delete on custom categories. Confirm the intended behavior.
-6. **Money formatting:** Home summary cards show `₱2,000` (no decimals) while section 1 requires `₱1,250.00`. Confirm whether summary cards use compact formatting.
-7. **Forgot password:** Login links to it, but no screen is designed and it is not in scope.
+1. **Category name:** use `Fun` (not "Entertainment") in the database and the UI.
+2. **History times:** show the date only (`Food · Today`). Do **not** display a time, and do not add a time column.
+3. **History controls:** keep the filter pills (`All / Expenses / Income`), the month navigator, and the per-day totals. **Defer the search icon to v2** — hide it for now.
+4. **Change password:** out of scope for v1. Do not build it; hide that row in Settings.
+5. **Default categories:** all categories, default or custom, are editable and deletable. Show edit/delete on every category.
+6. **Money formatting:** the Home Income / Expenses summary cards use the compact form `₱2,000`. Everywhere else uses the full form `₱1,250.00`.
+7. **Forgot password:** out of scope for v1. Remove the "Forgot password?" link from Login.
 
 ## 4. Design tokens
  
@@ -136,7 +136,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 8. Keep the SQL schema and RLS policies in the repo (e.g. `supabase/migrations/`) so the backend can be rebuilt safely.
 9. **Test with two separate accounts** and confirm neither can read, change, or delete the other's rows.
 
-**Default categories** (created for each new user, editable and deletable): Food, Transport, School, Load/Data, Shopping, Entertainment, Others.
+**Default categories** (created for each new user, editable and deletable): Food, Transport, School, Load/Data, Shopping, Fun, Others.
  
 ## 6. Business rules
  
@@ -146,7 +146,11 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - Income and Expenses cards on Home show totals for the current allowance period.
 - Home shows the 3 most recent transactions; "See all" opens History.
 - History groups by date; swipe left to delete (with confirmation); tap to edit.
+- History shows the **date only**, never a time. It has filter pills (All / Expenses / Income), a month navigator, and per-day totals. No search in v1.
+- Default and custom categories are **both** editable and deletable.
+- Money uses the full form `₱1,250.00` everywhere, except the Home Income / Expenses summary cards, which use the compact form `₱2,000`.
 - Never allow zero or negative amounts. Validate every form and show friendly error messages.
+
 ## 7. Code conventions
  
 - Folders: `app/` (routes), `src/components/`, `src/theme/`, `src/lib/` (Supabase client, formatters), `src/hooks/`, `src/types/`, `assets/`.
