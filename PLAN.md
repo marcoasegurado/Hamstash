@@ -34,10 +34,12 @@ There are 7 open design questions where the designs disagree with `AGENTS.md` (c
 ## Step 2 — Supabase setup (Marco does this with guidance)
 - [ ] Create a free Supabase project
 - [ ] Create tables `categories`, `transactions`, `allowances` (see `AGENTS.md` section 5)
-- [ ] Enable Row Level Security and add per-user policies on all three tables
+- [ ] Enable Row Level Security and add per-user policies on all three tables (rules in `AGENTS.md` section 5)
+- [ ] Block a transaction from referencing another user's category, in the database
 - [ ] Add a way to create the default categories for each new user (database trigger or first-login seed)
 - [ ] Create `.env` (URL + anon key) and `.env.example`
-**Done when:** tables exist, RLS is on, and a test insert as a logged-in user works while another user cannot see it.
+- [ ] Test with two accounts: neither can read, change, or delete the other's rows
+**Done when:** tables exist, RLS is on, a test insert as a logged-in user works, and a second account cannot see or touch it.
  
 ## Step 3 — Theme and navigation
 - [ ] Add theme files (`colors`, `spacing`, `typography`) from the tokens in `AGENTS.md`

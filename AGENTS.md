@@ -124,11 +124,18 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`
 - `transactions`: `type text check (type in ('expense','income'))`, `amount numeric(12,2) check (amount > 0)`, `category_id uuid references categories(id) on delete set null`, `date date`, `note text`
 - `allowances`: `amount numeric(12,2)`, `received_date date`, `next_date date` (the **latest** row is the current allowance)
+
 **Security rules (mandatory)**
-- Row Level Security **enabled on every table**.
-- Policies: a user can select / insert / update / delete only rows where `user_id = auth.uid()`.
-- Only the **anon key** goes in the app. The **service role key must never** be in the app or in Git.
-- Keys live in `.env` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`). `.env` is in `.gitignore`. Commit a `.env.example` instead.
+1. Row Level Security **enabled on every table**. Never disable RLS to make a feature work — fix the policy or the query instead.
+2. Add `SELECT`, `INSERT`, `UPDATE`, and `DELETE` policies so a user can only touch rows where `user_id = auth.uid()`.
+3. **Inserts:** use `WITH CHECK` so the new row's `user_id` must equal `auth.uid()`.
+4. **Updates:** enforce ownership twice — `USING` on the existing row and `WITH CHECK` on the resulting row — so a user cannot hand a row to another user.
+5. **Category ownership:** a transaction must not be able to reference a category owned by another user. Enforce this in the database (policy, constraint, or trigger), not only in the UI.
+6. Only the **anon / publishable key** goes in the app. The **service role key must never** appear in the app, in Git, in logs, or in screenshots.
+7. Keys live in `.env` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`). `.env` is in `.gitignore`. Commit a `.env.example` with placeholders instead.
+8. Keep the SQL schema and RLS policies in the repo (e.g. `supabase/migrations/`) so the backend can be rebuilt safely.
+9. **Test with two separate accounts** and confirm neither can read, change, or delete the other's rows.
+
 **Default categories** (created for each new user, editable and deletable): Food, Transport, School, Load/Data, Shopping, Entertainment, Others.
  
 ## 6. Business rules
