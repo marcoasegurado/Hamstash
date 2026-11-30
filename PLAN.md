@@ -85,12 +85,12 @@ Figma: Add transaction `27:2`
  
 ## Step 9 — History
 Figma: History `31:2`
-- [ ] List of all transactions grouped by date, showing the **date only** (no time)
-- [ ] Filter pills (All / Expenses / Income), month navigator, and per-day totals
-- [ ] No search icon in v1
-- [ ] Tap to edit, swipe to delete (with confirmation)
-- [ ] Empty and loading states
-**Done when:** you can edit and delete transactions and the list updates.
+- [x] List of all transactions grouped by date, showing the **date only** (no time)
+- [x] Filter pills (All / Expenses / Income), month navigator, and per-day totals
+- [x] No search icon in v1
+- [x] Tap to edit, swipe to delete (with confirmation)
+- [x] Empty and loading states
+**Done when:** you can edit and delete transactions and the list updates. ✅
  
 ## Step 10 — Home
 Figma: Home `4:2`

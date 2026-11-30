@@ -10,20 +10,22 @@ type TransactionRowProps = {
   transaction: Transaction;
   category: Category | null;
   onPress: () => void;
+  /** Overrides the default category line (Home adds a relative date). */
+  subtitle?: string;
 };
 
-/** One transaction card in History (Figma node 31:35). */
-export function TransactionRow({ transaction, category, onPress }: TransactionRowProps) {
+/** One transaction card, used on Home and History (Figma node 31:35). */
+export function TransactionRow({ transaction, category, onPress, subtitle }: TransactionRowProps) {
   const isIncome = transaction.type === 'income';
   const title =
     transaction.note?.trim() || category?.name || (isIncome ? 'Income' : 'Expense');
-  const subtitle = category?.name ?? 'No category';
+  const subtitleText = subtitle ?? category?.name ?? 'No category';
   const amount = `${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}`;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${amount}, ${subtitle}`}
+      accessibilityLabel={`${title}, ${amount}, ${subtitleText}`}
       accessibilityHint="Opens this transaction for editing"
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
@@ -48,7 +50,7 @@ export function TransactionRow({ transaction, category, onPress }: TransactionRo
           {title}
         </Text>
         <Text style={styles.subtitle} numberOfLines={1}>
-          {subtitle}
+          {subtitleText}
         </Text>
       </View>
 

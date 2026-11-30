@@ -5,6 +5,7 @@ import {
   parseDateOnly,
   roundMoney,
   summarizeAllowance,
+  toDateOnly,
   type AllowanceSummary,
 } from '@/lib/allowance';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +28,7 @@ export type SaveAllowanceResult = {
 type UseAllowanceResult = {
   allowance: Allowance | null;
   spent: number;
+  income: number;
   summary: AllowanceSummary | null;
   isLoading: boolean;
   isSaving: boolean;
@@ -49,6 +51,7 @@ export function useAllowance(): UseAllowanceResult {
 
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [spent, setSpent] = useState(0);
+  const [income, setIncome] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +60,7 @@ export function useAllowance(): UseAllowanceResult {
     if (!userId) {
       setAllowance(null);
       setSpent(0);
+      setIncome(0);
       setError(null);
       setIsLoading(false);
       return;
@@ -80,36 +84,40 @@ export function useAllowance(): UseAllowanceResult {
       return;
     }
 
-    if (!allowanceRow) {
-      setAllowance(null);
-      setSpent(0);
-      setIsLoading(false);
-      return;
-    }
+    // Without an allowance, fall back to the current month for the Home cards.
+    const now = new Date();
+    const periodStart =
+      allowanceRow?.received_date ??
+      toDateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
 
-    const { data: expenseRows, error: expenseError } = await supabase
+    const { data: rows, error: totalsError } = await supabase
       .from('transactions')
-      .select('amount')
+      .select('amount, type')
       .eq('user_id', userId)
-      .eq('type', 'expense')
-      .gte('date', allowanceRow.received_date);
+      .gte('date', periodStart);
 
-    if (expenseError) {
-      console.warn('Loading allowance spending failed:', expenseError.message);
+    if (totalsError) {
+      console.warn('Loading allowance totals failed:', totalsError.message);
       setAllowance(allowanceRow);
       setSpent(0);
+      setIncome(0);
       setError(SPEND_ERROR);
       setIsLoading(false);
       return;
     }
 
-    const totalSpent = (expenseRows ?? []).reduce(
-      (total, row) => total + Number(row.amount),
-      0,
-    );
+    let totalSpent = 0;
+    let totalIncome = 0;
+
+    for (const row of rows ?? []) {
+      const amount = Number(row.amount);
+      if (row.type === 'expense') totalSpent += amount;
+      else totalIncome += amount;
+    }
 
     setAllowance(allowanceRow);
     setSpent(totalSpent);
+    setIncome(totalIncome);
     setIsLoading(false);
   }, [userId]);
 
@@ -173,6 +181,7 @@ export function useAllowance(): UseAllowanceResult {
   return {
     allowance,
     spent,
+    income,
     summary,
     isLoading,
     isSaving,
