@@ -60,9 +60,9 @@ Figma: Login `1:2`, Sign up `2:2`
 **Done when:** you can sign up, log out, log in, and the session survives closing the app. ✅
  
 ## Step 5 — Allowance setup data layer
-- [ ] Hook to read and save the current allowance (amount, received date, next date)
-- [ ] Helper functions for allowance left, days to go, and progress (rules in `AGENTS.md` section 6)
-**Done when:** values are saved in Supabase and the helpers return correct numbers for sample data.
+- [x] Hook to read and save the current allowance (amount, received date, next date)
+- [x] Helper functions for allowance left, days to go, and progress (rules in `AGENTS.md` section 6)
+**Done when:** values are saved in Supabase and the helpers return correct numbers for sample data. ✅
  
 ## Step 6 — Categories data layer
 - [ ] Hook for listing, adding, editing, and deleting categories
