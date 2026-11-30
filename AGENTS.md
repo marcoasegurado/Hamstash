@@ -153,7 +153,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 
 ## 7. Code conventions
  
-- Folders: `app/` (routes), `src/components/`, `src/theme/`, `src/lib/` (Supabase client, formatters), `src/hooks/`, `src/types/`, `assets/`.
+- Folders: `src/app/` (routes), `src/components/`, `src/theme/`, `src/lib/` (Supabase client, formatters), `src/hooks/`, `src/types/`, `assets/`. The `@/` import alias points at `src/`.
 - TypeScript strict. No `any`. Generate Supabase types if possible.
 - One component per file, small and reusable (Button, Input, Card, TransactionRow, CategoryChip, etc.).
 - Keep data access in `src/lib/` or hooks, not inside screens.
