@@ -36,6 +36,15 @@ export const colors = {
   hamsterPawOutline: '#E09A4A',
   hamsterPink: '#F9A8D4',
   hamsterPinkDark: '#F472B6',
+
+  // Mascot / Avatar badge (Figma node 25:281)
+  hamsterFace: '#F9BD6D',
+  hamsterEar: '#F4B25C',
+  hamsterMuzzle: '#FFF0D7',
+  hamsterInner: '#F7A9B8',
+  hamsterNose: '#D96E72',
+  hamsterOutline: '#6B3324',
+  hamsterEye: '#4B2357',
 } as const;
 
 export type ColorToken = keyof typeof colors;
