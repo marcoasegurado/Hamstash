@@ -14,6 +14,9 @@ export default function LoginScreen() {
         <Link href="/signup" style={styles.link}>
           Go to Sign up
         </Link>
+        <Link href="/" style={styles.link}>
+          Preview tabs
+        </Link>
       </SafeAreaView>
     </View>
   );

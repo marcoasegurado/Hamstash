@@ -15,6 +15,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme';
 
+// With two top-level groups Expo Router would otherwise pick (auth) as the
+// first screen on a cold start. Pin the app to the tabs until Step 4 adds
+// session-based redirects.
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
+
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
