@@ -103,27 +103,27 @@ Figma: Home `4:2`
  
 ## Step 11 — Settings
 Figma: Settings `34:2`
-- [ ] Show the account email
-- [ ] Set allowance amount and next allowance date
-- [ ] Logout button
-- [ ] Hide the "Change password" row — out of scope for v1
+- [x] Show the account email
+- [x] Set allowance amount and next allowance date
+- [x] Logout button
+- [x] Hide the "Change password" row — out of scope for v1
 **Done when:** changing the allowance in Settings updates Home.
  
 ## Step 12 — Animations and polish
-- [ ] Count-up animation for the allowance amount
-- [ ] Progress bar fill animation
-- [ ] List items slide in
-- [ ] Save-success animation (coin into the hamster's cheeks)
-- [ ] Button press feedback, screen transitions
-- [ ] Check text sizes, spacing, and loading/empty/error states on every screen
+- [x] Count-up animation for the allowance amount
+- [x] Progress bar fill animation
+- [x] List items slide in
+- [x] Save-success animation (coin into the hamster's cheeks)
+- [x] Button press feedback, screen transitions
+- [x] Check text sizes, spacing, and loading/empty/error states on every screen
 **Done when:** the app feels lively and nothing lags on the phone.
  
 ## Step 13 — Release
-- [ ] Set the app name (Hamstash), icon, and splash screen
+- [x] Set the app name (Hamstash), icon, and splash screen
 - [ ] Build a free Android APK with EAS Build (free tier) and test it
 - [ ] Upload the APK to **GitHub Releases**
 - [ ] Write the `README.md` (description, features, screenshots, setup, how to download the APK)
-- [ ] Make sure no secrets are in the repo
+- [x] Make sure no secrets are in the repo
 **Done when:** someone can download the APK from GitHub and use the app.
  
 ---
