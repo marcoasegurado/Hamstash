@@ -1,7 +1,8 @@
 import { ArrowDownLeft, Tag } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/categories/category-icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category, Transaction } from '@/types/models';
@@ -23,12 +24,13 @@ export function TransactionRow({ transaction, category, onPress, subtitle }: Tra
   const amount = `${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}`;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${amount}, ${subtitleText}`}
       accessibilityHint="Opens this transaction for editing"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      activeScale={0.98}
+      style={styles.row}>
       {category ? (
         <CategoryIcon icon={category.icon} color={category.color ?? colors.textMuted} size="md" />
       ) : (
@@ -57,7 +59,7 @@ export function TransactionRow({ transaction, category, onPress, subtitle }: Tra
       <Text style={[styles.amount, { color: isIncome ? colors.income : colors.expense }]}>
         {amount}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -101,8 +103,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 15,
     lineHeight: 20,
-  },
-  pressed: {
-    opacity: 0.8,
   },
 });

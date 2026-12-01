@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, shadows } from '@/theme';
 
 type MonthSelectorProps = {
@@ -13,27 +14,29 @@ type MonthSelectorProps = {
 export function MonthSelector({ label, onPrevious, onNext }: MonthSelectorProps) {
   return (
     <View style={styles.row}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Previous month"
         hitSlop={6}
         onPress={onPrevious}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+        activeScale={0.94}
+        style={styles.button}>
         <ChevronLeft size={18} color={colors.primaryDark} strokeWidth={2.25} />
-      </Pressable>
+      </PressableScale>
 
       <Text style={styles.label} accessibilityRole="header">
         {label}
       </Text>
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Next month"
         hitSlop={6}
         onPress={onNext}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+        activeScale={0.94}
+        style={styles.button}>
         <ChevronRight size={18} color={colors.primaryDark} strokeWidth={2.25} />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -60,9 +63,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     color: colors.text,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.95 }],
   },
 });

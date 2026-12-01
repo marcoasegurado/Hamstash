@@ -17,6 +17,7 @@ import { CategoriesHeader } from '@/components/categories/categories-header';
 import { CategoryCard } from '@/components/categories/category-card';
 import { CategoryFormSheet } from '@/components/categories/category-form-sheet';
 import { CategoryRow } from '@/components/categories/category-row';
+import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { useCategories } from '@/hooks/use-categories';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
@@ -138,13 +139,10 @@ export default function CategoriesScreen() {
 
               {defaultCategories.length > 0 ? (
                 <View style={styles.grid}>
-                  {defaultCategories.map((category) => (
-                    <CategoryCard
-                      key={category.id}
-                      category={category}
-                      width={cardWidth}
-                      onPress={openEdit}
-                    />
+                  {defaultCategories.map((category, index) => (
+                    <AnimatedListItem key={category.id} index={index} style={{ width: cardWidth }}>
+                      <CategoryCard category={category} width={cardWidth} onPress={openEdit} />
+                    </AnimatedListItem>
                   ))}
                 </View>
               ) : (
@@ -160,13 +158,14 @@ export default function CategoriesScreen() {
 
               {customCategories.length > 0 ? (
                 <View style={styles.rows}>
-                  {customCategories.map((category) => (
-                    <CategoryRow
-                      key={category.id}
-                      category={category}
-                      onEdit={openEdit}
-                      onDelete={confirmDelete}
-                    />
+                  {customCategories.map((category, index) => (
+                    <AnimatedListItem key={category.id} index={index}>
+                      <CategoryRow
+                        category={category}
+                        onEdit={openEdit}
+                        onDelete={confirmDelete}
+                      />
+                    </AnimatedListItem>
                   ))}
                 </View>
               ) : (

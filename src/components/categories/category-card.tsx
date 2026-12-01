@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { CategoryIcon } from '@/components/categories/category-icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category } from '@/types/models';
-
-import { CategoryIcon } from './category-icon';
 
 type CategoryCardProps = {
   category: Category;
@@ -14,16 +14,17 @@ type CategoryCardProps = {
 /** Half-width card for the "Default categories" grid (Figma node 33:39). */
 export function CategoryCard({ category, width, onPress }: CategoryCardProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`Edit ${category.name} category`}
       onPress={() => onPress(category)}
-      style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}>
+      activeScale={0.97}
+      style={[styles.card, { width }]}>
       <CategoryIcon icon={category.icon} color={category.color ?? colors.textMuted} />
       <Text style={styles.name} numberOfLines={1}>
         {category.name}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -37,10 +38,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.pill,
     borderRadius: radii.row,
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
   },
   name: {
     flex: 1,

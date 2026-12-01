@@ -1,6 +1,7 @@
 import { Pencil, Trash } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category } from '@/types/models';
 
@@ -25,23 +26,25 @@ export function CategoryRow({ category, onEdit, onDelete }: CategoryRowProps) {
         <Text style={styles.subtitle}>Custom</Text>
       </View>
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`Edit ${category.name}`}
         hitSlop={6}
         onPress={() => onEdit(category)}
-        style={({ pressed }) => [styles.action, styles.edit, pressed && styles.pressed]}>
+        activeScale={0.94}
+        style={[styles.action, styles.edit]}>
         <Pencil size={16} color={colors.primary} strokeWidth={2} />
-      </Pressable>
+      </PressableScale>
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`Delete ${category.name}`}
         hitSlop={6}
         onPress={() => onDelete(category)}
-        style={({ pressed }) => [styles.action, styles.remove, pressed && styles.pressed]}>
+        activeScale={0.94}
+        style={[styles.action, styles.remove]}>
         <Trash size={16} color={colors.expense} strokeWidth={2} />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -86,9 +89,5 @@ const styles = StyleSheet.create({
   },
   remove: {
     backgroundColor: colors.expenseTint,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.94 }],
   },
 });

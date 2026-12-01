@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import type { HistoryFilter } from '@/lib/transaction-groups';
 import { colors, fonts, radii, spacing } from '@/theme';
 
@@ -22,21 +23,19 @@ export function FilterPills({ value, onChange }: FilterPillsProps) {
         const isActive = filter.value === value;
 
         return (
-          <Pressable
+          <PressableScale
             key={filter.value}
             accessibilityRole="tab"
             accessibilityLabel={filter.label}
             accessibilityState={{ selected: isActive }}
             onPress={() => onChange(filter.value)}
-            style={({ pressed }) => [
-              styles.pill,
-              isActive ? styles.active : styles.idle,
-              pressed && styles.pressed,
-            ]}>
+            activeScale={0.95}
+            activeOpacity={0.8}
+            style={[styles.pill, isActive ? styles.active : styles.idle]}>
             <Text style={[styles.label, isActive ? styles.activeLabel : styles.idleLabel]}>
               {filter.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -71,8 +70,5 @@ const styles = StyleSheet.create({
   idleLabel: {
     fontFamily: fonts.medium,
     color: colors.white,
-  },
-  pressed: {
-    opacity: 0.75,
   },
 });

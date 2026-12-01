@@ -1,6 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, spacing } from '@/theme';
 
 type SettingsRowProps = {
@@ -33,11 +34,13 @@ export function SettingsRow({
     <>
       {showDivider ? <View style={styles.divider} /> : null}
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={value ? `${title}, ${value}` : title}
         onPress={onPress}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+        activeScale={0.99}
+        activeOpacity={0.95}
+        style={styles.row}>
         <View style={[styles.iconCircle, isDanger && styles.iconCircleDanger]}>
           <Icon
             size={20}
@@ -60,7 +63,7 @@ export function SettingsRow({
         {withChevron ? (
           <ChevronRight size={18} color={colors.placeholder} strokeWidth={2} />
         ) : null}
-      </Pressable>
+      </PressableScale>
     </>
   );
 }
@@ -72,9 +75,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: 14,
     paddingVertical: spacing.md,
-  },
-  pressed: {
-    backgroundColor: colors.inputBg,
   },
   iconCircle: {
     width: 40,

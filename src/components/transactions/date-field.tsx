@@ -1,6 +1,7 @@
 import { Calendar, ChevronDown } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { formatTransactionDate } from '@/lib/dates';
 import { colors, fonts, layout, radii, spacing } from '@/theme';
 
@@ -19,17 +20,18 @@ export function DateField({ value, onPress, label = 'Date' }: DateFieldProps) {
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${valueLabel}`}
         onPress={onPress}
-        style={({ pressed }) => [styles.input, pressed && styles.pressed]}>
+        activeScale={0.99}
+        style={styles.input}>
         <Calendar size={20} color={colors.primary} strokeWidth={2} />
         <Text style={styles.value} numberOfLines={1}>
           {valueLabel}
         </Text>
         <ChevronDown size={20} color={colors.placeholder} strokeWidth={2} />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }
@@ -61,8 +63,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     color: colors.text,
-  },
-  pressed: {
-    opacity: 0.85,
   },
 });

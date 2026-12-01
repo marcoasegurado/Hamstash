@@ -10,6 +10,7 @@ import { AllowanceCard } from '@/components/home/allowance-card';
 import { AllowancePrompt } from '@/components/home/allowance-prompt';
 import { HamsterAvatar } from '@/components/home/hamster-avatar';
 import { SummaryCards } from '@/components/home/summary-cards';
+import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { Coin } from '@/components/ui/coin';
 import { useAllowance } from '@/hooks/use-allowance';
@@ -174,7 +175,7 @@ export default function HomeScreen() {
             </View>
           ) : (
             <View style={styles.recentList}>
-              {recent.map((transaction) => {
+              {recent.map((transaction, index) => {
                 const category = transaction.category_id
                   ? (categoryById.get(transaction.category_id) ?? null)
                   : null;
@@ -183,15 +184,16 @@ export default function HomeScreen() {
                 const dayLabel = formatDayGroup(parseDateOnly(transaction.date));
 
                 return (
-                  <TransactionRow
-                    key={transaction.id}
-                    transaction={transaction}
-                    category={category}
-                    subtitle={`${categoryLabel} · ${dayLabel}`}
-                    onPress={() => {
-                      router.push({ pathname: '/add-transaction', params: { id: transaction.id } });
-                    }}
-                  />
+                  <AnimatedListItem key={transaction.id} index={index}>
+                    <TransactionRow
+                      transaction={transaction}
+                      category={category}
+                      subtitle={`${categoryLabel} · ${dayLabel}`}
+                      onPress={() => {
+                        router.push({ pathname: '/add-transaction', params: { id: transaction.id } });
+                      }}
+                    />
+                  </AnimatedListItem>
                 );
               })}
             </View>

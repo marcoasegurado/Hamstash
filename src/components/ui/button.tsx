@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
 type ButtonProps = {
@@ -16,18 +17,14 @@ export function Button({ label, onPress, loading, disabled, rightIcon, style }: 
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        pressed && styles.pressed,
-        isDisabled && styles.disabled,
-        style,
-      ]}>
+      activeScale={0.98}
+      style={[styles.button, isDisabled && styles.disabled, style]}>
       {loading ? (
         <ActivityIndicator color={colors.white} />
       ) : (
@@ -36,7 +33,7 @@ export function Button({ label, onPress, loading, disabled, rightIcon, style }: 
           {rightIcon}
         </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -50,10 +47,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     ...shadows.button,
-  },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.99 }],
   },
   disabled: {
     opacity: 0.6,

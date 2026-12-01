@@ -1,6 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
@@ -23,24 +24,22 @@ export function TypeToggle({ value, onChange }: TypeToggleProps) {
         const Icon = segment.icon;
 
         return (
-          <Pressable
+          <PressableScale
             key={segment.type}
             accessibilityRole="tab"
             accessibilityLabel={segment.label}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onChange(segment.type)}
-            style={({ pressed }) => [
-              styles.segment,
-              isSelected && styles.segmentSelected,
-              pressed && styles.pressed,
-            ]}>
+            activeScale={0.97}
+            activeOpacity={0.9}
+            style={[styles.segment, isSelected && styles.segmentSelected]}>
             <Icon
               size={18}
               color={isSelected ? colors.white : colors.textMuted}
               strokeWidth={2}
             />
             <Text style={[styles.label, isSelected && styles.labelSelected]}>{segment.label}</Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -77,8 +76,5 @@ const styles = StyleSheet.create({
   },
   labelSelected: {
     color: colors.white,
-  },
-  pressed: {
-    opacity: 0.85,
   },
 });

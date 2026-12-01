@@ -1,9 +1,17 @@
 import { Calendar } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
+import { AnimatedAmount } from '@/components/ui/animated-amount';
 import type { AllowanceSummary } from '@/lib/allowance';
 import { formatCurrency } from '@/lib/formatters';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, DURATION, EASING, fonts, radii, shadows, spacing } from '@/theme';
 
 type AllowanceCardProps = {
   summary: AllowanceSummary;
@@ -11,6 +19,20 @@ type AllowanceCardProps = {
 
 /** Allowance left, days-to-go pill and progress bar (Figma node 4:21). */
 export function AllowanceCard({ summary }: AllowanceCardProps) {
+  const isReducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
+  const target = Math.min(Math.max(summary.progress, 0), 1);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      progress.value = target;
+      return;
+    }
+    progress.value = withTiming(target, { duration: DURATION.progress, easing: EASING.out });
+  }, [target, isReducedMotion, progress]);
+
+  const fillStyle = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+
   return (
     <View style={styles.card}>
       <View style={styles.labelRow}>
@@ -24,12 +46,10 @@ export function AllowanceCard({ summary }: AllowanceCardProps) {
         </View>
       </View>
 
-      <Text style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>
-        {formatCurrency(summary.left)}
-      </Text>
+      <AnimatedAmount value={summary.left} format={formatCurrency} style={styles.amount} />
 
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${Math.round(summary.progress * 100)}%` }]} />
+        <Animated.View style={[styles.fill, fillStyle]} />
       </View>
 
       <View style={styles.captionRow}>

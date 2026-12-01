@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { accentForColor } from '@/lib/category-colors';
 import { iconForCategory } from '@/lib/category-icons';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
@@ -16,16 +17,13 @@ export function CategoryChip({ category, isSelected, onPress }: CategoryChipProp
   const Icon = iconForCategory(category.icon);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={category.name}
       accessibilityState={{ selected: isSelected }}
       onPress={() => onPress(category)}
-      style={({ pressed }) => [
-        styles.chip,
-        isSelected ? styles.selected : styles.idle,
-        pressed && styles.pressed,
-      ]}>
+      activeScale={0.95}
+      style={[styles.chip, isSelected ? styles.selected : styles.idle]}>
       <Icon
         size={16}
         color={isSelected ? colors.white : accentForColor(category.color ?? colors.textMuted)}
@@ -34,20 +32,21 @@ export function CategoryChip({ category, isSelected, onPress }: CategoryChipProp
       <Text style={[styles.label, isSelected ? styles.labelSelected : styles.labelIdle]} numberOfLines={1}>
         {category.name}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 export function NewCategoryChip({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel="New category"
       onPress={onPress}
-      style={({ pressed }) => [styles.chip, styles.new, pressed && styles.pressed]}>
+      activeScale={0.95}
+      style={[styles.chip, styles.new]}>
       <Plus size={16} color={colors.primary} strokeWidth={2.5} />
       <Text style={[styles.label, styles.newLabel]}>New</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -91,8 +90,5 @@ const styles = StyleSheet.create({
   },
   newLabel: {
     color: colors.primary,
-  },
-  pressed: {
-    opacity: 0.75,
   },
 });

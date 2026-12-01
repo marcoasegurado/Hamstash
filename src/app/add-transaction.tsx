@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,6 +21,7 @@ import { AmountCard } from '@/components/transactions/amount-card';
 import { CategoryChip, NewCategoryChip } from '@/components/transactions/category-chip';
 import { DateField } from '@/components/transactions/date-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
+import { SaveSuccess } from '@/components/transactions/save-success';
 import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -55,6 +57,7 @@ export default function AddTransactionScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoadingTransaction, setIsLoadingTransaction] = useState(isEditing);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
 
   // Editing: load the existing transaction and fill the form once.
   useEffect(() => {
@@ -140,7 +143,9 @@ export default function AddTransactionScreen() {
       return;
     }
 
-    goBack();
+    // Celebrate the save, then head back (the overlay reports when it is done).
+    Keyboard.dismiss();
+    setIsSaved(true);
   }
 
   async function handleCreateCategory(input: CategoryInput) {
@@ -328,6 +333,8 @@ export default function AddTransactionScreen() {
         onChange={setDate}
         onClose={() => setShowDatePicker(false)}
       />
+
+      {isSaved ? <SaveSuccess onDone={goBack} /> : null}
     </KeyboardAvoidingView>
   );
 }

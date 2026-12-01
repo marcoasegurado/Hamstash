@@ -8,8 +8,9 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
 type NavTab = {
@@ -37,7 +38,7 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
     const Icon = tab.icon;
 
     return (
-      <Pressable
+      <PressableScale
         key={tab.route}
         accessibilityRole="tab"
         accessibilityLabel={tab.label}
@@ -53,7 +54,9 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
             navigateToTab(route.key);
           }
         }}
-        style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}>
+        activeScale={0.94}
+        activeOpacity={0.85}
+        style={styles.tab}>
         <Icon
           size={layout.tabIconSize}
           color={isActive ? colors.primary : colors.placeholder}
@@ -62,7 +65,7 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
         <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
           {tab.label}
         </Text>
-      </Pressable>
+      </PressableScale>
     );
   };
 
@@ -70,13 +73,14 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
     <View
       style={[styles.wrapper, { height: layout.tabBarHeight + insets.bottom + 30 }]}>
       <View style={styles.fabSlot}>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Add transaction"
           onPress={() => router.push('/add-transaction')}
-          style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
+          activeScale={0.94}
+          style={styles.fab}>
           <Plus size={28} color={colors.white} strokeWidth={2.5} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       <View
@@ -126,9 +130,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  tabPressed: {
-    opacity: 0.7,
-  },
   label: {
     fontFamily: fonts.medium,
     fontSize: 11,
@@ -163,8 +164,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadows.fab,
-  },
-  fabPressed: {
-    transform: [{ scale: 0.94 }],
   },
 });

@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HistoryHeader } from '@/components/history/history-header';
 import { MonthSelector } from '@/components/history/month-selector';
 import { SwipeableTransactionRow } from '@/components/history/swipeable-transaction-row';
+import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { useCategories } from '@/hooks/use-categories';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
@@ -74,6 +75,19 @@ export default function HistoryScreen() {
     () => groupTransactionsByDay(filterTransactions(transactions, filter)),
     [transactions, filter],
   );
+
+  // Flat position of each row, used to stagger the list entrance.
+  const rowIndexById = useMemo(() => {
+    const indexes = new Map<string, number>();
+    let index = 0;
+    for (const group of groups) {
+      for (const transaction of group.transactions) {
+        indexes.set(transaction.id, index);
+        index += 1;
+      }
+    }
+    return indexes;
+  }, [groups]);
 
   // Refresh after returning from the add/edit modal. The first focus is
   // already handled by the hook's initial load.
@@ -199,17 +213,20 @@ export default function HistoryScreen() {
 
                       <View style={styles.rows}>
                         {group.transactions.map((transaction) => (
-                          <SwipeableTransactionRow
+                          <AnimatedListItem
                             key={transaction.id}
-                            transaction={transaction}
-                            category={
-                              transaction.category_id
-                                ? (categoryById.get(transaction.category_id) ?? null)
-                                : null
-                            }
-                            onPress={() => openTransaction(transaction)}
-                            onDelete={(swipeable) => confirmDelete(transaction, swipeable)}
-                          />
+                            index={rowIndexById.get(transaction.id) ?? 0}>
+                            <SwipeableTransactionRow
+                              transaction={transaction}
+                              category={
+                                transaction.category_id
+                                  ? (categoryById.get(transaction.category_id) ?? null)
+                                  : null
+                              }
+                              onPress={() => openTransaction(transaction)}
+                              onDelete={(swipeable) => confirmDelete(transaction, swipeable)}
+                            />
+                          </AnimatedListItem>
                         ))}
                       </View>
                     </View>
