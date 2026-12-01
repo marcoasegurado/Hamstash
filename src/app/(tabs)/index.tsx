@@ -1,14 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Sparkle } from 'lucide-react-native';
 import { useCallback, useMemo, useRef } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
 import { TransactionRow } from '@/components/history/transaction-row';
 import { AllowanceCard } from '@/components/home/allowance-card';
+import { AllowanceCardSkeleton } from '@/components/home/allowance-card-skeleton';
 import { AllowancePrompt } from '@/components/home/allowance-prompt';
 import { HamsterAvatar } from '@/components/home/hamster-avatar';
+import { RecentListSkeleton } from '@/components/home/recent-list-skeleton';
 import { SummaryCards } from '@/components/home/summary-cards';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
@@ -93,10 +95,7 @@ export default function HomeScreen() {
         ]}
         showsVerticalScrollIndicator={false}>
         {isLoading ? (
-          <View style={styles.loadingCard}>
-            <ActivityIndicator color={colors.primary} />
-            <Text style={styles.loadingText}>Loading your allowance…</Text>
-          </View>
+          <AllowanceCardSkeleton />
         ) : allowance && summary ? (
           <AllowanceCard summary={summary} />
         ) : error ? (
@@ -151,9 +150,7 @@ export default function HomeScreen() {
           </View>
 
           {isLoadingRecent ? (
-            <View style={styles.recentState}>
-              <ActivityIndicator size="small" color={colors.primary} />
-            </View>
+            <RecentListSkeleton />
           ) : recentError ? (
             <View style={styles.banner}>
               <Text style={styles.bannerText}>{recentError}</Text>
@@ -292,22 +289,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     gap: spacing.lg,
   },
-  loadingCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.tight,
-    minHeight: 150,
-    padding: spacing.xl,
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
-    ...shadows.card,
-  },
-  loadingText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
   errorCard: {
     gap: spacing.md,
     padding: spacing.xl,
@@ -366,10 +347,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.primary,
-  },
-  recentState: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
   },
   emptyRecent: {
     padding: spacing.xl,

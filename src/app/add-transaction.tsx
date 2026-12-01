@@ -3,7 +3,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +21,10 @@ import { CategoryChip, NewCategoryChip } from '@/components/transactions/categor
 import { DateField } from '@/components/transactions/date-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
 import { SaveSuccess } from '@/components/transactions/save-success';
+import {
+  CategoryChipsSkeleton,
+  TransactionFormSkeleton,
+} from '@/components/transactions/transaction-form-skeleton';
 import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -179,10 +182,15 @@ export default function AddTransactionScreen() {
       />
 
       {isEditing && isLoadingTransaction ? (
-        <View style={[styles.loadState, { top: insets.top + 126 }]}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.stateText}>Loading transaction…</Text>
-        </View>
+        <ScrollView
+          style={[styles.scroll, { top: insets.top + 84 }]}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + spacing.xxl },
+          ]}
+          showsVerticalScrollIndicator={false}>
+          <TransactionFormSkeleton />
+        </ScrollView>
       ) : loadFailed ? (
         <View style={[styles.loadState, { top: insets.top + 126 }]}>
           <View style={styles.loadErrorCard}>
@@ -233,10 +241,7 @@ export default function AddTransactionScreen() {
           </View>
 
           {isLoadingCategories ? (
-            <View style={styles.categoriesState}>
-              <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.stateText}>Loading categories…</Text>
-            </View>
+            <CategoryChipsSkeleton />
           ) : (
             <>
               <View style={styles.chips}>
@@ -436,17 +441,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-  },
-  categoriesState: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  stateText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
   },
   hint: {
     fontFamily: fonts.regular,

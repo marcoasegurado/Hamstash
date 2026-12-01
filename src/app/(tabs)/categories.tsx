@@ -2,9 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,11 +12,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoriesHeader } from '@/components/categories/categories-header';
+import { CategoriesSkeleton } from '@/components/categories/categories-skeleton';
 import { CategoryCard } from '@/components/categories/category-card';
 import { CategoryFormSheet } from '@/components/categories/category-form-sheet';
 import { CategoryRow } from '@/components/categories/category-row';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { useCategories } from '@/hooks/use-categories';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { Category } from '@/types/models';
@@ -104,10 +104,7 @@ export default function CategoriesScreen() {
 
       <View style={[styles.sheet, { marginTop: insets.top + 116 }]}>
         {isLoading ? (
-          <View style={styles.state}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.stateText}>Loading your categories…</Text>
-          </View>
+          <CategoriesSkeleton />
         ) : error && categories.length === 0 ? (
           <View style={styles.state}>
             <View style={styles.errorCard}>
@@ -175,14 +172,15 @@ export default function CategoriesScreen() {
               )}
             </View>
 
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="New category"
               onPress={openCreate}
-              style={({ pressed }) => [styles.newButton, pressed && styles.pressed]}>
+              activeScale={0.98}
+              style={styles.newButton}>
               <Plus size={18} color={colors.primary} strokeWidth={2.5} />
               <Text style={styles.newLabel}>New category</Text>
-            </Pressable>
+            </PressableScale>
           </ScrollView>
         )}
       </View>
@@ -271,10 +269,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.primary,
   },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.99 }],
-  },
   banner: {
     padding: spacing.md,
     backgroundColor: colors.expenseTint,
@@ -291,15 +285,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xxl,
-    gap: spacing.md,
-  },
-  stateText: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    color: colors.textMuted,
   },
   errorCard: {
-    width: '100%',
     gap: spacing.md,
     padding: spacing.xl,
     backgroundColor: colors.white,

@@ -26,17 +26,11 @@ export default function SettingsScreen() {
 
   const email = session?.user.email ?? 'Not signed in';
 
-  const amountLabel = isLoading
-    ? 'Loading…'
-    : allowance
-      ? formatCurrency(Number(allowance.amount))
-      : 'Not set yet';
+  const amountLabel = allowance ? formatCurrency(Number(allowance.amount)) : 'Not set yet';
 
-  const nextDateLabel = isLoading
-    ? 'Loading…'
-    : allowance
-      ? formatShortDate(parseDateOnly(allowance.next_date))
-      : 'Not set yet';
+  const nextDateLabel = allowance
+    ? formatShortDate(parseDateOnly(allowance.next_date))
+    : 'Not set yet';
 
   function confirmLogout() {
     Alert.alert('Log out?', 'You can log back in anytime with your email and password.', [
@@ -76,12 +70,14 @@ export default function SettingsScreen() {
                 icon={Wallet}
                 title="Allowance amount"
                 value={amountLabel}
+                valueLoading={isLoading}
                 onPress={() => setIsSheetOpen(true)}
               />
               <SettingsRow
                 icon={Calendar}
                 title="Next allowance date"
                 value={nextDateLabel}
+                valueLoading={isLoading}
                 onPress={() => setIsSheetOpen(true)}
                 showDivider
               />

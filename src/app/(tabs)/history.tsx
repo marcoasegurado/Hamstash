@@ -2,7 +2,6 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { ChevronsLeft, ReceiptText } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSw
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HistoryHeader } from '@/components/history/history-header';
+import { HistorySkeleton } from '@/components/history/history-skeleton';
 import { MonthSelector } from '@/components/history/month-selector';
 import { SwipeableTransactionRow } from '@/components/history/swipeable-transaction-row';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
@@ -150,10 +150,7 @@ export default function HistoryScreen() {
 
       <View style={[styles.sheet, { marginTop: insets.top + 136 }]}>
         {isLoading && transactions.length === 0 ? (
-          <View style={styles.state}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.stateText}>Loading your history…</Text>
-          </View>
+          <HistorySkeleton />
         ) : error && transactions.length === 0 ? (
           <View style={styles.state}>
             <View style={styles.errorCard}>

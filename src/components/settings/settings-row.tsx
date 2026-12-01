@@ -2,6 +2,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { Skeleton } from '@/components/ui/skeleton';
 import { colors, fonts, spacing } from '@/theme';
 
 type SettingsRowProps = {
@@ -9,6 +10,8 @@ type SettingsRowProps = {
   title: string;
   /** Smaller line under the title (the current value). */
   value?: string;
+  /** Shows a pulsing placeholder instead of the value while it loads. */
+  valueLoading?: boolean;
   onPress: () => void;
   /** Red styling for destructive actions such as logging out. */
   tone?: 'default' | 'danger';
@@ -22,6 +25,7 @@ export function SettingsRow({
   icon: Icon,
   title,
   value,
+  valueLoading,
   onPress,
   tone = 'default',
   showChevron,
@@ -37,6 +41,7 @@ export function SettingsRow({
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={value ? `${title}, ${value}` : title}
+        accessibilityState={{ busy: valueLoading }}
         onPress={onPress}
         activeScale={0.99}
         activeOpacity={0.95}
@@ -53,7 +58,10 @@ export function SettingsRow({
           <Text style={[styles.title, isDanger && styles.titleDanger]} numberOfLines={1}>
             {title}
           </Text>
-          {value ? (
+
+          {valueLoading ? (
+            <Skeleton width={96} height={12} />
+          ) : value ? (
             <Text style={styles.value} numberOfLines={1}>
               {value}
             </Text>
