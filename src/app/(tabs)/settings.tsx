@@ -1,141 +1,214 @@
-import { LogOut } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import Constants from 'expo-constants';
+import { Calendar, LogOut, Wallet } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PlaceholderNote, ScreenPlaceholder } from '@/components/screen-placeholder';
-import { Button } from '@/components/ui/button';
+import { AllowanceSheet } from '@/components/settings/allowance-sheet';
+import { ProfileAvatar } from '@/components/settings/profile-avatar';
+import { SettingsHeader } from '@/components/settings/settings-header';
+import { SettingsRow } from '@/components/settings/settings-row';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
-import { useCategories } from '@/hooks/use-categories';
-import { toDateOnly } from '@/lib/allowance';
+import { parseDateOnly } from '@/lib/allowance';
+import { formatShortDate } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
-/** Placeholder — the real Settings screen is Step 11. */
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+
 export default function SettingsScreen() {
-  const { signOut } = useAuth();
-  const {
-    summary,
-    saveAllowance,
-    isSaving: isSavingAllowance,
-    error: allowanceError,
-  } = useAllowance();
-  const {
-    categories,
-    addCategory,
-    deleteCategory,
-    isLoading: isLoadingCategories,
-    isSaving: isSavingCategory,
-    error: categoriesError,
-  } = useCategories();
+  const insets = useSafeAreaInsets();
+  const { session, signOut } = useAuth();
+  const { allowance, isLoading, isSaving, error, saveAllowance, refetch } = useAllowance();
 
-  const testCategory = categories.find((category) => category.name === 'Test');
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-  async function saveTestAllowance() {
-    const today = new Date();
-    const next = new Date(today);
-    next.setDate(next.getDate() + 7);
+  const email = session?.user.email ?? 'Not signed in';
 
-    await saveAllowance({
-      amount: 2000,
-      receivedDate: toDateOnly(today),
-      nextDate: toDateOnly(next),
-    });
-  }
+  const amountLabel = isLoading
+    ? 'Loading…'
+    : allowance
+      ? formatCurrency(Number(allowance.amount))
+      : 'Not set yet';
 
-  async function toggleTestCategory() {
-    if (testCategory) {
-      await deleteCategory(testCategory.id);
-      return;
-    }
+  const nextDateLabel = isLoading
+    ? 'Loading…'
+    : allowance
+      ? formatShortDate(parseDateOnly(allowance.next_date))
+      : 'Not set yet';
 
-    await addCategory({ name: 'Test', icon: 'ellipsis', color: '#6B6490' });
+  function confirmLogout() {
+    Alert.alert('Log out?', 'You can log back in anytime with your email and password.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log out',
+        style: 'destructive',
+        onPress: () => {
+          void signOut();
+        },
+      },
+    ]);
   }
 
   return (
-    <ScreenPlaceholder title="Settings" subtitle="Your account and allowance.">
-      <PlaceholderNote>
-        Account email, allowance settings and logout arrive in Step 11. For now, use the buttons
-        below to test logging out and the data layer.
-      </PlaceholderNote>
+    <View style={styles.root}>
+      <SettingsHeader />
 
-      {__DEV__ ? (
-        <View style={styles.devCard}>
-          <Text style={styles.devTitle}>Allowance test (dev only)</Text>
-          {summary ? (
-            <Text style={styles.devText}>
-              {formatCurrency(summary.left)} left · {formatCurrency(summary.spent)} spent ·{' '}
-              {summary.daysLabel}
-            </Text>
-          ) : (
-            <Text style={styles.devText}>No allowance saved for this account yet.</Text>
-          )}
-          {allowanceError ? <Text style={styles.devError}>{allowanceError}</Text> : null}
-          <Button
-            label={isSavingAllowance ? 'Saving…' : 'Save test allowance (₱2,000)'}
-            onPress={() => {
-              void saveTestAllowance();
-            }}
-            loading={isSavingAllowance}
-          />
-        </View>
-      ) : null}
+      <View style={[styles.sheet, { marginTop: insets.top + 116 }]}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={styles.profileCard}>
+            <ProfileAvatar />
 
-      {__DEV__ ? (
-        <View style={styles.devCard}>
-          <Text style={styles.devTitle}>Categories test (dev only)</Text>
-          <Text style={styles.devText}>
-            {isLoadingCategories
-              ? 'Loading…'
-              : `${categories.length} categories: ${
-                  categories.map((category) => category.name).join(', ') || 'none'
-                }`}
-          </Text>
-          {categoriesError ? <Text style={styles.devError}>{categoriesError}</Text> : null}
-          <Button
-            label={isSavingCategory ? 'Working…' : testCategory ? 'Delete test category' : 'Add test category'}
-            onPress={() => {
-              void toggleTestCategory();
-            }}
-            loading={isSavingCategory}
-          />
-        </View>
-      ) : null}
+            <View style={styles.profileTexts}>
+              <Text style={styles.profileLabel}>Signed in as</Text>
+              <Text style={styles.profileEmail} numberOfLines={1}>
+                {email}
+              </Text>
+            </View>
+          </View>
 
-      <Button
-        label="Log out"
-        onPress={() => {
-          void signOut();
-        }}
-        rightIcon={<LogOut size={18} color={colors.white} strokeWidth={2.25} />}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Allowance</Text>
+
+            <View style={styles.card}>
+              <SettingsRow
+                icon={Wallet}
+                title="Allowance amount"
+                value={amountLabel}
+                onPress={() => setIsSheetOpen(true)}
+              />
+              <SettingsRow
+                icon={Calendar}
+                title="Next allowance date"
+                value={nextDateLabel}
+                onPress={() => setIsSheetOpen(true)}
+                showDivider
+              />
+            </View>
+
+            {error ? (
+              <View style={styles.banner}>
+                <Text style={styles.bannerText}>{error}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Try loading your allowance again"
+                  hitSlop={8}
+                  onPress={() => {
+                    void refetch();
+                  }}>
+                  <Text style={styles.retry}>Try again</Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Account</Text>
+
+            {/* "Change password" is out of scope for v1 (AGENTS.md section 3). */}
+            <View style={styles.card}>
+              <SettingsRow icon={LogOut} title="Log out" tone="danger" onPress={confirmLogout} />
+            </View>
+          </View>
+
+          <Text style={styles.version}>Hamstash v{APP_VERSION}</Text>
+        </ScrollView>
+      </View>
+
+      <AllowanceSheet
+        visible={isSheetOpen}
+        allowance={allowance}
+        isSaving={isSaving}
+        onClose={() => setIsSheetOpen(false)}
+        onSubmit={saveAllowance}
       />
-    </ScreenPlaceholder>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  devCard: {
-    gap: spacing.sm,
+  root: {
+    flex: 1,
+    backgroundColor: colors.primary,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    ...shadows.sheet,
+  },
+  content: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
+  },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
     padding: spacing.lg,
     backgroundColor: colors.white,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 24,
+    ...shadows.cardSoft,
   },
-  devTitle: {
+  profileTexts: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  profileLabel: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.textMuted,
+  },
+  profileEmail: {
     fontFamily: fonts.semiBold,
-    fontSize: 14,
+    fontSize: 16,
+    lineHeight: 22,
     color: colors.text,
   },
-  devText: {
-    fontFamily: fonts.regular,
+  section: {
+    gap: spacing.tight,
+  },
+  sectionTitle: {
+    fontFamily: fonts.semiBold,
     fontSize: 13,
     lineHeight: 18,
     color: colors.textMuted,
   },
-  devError: {
+  card: {
+    overflow: 'hidden',
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.pill,
+    borderRadius: radii.pill,
+  },
+  banner: {
+    gap: spacing.xs,
+    padding: spacing.md,
+    backgroundColor: colors.expenseTint,
+    borderRadius: radii.md,
+  },
+  bannerText: {
     fontFamily: fonts.regular,
     fontSize: 13,
     lineHeight: 18,
     color: colors.expense,
+  },
+  retry: {
+    fontFamily: fonts.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.expense,
+  },
+  version: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.placeholder,
+    textAlign: 'center',
   },
 });

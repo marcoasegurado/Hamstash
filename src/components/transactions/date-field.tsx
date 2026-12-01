@@ -7,24 +7,26 @@ import { colors, fonts, layout, radii, spacing } from '@/theme';
 type DateFieldProps = {
   value: Date;
   onPress: () => void;
+  /** Field label; defaults to "Date". */
+  label?: string;
 };
 
 /** Date picker trigger styled like the other inputs (Figma node 27:89). */
-export function DateField({ value, onPress }: DateFieldProps) {
-  const label = formatTransactionDate(value);
+export function DateField({ value, onPress, label = 'Date' }: DateFieldProps) {
+  const valueLabel = formatTransactionDate(value);
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>Date</Text>
+      <Text style={styles.label}>{label}</Text>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Date, ${label}`}
+        accessibilityLabel={`${label}, ${valueLabel}`}
         onPress={onPress}
         style={({ pressed }) => [styles.input, pressed && styles.pressed]}>
         <Calendar size={20} color={colors.primary} strokeWidth={2} />
         <Text style={styles.value} numberOfLines={1}>
-          {label}
+          {valueLabel}
         </Text>
         <ChevronDown size={20} color={colors.placeholder} strokeWidth={2} />
       </Pressable>

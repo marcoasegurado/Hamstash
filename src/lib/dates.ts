@@ -66,6 +66,11 @@ export function formatDayGroup(date: Date, today: Date = new Date()): string {
     : `${label}, ${date.getFullYear()}`;
 }
 
+/** "Dec 8, 2026" — compact date for settings rows. */
+export function formatShortDate(date: Date): string {
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+}
+
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
 export function formatTransactionDate(date: Date, today: Date = new Date()): string {
   const days = Math.round(
