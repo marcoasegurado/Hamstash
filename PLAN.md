@@ -94,12 +94,12 @@ Figma: History `31:2`
  
 ## Step 10 — Home
 Figma: Home `4:2`
-- [ ] Greeting header and avatar
-- [ ] Allowance card: amount left, days to go pill, progress bar, spent of total
-- [ ] Income and Expenses summary cards (compact format, e.g. `₱2,000`; all other amounts use `₱1,250.00`)
-- [ ] Recent transactions (latest 3) with "See all" to History
-- [ ] If no allowance is set yet, show a friendly prompt to set one
-**Done when:** Home matches the design using real data, and numbers update after adding a transaction.
+- [x] Greeting header and avatar
+- [x] Allowance card: amount left, days to go pill, progress bar, spent of total
+- [x] Income and Expenses summary cards (compact format, e.g. `₱2,000`; all other amounts use `₱1,250.00`)
+- [x] Recent transactions (latest 3) with "See all" to History
+- [x] If no allowance is set yet, show a friendly prompt to set one
+**Done when:** Home matches the design using real data, and numbers update after adding a transaction. ✅
  
 ## Step 11 — Settings
 Figma: Settings `34:2`
