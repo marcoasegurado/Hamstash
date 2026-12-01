@@ -11,6 +11,7 @@ import { AllowancePrompt } from '@/components/home/allowance-prompt';
 import { HamsterAvatar } from '@/components/home/hamster-avatar';
 import { SummaryCards } from '@/components/home/summary-cards';
 import { Button } from '@/components/ui/button';
+import { Coin } from '@/components/ui/coin';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useCategories } from '@/hooks/use-categories';
 import { useRecentTransactions } from '@/hooks/use-recent-transactions';
@@ -18,30 +19,6 @@ import { parseDateOnly } from '@/lib/allowance';
 import { formatDayGroup } from '@/lib/dates';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { Category } from '@/types/models';
-
-type CoinProps = {
-  size: number;
-  top: number;
-  left: number;
-};
-
-function Coin({ size, top, left }: CoinProps) {
-  return (
-    <View
-      style={[
-        styles.coin,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          top,
-          left,
-        },
-      ]}>
-      <Text style={[styles.coinText, { fontSize: size >= 24 ? 13 : 11 }]}>₱</Text>
-    </View>
-  );
-}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -54,7 +31,7 @@ export default function HomeScreen() {
     error: recentError,
     refetch: refetchRecent,
   } = useRecentTransactions(3);
-  const { categories } = useCategories();
+  const { categories, refresh: refreshCategories } = useCategories();
 
   const categoryById = useMemo(() => {
     const map = new Map<string, Category>();
@@ -73,7 +50,9 @@ export default function HomeScreen() {
       }
       void refetch();
       void refetchRecent();
-    }, [refetch, refetchRecent]),
+      // Categories can be created from the Add transaction screen.
+      void refreshCategories();
+    }, [refetch, refetchRecent, refreshCategories]),
   );
 
   return (
@@ -85,7 +64,7 @@ export default function HomeScreen() {
 
         <View style={styles.decorations}>
           <Coin size={26} top={10} left={24} />
-          <Coin size={20} top={14} left={168} />
+          <Coin size={20} top={14} left={168} labelSize={11} />
           <Coin size={22} top={56} left={250} />
 
           <Sparkle size={14} color={colors.white} fill={colors.white} style={styles.sparkleOne} />
@@ -248,18 +227,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  coin: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.coin,
-    borderWidth: 2,
-    borderColor: colors.coinDark,
-  },
-  coinText: {
-    fontFamily: fonts.bold,
-    color: colors.coinText,
   },
   sparkleOne: {
     position: 'absolute',

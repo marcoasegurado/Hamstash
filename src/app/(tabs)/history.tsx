@@ -60,7 +60,7 @@ export default function HistoryScreen() {
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [rowError, setRowError] = useState<string | null>(null);
 
-  const { categories } = useCategories();
+  const { categories, refresh: refreshCategories } = useCategories();
   const { transactions, isLoading, error, refetch, deleteTransaction } =
     useTransactionHistory(month);
 
@@ -85,7 +85,9 @@ export default function HistoryScreen() {
         return;
       }
       void refetch();
-    }, [refetch]),
+      // Categories can be created from the Add transaction screen.
+      void refreshCategories();
+    }, [refetch, refreshCategories]),
   );
 
   function shiftMonth(offset: number) {

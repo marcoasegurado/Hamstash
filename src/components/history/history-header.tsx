@@ -4,32 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
 import { FilterPills } from '@/components/history/filter-pills';
+import { Coin } from '@/components/ui/coin';
 import type { HistoryFilter } from '@/lib/transaction-groups';
 import { colors, fonts, layout } from '@/theme';
-
-type CoinProps = {
-  size: number;
-  top: number;
-  left: number;
-};
-
-function Coin({ size, top, left }: CoinProps) {
-  return (
-    <View
-      style={[
-        styles.coin,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          top,
-          left,
-        },
-      ]}>
-      <Text style={[styles.coinText, { fontSize: size >= 28 ? 14 : 13 }]}>₱</Text>
-    </View>
-  );
-}
 
 type HistoryHeaderProps = {
   filter: HistoryFilter;
@@ -88,18 +65,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  coin: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.coin,
-    borderWidth: 2,
-    borderColor: colors.coinDark,
-  },
-  coinText: {
-    fontFamily: fonts.bold,
-    color: colors.coinText,
   },
   sparkleOne: {
     position: 'absolute',

@@ -3,31 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
+import { Coin } from '@/components/ui/coin';
 import { colors, fonts, layout, spacing } from '@/theme';
-
-type CoinProps = {
-  size: number;
-  top: number;
-  left: number;
-};
-
-function Coin({ size, top, left }: CoinProps) {
-  return (
-    <View
-      style={[
-        styles.coin,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          top,
-          left,
-        },
-      ]}>
-      <Text style={[styles.coinText, { fontSize: size >= 24 ? 13 : 10 }]}>₱</Text>
-    </View>
-  );
-}
 
 type AddTransactionHeaderProps = {
   onBack: () => void;
@@ -98,18 +75,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  coin: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.coin,
-    borderWidth: 2,
-    borderColor: colors.coinDark,
-  },
-  coinText: {
-    fontFamily: fonts.bold,
-    color: colors.coinText,
   },
   sparkleOne: {
     position: 'absolute',

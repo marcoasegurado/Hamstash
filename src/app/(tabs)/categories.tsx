@@ -1,5 +1,6 @@
+import { useFocusEffect } from 'expo-router';
 import { Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -37,6 +38,7 @@ export default function CategoriesScreen() {
     updateCategory,
     deleteCategory,
     refetch,
+    refresh,
   } = useCategories();
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -46,6 +48,20 @@ export default function CategoriesScreen() {
   const defaultCategories = categories.filter((category) => category.is_default);
   const customCategories = categories.filter((category) => !category.is_default);
   const cardWidth = (width - layout.screenPadding * 2 - spacing.tight) / 2;
+
+  // A category can also be created from the Add transaction screen, so reload
+  // quietly whenever the tab regains focus. The first focus is the hook's
+  // initial load.
+  const isFirstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocus.current) {
+        isFirstFocus.current = false;
+        return;
+      }
+      void refresh();
+    }, [refresh]),
+  );
 
   function openCreate() {
     setSheetCategory(null);
@@ -108,9 +124,9 @@ export default function CategoriesScreen() {
           <ScrollView
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}>
-            {rowError ? (
+            {error || rowError ? (
               <View style={styles.banner}>
-                <Text style={styles.bannerText}>{rowError}</Text>
+                <Text style={styles.bannerText}>{error ?? rowError}</Text>
               </View>
             ) : null}
 

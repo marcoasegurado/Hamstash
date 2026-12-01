@@ -2,35 +2,10 @@ import { Sparkle } from 'lucide-react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Coin } from '@/components/ui/coin';
 import { colors, fonts } from '@/theme';
 
 const wave = require('@/assets/images/auth/header-wave.png');
-
-type CoinProps = {
-  size: number;
-  top: number;
-  left?: number;
-  right?: number;
-};
-
-function Coin({ size, top, left, right }: CoinProps) {
-  return (
-    <View
-      style={[
-        styles.coin,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          top,
-          left,
-          right,
-        },
-      ]}>
-      <Text style={[styles.coinText, { fontSize: Math.round(size * 0.44) }]}>₱</Text>
-    </View>
-  );
-}
 
 /** Purple hero used by Login and Sign up (Figma nodes 1:2 / 2:2). */
 export function AuthHeader() {
@@ -42,9 +17,9 @@ export function AuthHeader() {
 
       <Text style={[styles.brand, { top: insets.top + 14 }]}>Hamstash</Text>
 
-      <Coin size={32} top={118} left={28} />
-      <Coin size={28} top={92} right={32} />
-      <Coin size={22} top={170} right={70} />
+      <Coin size={32} top={118} left={28} labelSize={14} />
+      <Coin size={28} top={92} right={32} labelSize={12} />
+      <Coin size={22} top={170} right={70} labelSize={10} />
 
       <Sparkle size={16} color={colors.white} fill={colors.white} style={styles.sparkleOne} />
       <Sparkle size={12} color={colors.white} fill={colors.white} style={styles.sparkleTwo} />
@@ -73,18 +48,6 @@ const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 28,
     color: colors.white,
-  },
-  coin: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.coin,
-    borderWidth: 2,
-    borderColor: colors.coinDark,
-  },
-  coinText: {
-    fontFamily: fonts.bold,
-    color: colors.coinText,
   },
   sparkleOne: {
     position: 'absolute',

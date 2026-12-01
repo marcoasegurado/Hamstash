@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { supabase } from '@/lib/supabase';
 import type { Category } from '@/types/models';
@@ -27,6 +27,8 @@ type UseCategoriesResult = {
   updateCategory: (id: string, input: CategoryInput) => Promise<CategoryMutationResult>;
   deleteCategory: (id: string) => Promise<CategoryMutationResult>;
   refetch: () => Promise<void>;
+  /** Reloads without the full-screen spinner, for focus-driven refreshes. */
+  refresh: () => Promise<void>;
 };
 
 const LOAD_ERROR = 'Could not load your categories. Try again in a moment.';
@@ -56,34 +58,47 @@ export function useCategories(): UseCategoriesResult {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!userId) {
-      setCategories([]);
+  // A silent refresh can overlap the initial load; only the newest response wins.
+  const requestId = useRef(0);
+
+  const load = useCallback(
+    async (options?: { silent?: boolean }) => {
+      const silent = options?.silent ?? false;
+      const currentRequest = ++requestId.current;
+
+      if (!userId) {
+        setCategories([]);
+        setError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (!silent) setIsLoading(true);
       setError(null);
+
+      const { data, error: selectError } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: true });
+
+      if (currentRequest !== requestId.current) return;
+
+      if (selectError) {
+        console.warn('Loading categories failed:', selectError.message);
+        setError(LOAD_ERROR);
+        setIsLoading(false);
+        return;
+      }
+
+      setCategories(data ?? []);
       setIsLoading(false);
-      return;
-    }
+    },
+    [userId],
+  );
 
-    setIsLoading(true);
-    setError(null);
-
-    const { data, error: selectError } = await supabase
-      .from('categories')
-      .select('*')
-      .eq('user_id', userId)
-      .order('is_default', { ascending: false })
-      .order('created_at', { ascending: true });
-
-    if (selectError) {
-      console.warn('Loading categories failed:', selectError.message);
-      setError(LOAD_ERROR);
-      setIsLoading(false);
-      return;
-    }
-
-    setCategories(data ?? []);
-    setIsLoading(false);
-  }, [userId]);
+  const refresh = useCallback(() => load({ silent: true }), [load]);
 
   useEffect(() => {
     void load();
@@ -185,6 +200,7 @@ export function useCategories(): UseCategoriesResult {
     addCategory,
     updateCategory,
     deleteCategory,
-    refetch: load,
+    refetch: () => load(),
+    refresh,
   };
 }
