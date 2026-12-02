@@ -2,6 +2,7 @@
   "expo": {
     "name": "Hamstash",
     "slug": "hamstash",
+    "owner": "odaru",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -37,6 +38,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "2f937f8d-65ca-4ed8-9f1f-d29cd94a25d5"
+      }
     }
   }
 }
