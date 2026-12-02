@@ -8,6 +8,7 @@ import {
   toDateOnly,
   type AllowanceSummary,
 } from '@/lib/allowance';
+import { notifyDataChanged } from '@/lib/data-events';
 import { supabase } from '@/lib/supabase';
 import type { Allowance } from '@/types/models';
 
@@ -35,6 +36,8 @@ type UseAllowanceResult = {
   error: string | null;
   saveAllowance: (input: SaveAllowanceInput) => Promise<SaveAllowanceResult>;
   refetch: () => Promise<void>;
+  /** Reloads without the full-card skeleton, for background refreshes. */
+  refresh: () => Promise<void>;
 };
 
 const LOAD_ERROR = 'Could not load your allowance. Try again in a moment.';
@@ -56,7 +59,7 @@ export function useAllowance(): UseAllowanceResult {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!userId) {
       setAllowance(null);
       setSpent(0);
@@ -66,7 +69,7 @@ export function useAllowance(): UseAllowanceResult {
       return;
     }
 
-    setIsLoading(true);
+    if (!silent) setIsLoading(true);
     setError(null);
 
     const { data: allowanceRow, error: allowanceError } = await supabase
@@ -162,13 +165,18 @@ export function useAllowance(): UseAllowanceResult {
 
       setAllowance(data);
       // Recalculate spending for the new allowance period.
-      await load();
+      await load(true);
       setIsSaving(false);
+      notifyDataChanged();
 
       return { error: null };
     },
     [userId, load],
   );
+
+  const refresh = useCallback(async () => {
+    await load(true);
+  }, [load]);
 
   const summary = useMemo(
     () =>
@@ -188,5 +196,6 @@ export function useAllowance(): UseAllowanceResult {
     error,
     saveAllowance,
     refetch: load,
+    refresh,
   };
 }

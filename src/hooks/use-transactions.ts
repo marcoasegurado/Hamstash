@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { isValidDateOnly, roundMoney } from '@/lib/allowance';
+import { notifyDataChanged } from '@/lib/data-events';
 import { supabase } from '@/lib/supabase';
 import type { Transaction, TransactionType } from '@/types/models';
 
@@ -82,6 +83,7 @@ export function useTransactions(): UseTransactionsResult {
           return { error: SAVE_ERROR };
         }
 
+        notifyDataChanged();
         return { error: null, transaction: data };
       } catch (error) {
         console.warn('Saving the transaction failed:', error);
@@ -118,6 +120,7 @@ export function useTransactions(): UseTransactionsResult {
           return { error: UPDATE_ERROR };
         }
 
+        notifyDataChanged();
         return { error: null, transaction: data };
       } catch (error) {
         console.warn('Editing the transaction failed:', error);

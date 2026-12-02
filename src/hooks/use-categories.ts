@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { notifyDataChanged } from '@/lib/data-events';
 import { supabase } from '@/lib/supabase';
 import type { Category } from '@/types/models';
 
@@ -131,6 +132,7 @@ export function useCategories(): UseCategoriesResult {
       }
 
       setCategories((current) => [...current, data]);
+      notifyDataChanged();
       return { error: null, category: data };
     },
     [userId],
@@ -163,6 +165,7 @@ export function useCategories(): UseCategoriesResult {
       }
 
       setCategories((current) => current.map((item) => (item.id === id ? data : item)));
+      notifyDataChanged();
       return { error: null, category: data };
     },
     [userId],
@@ -187,6 +190,7 @@ export function useCategories(): UseCategoriesResult {
       }
 
       setCategories((current) => current.filter((item) => item.id !== id));
+      notifyDataChanged();
       return { error: null };
     },
     [userId],

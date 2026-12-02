@@ -18,6 +18,7 @@ import { SwipeableTransactionRow } from '@/components/history/swipeable-transact
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { useCategories } from '@/hooks/use-categories';
+import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
 import { parseDateOnly } from '@/lib/allowance';
 import { formatDayGroup, formatMonthYear } from '@/lib/dates';
@@ -88,6 +89,12 @@ export default function HistoryScreen() {
     }
     return indexes;
   }, [groups]);
+
+  // Refresh after any write anywhere in the app (adding, editing or deleting).
+  useDataRefresh(() => {
+    void refetch();
+    void refreshCategories();
+  });
 
   // Refresh after returning from the add/edit modal. The first focus is
   // already handled by the hook's initial load.

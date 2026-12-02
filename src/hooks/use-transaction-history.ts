@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { notifyDataChanged } from '@/lib/data-events';
 import { monthRange } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import type { Transaction } from '@/types/models';
@@ -100,6 +101,7 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
       }
 
       setTransactions((current) => current.filter((item) => item.id !== id));
+      notifyDataChanged();
       return { error: null };
     },
     [userId],

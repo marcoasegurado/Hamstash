@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Coin } from '@/components/ui/coin';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useCategories } from '@/hooks/use-categories';
+import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useRecentTransactions } from '@/hooks/use-recent-transactions';
 import { parseDateOnly } from '@/lib/allowance';
 import { formatDayGroup } from '@/lib/dates';
@@ -27,7 +28,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { allowance, income, spent, summary, isLoading, error, refetch } = useAllowance();
+  const { allowance, income, spent, summary, isLoading, error, refetch, refresh } = useAllowance();
   const {
     transactions: recent,
     isLoading: isLoadingRecent,
@@ -42,8 +43,16 @@ export default function HomeScreen() {
     return map;
   }, [categories]);
 
-  // Refresh the allowance, totals and recent list after adding or editing a
-  // transaction. The first focus is covered by each hook's initial load.
+  // Refresh whenever a transaction, category or allowance is written anywhere in
+  // the app. A modal presented over the tabs does not reliably blur this screen,
+  // so focus events alone can miss a save.
+  useDataRefresh(() => {
+    void refresh();
+    void refetchRecent();
+    void refreshCategories();
+  });
+
+  // Also refresh on focus, which covers changes made outside this screen.
   const isFirstFocus = useRef(true);
   useFocusEffect(
     useCallback(() => {
@@ -51,11 +60,11 @@ export default function HomeScreen() {
         isFirstFocus.current = false;
         return;
       }
-      void refetch();
+      void refresh();
       void refetchRecent();
       // Categories can be created from the Add transaction screen.
       void refreshCategories();
-    }, [refetch, refetchRecent, refreshCategories]),
+    }, [refresh, refetchRecent, refreshCategories]),
   );
 
   return (
