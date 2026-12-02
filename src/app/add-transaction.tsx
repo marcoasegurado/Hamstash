@@ -1,11 +1,9 @@
 import { Check, StickyNote } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,6 +27,7 @@ import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTransactions } from '@/hooks/use-transactions';
 import { toDateOnly, parseDateOnly } from '@/lib/allowance';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
@@ -61,6 +60,9 @@ export default function AddTransactionScreen() {
   const [isLoadingTransaction, setIsLoadingTransaction] = useState(isEditing);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+
+  const keyboardHeight = useKeyboardHeight();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // Editing: load the existing transaction and fill the form once.
   useEffect(() => {
@@ -166,9 +168,7 @@ export default function AddTransactionScreen() {
       : 'Save income';
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={styles.root}>
       <StatusBar style="light" />
 
       <AddTransactionHeader
@@ -201,7 +201,8 @@ export default function AddTransactionScreen() {
         </View>
       ) : (
       <ScrollView
-        style={[styles.scroll, { top: insets.top + 84 }]}
+        ref={scrollRef}
+        style={[styles.scroll, { top: insets.top + 84, bottom: keyboardHeight }]}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: insets.bottom + spacing.xxl },
@@ -304,6 +305,7 @@ export default function AddTransactionScreen() {
           maxLength={120}
           autoCapitalize="sentences"
           returnKeyType="done"
+          onFocus={() => scrollRef.current?.scrollToEnd({ animated: true })}
         />
 
         {error ? (
@@ -340,7 +342,7 @@ export default function AddTransactionScreen() {
       />
 
       {isSaved ? <SaveSuccess onDone={goBack} /> : null}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

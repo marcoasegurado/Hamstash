@@ -1,9 +1,7 @@
 import { Wallet, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +15,7 @@ import { TransactionDatePicker } from '@/components/transactions/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { SaveAllowanceInput, SaveAllowanceResult } from '@/hooks/use-allowance';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { parseDateOnly, toDateOnly } from '@/lib/allowance';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Allowance } from '@/types/models';
@@ -41,6 +40,7 @@ export function AllowanceSheet({
   onSubmit,
 }: AllowanceSheetProps) {
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   const [amount, setAmount] = useState('');
   const [receivedDate, setReceivedDate] = useState(() => new Date());
@@ -100,9 +100,7 @@ export function AllowanceSheet({
       animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
@@ -175,7 +173,7 @@ export function AllowanceSheet({
             />
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
 
       <TransactionDatePicker
         visible={openPicker === 'received'}

@@ -2,8 +2,6 @@ import { Link } from 'expo-router';
 import { ArrowRight, Lock, Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,12 +14,14 @@ import { AuthHeader } from '@/components/auth/auth-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import { colors, fonts, radii, spacing, typography } from '@/theme';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -69,10 +69,9 @@ export default function SignUpScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={styles.root}>
       <ScrollView
+        style={{ marginBottom: keyboardHeight }}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -157,7 +156,7 @@ export default function SignUpScreen() {
 
         <AuthDecorations />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

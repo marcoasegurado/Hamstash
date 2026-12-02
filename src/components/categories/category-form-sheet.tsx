@@ -2,9 +2,7 @@ import { Check, Shapes, Trash, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +20,7 @@ import {
   tintForColor,
 } from '@/lib/category-colors';
 import { CATEGORY_ICON_CHOICES, iconForCategory } from '@/lib/category-icons';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category } from '@/types/models';
 
@@ -44,6 +43,7 @@ export function CategoryFormSheet({
   onDelete,
 }: CategoryFormSheetProps) {
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   const [name, setName] = useState('');
   const [icon, setIcon] = useState(CATEGORY_ICON_CHOICES[0]?.key ?? 'ellipsis');
@@ -117,9 +117,7 @@ export function CategoryFormSheet({
       animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
@@ -254,7 +252,7 @@ export function CategoryFormSheet({
             ) : null}
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
