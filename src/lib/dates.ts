@@ -1,5 +1,3 @@
-import { toDateOnly } from './allowance';
-
 const MONTHS = [
   'Jan',
   'Feb',
@@ -34,8 +32,32 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/** Parses a `YYYY-MM-DD` string as a local date (avoids UTC day shifts). */
+export function parseDateOnly(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
+}
+
+/** Formats a Date as `YYYY-MM-DD` in local time. */
+export function toDateOnly(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function isValidDateOnly(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return toDateOnly(parseDateOnly(value)) === value;
+}
+
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Whole days from `from` to `to`; 0 = same day, negative = `to` is in the past. */
+export function daysBetween(from: Date, to: Date): number {
+  return Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / MS_PER_DAY);
 }
 
 /** "November 2026" for the History month navigator. */
@@ -53,9 +75,7 @@ export function monthRange(month: Date): { from: string; to: string } {
 
 /** "Today", "Yesterday", or "Nov 29" (adds the year when it is not this year). */
 export function formatDayGroup(date: Date, today: Date = new Date()): string {
-  const days = Math.round(
-    (startOfDay(date).getTime() - startOfDay(today).getTime()) / MS_PER_DAY,
-  );
+  const days = daysBetween(today, date);
 
   if (days === 0) return 'Today';
   if (days === -1) return 'Yesterday';
@@ -73,9 +93,7 @@ export function formatShortDate(date: Date): string {
 
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
 export function formatTransactionDate(date: Date, today: Date = new Date()): string {
-  const days = Math.round(
-    (startOfDay(date).getTime() - startOfDay(today).getTime()) / MS_PER_DAY,
-  );
+  const days = daysBetween(today, date);
 
   const day =
     days === 0 ? 'Today' : days === -1 ? 'Yesterday' : days === 1 ? 'Tomorrow' : WEEKDAYS[date.getDay()];

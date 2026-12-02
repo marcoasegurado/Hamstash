@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import {
-  isValidDateOnly,
-  parseDateOnly,
-  roundMoney,
-  summarizeAllowance,
-  toDateOnly,
-  type AllowanceSummary,
-} from '@/lib/allowance';
+import { roundMoney, summarizeAllowance, type AllowanceSummary } from '@/lib/allowance';
 import { notifyDataChanged } from '@/lib/data-events';
+import { isValidDateOnly, parseDateOnly, toDateOnly } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import type { Allowance } from '@/types/models';
 

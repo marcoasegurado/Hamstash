@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 
-import { isValidDateOnly, roundMoney } from '@/lib/allowance';
+import { roundMoney } from '@/lib/allowance';
 import { notifyDataChanged } from '@/lib/data-events';
+import { isValidDateOnly } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import type { Transaction, TransactionType } from '@/types/models';
 

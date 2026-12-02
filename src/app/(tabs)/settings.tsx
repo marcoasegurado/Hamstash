@@ -10,8 +10,7 @@ import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
-import { parseDateOnly } from '@/lib/allowance';
-import { formatShortDate } from '@/lib/dates';
+import { formatShortDate, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 

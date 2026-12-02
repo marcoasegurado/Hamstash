@@ -1,6 +1,6 @@
 /** Business rules for the allowance tracker (AGENTS.md section 6). */
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+import { daysBetween, parseDateOnly } from './dates';
 
 export type AllowanceSummary = {
   amount: number;
@@ -15,48 +15,24 @@ export type AllowanceSummary = {
   daysLabel: string;
 };
 
-/** Parses a `YYYY-MM-DD` string as a local date (avoids UTC day shifts). */
-export function parseDateOnly(value: string): Date {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
-}
-
-/** Formats a Date as `YYYY-MM-DD` in local time. */
-export function toDateOnly(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-export function isValidDateOnly(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  return toDateOnly(parseDateOnly(value)) === value;
-}
-
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function calculateAllowanceLeft(amount: number, spent: number): number {
+function calculateAllowanceLeft(amount: number, spent: number): number {
   return roundMoney(amount - spent);
 }
 
-export function calculateProgress(amount: number, spent: number): number {
+function calculateProgress(amount: number, spent: number): number {
   if (amount <= 0) return 0;
   return Math.min(Math.max(spent / amount, 0), 1);
 }
 
-export function calculateDaysToGo(nextDate: string, today: Date = new Date()): number {
-  const next = startOfDay(parseDateOnly(nextDate));
-  return Math.round((next.getTime() - startOfDay(today).getTime()) / MS_PER_DAY);
+function calculateDaysToGo(nextDate: string, today: Date = new Date()): number {
+  return daysBetween(today, parseDateOnly(nextDate));
 }
 
-export function formatDaysToGo(days: number): string {
+function formatDaysToGo(days: number): string {
   if (days < 0) return 'Allowance day passed';
   if (days === 0) return 'Today';
   return days === 1 ? '1 day to go' : `${days} days to go`;

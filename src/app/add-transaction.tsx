@@ -29,7 +29,7 @@ import { Input } from '@/components/ui/input';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTransactions } from '@/hooks/use-transactions';
-import { toDateOnly, parseDateOnly } from '@/lib/allowance';
+import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { TransactionType } from '@/types/models';
 

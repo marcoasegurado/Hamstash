@@ -20,8 +20,7 @@ import { Button } from '@/components/ui/button';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
-import { parseDateOnly } from '@/lib/allowance';
-import { formatDayGroup, formatMonthYear } from '@/lib/dates';
+import { formatDayGroup, formatMonthYear, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
 import {
   filterTransactions,

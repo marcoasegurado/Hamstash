@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { SaveAllowanceInput, SaveAllowanceResult } from '@/hooks/use-allowance';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { parseDateOnly, toDateOnly } from '@/lib/allowance';
+import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Allowance } from '@/types/models';
 

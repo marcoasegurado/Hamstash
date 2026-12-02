@@ -19,8 +19,7 @@ import { useAllowance } from '@/hooks/use-allowance';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useRecentTransactions } from '@/hooks/use-recent-transactions';
-import { parseDateOnly } from '@/lib/allowance';
-import { formatDayGroup } from '@/lib/dates';
+import { formatDayGroup, parseDateOnly } from '@/lib/dates';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { Category } from '@/types/models';
 

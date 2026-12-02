@@ -30,7 +30,7 @@ import {
  * Icons a category can use. The keys are what we store in `categories.icon`,
  * so never rename an existing key — only add new ones.
  */
-export const CATEGORY_ICONS: Record<string, LucideIcon> = {
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
   utensils: Utensils,
   bus: Bus,
   'book-open': BookOpen,
