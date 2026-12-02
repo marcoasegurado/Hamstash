@@ -127,7 +127,50 @@ Figma: Settings `34:2`
 **Done when:** someone can download the APK from GitHub and use the app.
  
 ---
- 
+
+## Version 2 — requested after v1 shipped
+
+Agreed with Marco:
+1. Stay logged in between app launches
+2. Income adds to the allowance (both "left" and the progress bar)
+3. Username instead of email at login (Option A: username is stored as `<username>@hamstash.app`)
+4. Offline mode, **stage 1 only**: read the last saved data offline, no offline writes
+
+Build order: Step 14 → 15 → 16 → 17. One step at a time, same rules as v1.
+
+## Step 14 — Stay logged in
+- [ ] Restart Supabase's token refresh when the app returns to the foreground (`AppState`)
+- [ ] Reopening the app after it was closed goes straight to Home, not Login
+- [ ] A failed refresh while the phone is offline must not sign the user out
+**Done when:** log in, close the app for more than an hour, reopen it, and land on Home.
+
+## Step 15 — Income adds to the allowance
+- [ ] Allowance left = allowance amount + income − expenses for the period
+- [ ] Progress bar = expenses ÷ (allowance amount + income), capped at 100%
+- [ ] Card caption shows the combined total ("Spent ₱300 of ₱2,300")
+- [ ] Update the allowance rules in `AGENTS.md` section 6
+**Done when:** adding income raises the allowance left on Home by that amount.
+
+## Step 16 — Username instead of email
+- [ ] Sign up asks for a username (3–20 chars, a–z 0–9 _) and a password
+- [ ] Store it as `<username>@hamstash.app` and keep the username in user metadata
+- [ ] Login accepts a username; a value containing `@` is treated as an email so existing accounts keep working
+- [ ] Settings shows `@username` (falls back to the email for old accounts)
+- [ ] Remove the "check your email to confirm" path
+- [ ] Turn off "Confirm email" in the Supabase dashboard, then test a brand-new account
+- [ ] Update `AGENTS.md` (login is username + password)
+**Done when:** a new account can sign up and log in with a username only, and the old email account still logs in.
+
+## Step 17 — Offline mode (stage 1)
+- [ ] Cache allowance, categories, recent transactions and the current History month per user in AsyncStorage
+- [ ] When a fetch fails, show the cached data with an "Offline" pill instead of an error screen
+- [ ] Retry on screen focus, app resume, and pull-to-refresh
+- [ ] Never cache between accounts — clear on logout
+**Done when:** turn on airplane mode, open the app, and Home and History still show the last saved numbers.
+
+---
+
 ## Later ideas (not v1)
-Monthly budget warnings, charts and reports, receipt photos, Google sign-in, push notifications for allowance day.
+Monthly budget warnings, charts and reports, receipt photos, Google sign-in, push notifications for allowance day, offline writes (stage 2), in-app update check.
+
  

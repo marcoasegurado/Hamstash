@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
+import { useSessionRefresh } from '@/hooks/use-session-refresh';
 import { colors } from '@/theme';
 
 // With two top-level groups Expo Router would otherwise pick (auth) as the
@@ -46,6 +47,8 @@ function RootNavigator() {
   });
   const { isLoading } = useAuth();
   const isReady = (fontsLoaded || fontError !== null) && !isLoading;
+
+  useSessionRefresh();
 
   // Wait for the saved session before deciding where to send the user.
   useAuthRedirect(isReady);
