@@ -17,7 +17,15 @@ Screenshots are not included yet. Capture them from the tested Android release A
 
 ## Download
 
-The latest published APK will be available on the [GitHub Releases page](https://github.com/marcoasegurado/Hamstash/releases/latest).
+Download the app from the [GitHub Releases page](https://github.com/marcoasegurado/Hamstash/releases/latest), or go straight to the APK:
+
+**[hamstash-1.0.0.apk](https://github.com/marcoasegurado/Hamstash/releases/download/v1.0.0/hamstash-1.0.0.apk)** (Android, ~108 MB)
+
+1. Open the link on your Android phone and download the file.
+2. Tap it and allow "Install unknown apps" for your browser when Android asks.
+3. Sign up with an email and password, then set your allowance in Settings.
+
+Android may warn that the app was not scanned by Play Protect because it is installed outside the Play Store. That is expected for a sideloaded APK.
 
 ## Set up for development
 

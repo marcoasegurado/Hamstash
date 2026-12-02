@@ -120,9 +120,9 @@ Figma: Settings `34:2`
  
 ## Step 13 — Release
 - [x] Set the app name (Hamstash), icon, and splash screen
-- [ ] Build a free Android APK with EAS Build (free tier) and test it
-- [ ] Upload the APK to **GitHub Releases**
-- [ ] Write the `README.md` (description, features, screenshots, setup, how to download the APK)
+- [x] Build a free Android APK with EAS Build (free tier) and test it
+- [x] Upload the APK to **GitHub Releases**
+- [x] Write the `README.md` (description, features, screenshots, setup, how to download the APK)
 - [x] Make sure no secrets are in the repo
 **Done when:** someone can download the APK from GitHub and use the app.
  
