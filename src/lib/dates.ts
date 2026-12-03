@@ -65,6 +65,11 @@ export function formatMonthYear(date: Date): string {
   return `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** `YYYY-MM` key used to cache one month of History at a time. */
+export function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
 /** First and last day of a month as `YYYY-MM-DD`, for range queries. */
 export function monthRange(month: Date): { from: string; to: string } {
   return {

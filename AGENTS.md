@@ -18,7 +18,7 @@ The user logs in, records expenses and income, and sees how much of their allowa
 - Allowance tracker: user enters allowance amount and next allowance date; app shows the available balance (allowance + income) and days to go
 - Screens: Login, Sign up, Home, Add transaction, History, Categories, Settings
 ### Out of scope for v1 (do NOT build unless asked)
-Monthly budget warnings, charts/reports, receipt photos, Google sign-in, offline mode, multiple currencies, push notifications.
+Monthly budget warnings, charts/reports, receipt photos, Google sign-in, offline writes (offline reads exist in v2), multiple currencies, push notifications.
  
 ## 2. Tech stack
  

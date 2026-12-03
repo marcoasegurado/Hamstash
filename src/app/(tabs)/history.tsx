@@ -3,6 +3,7 @@ import { ChevronsLeft, ReceiptText } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +18,8 @@ import { MonthSelector } from '@/components/history/month-selector';
 import { SwipeableTransactionRow } from '@/components/history/swipeable-transaction-row';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
+import { OfflinePill } from '@/components/ui/offline-pill';
+import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
@@ -60,9 +63,10 @@ export default function HistoryScreen() {
   });
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [rowError, setRowError] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const { categories, refresh: refreshCategories } = useCategories();
-  const { transactions, isLoading, error, refetch, deleteTransaction } =
+  const { transactions, isLoading, isOffline, error, refetch, deleteTransaction } =
     useTransactionHistory(month);
 
   const categoryById = useMemo(() => {
@@ -109,6 +113,24 @@ export default function HistoryScreen() {
       void refreshCategories();
     }, [refetch, refreshCategories]),
   );
+
+  const refreshAll = useCallback(async () => {
+    await Promise.all([refetch(), refreshCategories()]);
+  }, [refetch, refreshCategories]);
+
+  // Retry when the app returns to the foreground, e.g. after airplane mode.
+  useAppResume(() => {
+    void refreshAll();
+  });
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refreshAll();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refreshAll]);
 
   function shiftMonth(offset: number) {
     setMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
@@ -171,12 +193,24 @@ export default function HistoryScreen() {
             </View>
           </View>
         ) : (
-          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={handleRefresh}
+                tintColor={colors.primary}
+                colors={[colors.primary]}
+              />
+            }>
             <MonthSelector
               label={formatMonthYear(month)}
               onPrevious={() => shiftMonth(-1)}
               onNext={() => shiftMonth(1)}
             />
+
+            {isOffline ? <OfflinePill /> : null}
 
             {rowError ?? error ? (
               <View style={styles.banner}>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { notifyDataChanged } from '@/lib/data-events';
+import { CACHE_KEYS, isNetworkFailure, readCache, writeCache } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import type { Category } from '@/types/models';
 
@@ -23,6 +24,8 @@ type UseCategoriesResult = {
   categories: Category[];
   isLoading: boolean;
   isSaving: boolean;
+  /** True when the list on screen comes from the offline cache. */
+  isOffline: boolean;
   error: string | null;
   addCategory: (input: CategoryInput) => Promise<CategoryMutationResult>;
   updateCategory: (id: string, input: CategoryInput) => Promise<CategoryMutationResult>;
@@ -49,6 +52,7 @@ function validate(input: CategoryInput): string | null {
 /**
  * Lists, creates, edits and deletes categories for the signed-in user.
  * Defaults are seeded by the database trigger when the account is created.
+ * The last good list is cached so other screens can still show names offline.
  */
 export function useCategories(): UseCategoriesResult {
   const { session } = useAuth();
@@ -57,10 +61,23 @@ export function useCategories(): UseCategoriesResult {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // A silent refresh can overlap the initial load; only the newest response wins.
   const requestId = useRef(0);
+  // Mirrors the state so a mutation can cache the new list without waiting for
+  // the next render, and without writing inside a state updater.
+  const categoriesRef = useRef<Category[]>([]);
+
+  const applyCategories = useCallback(
+    (next: Category[]) => {
+      categoriesRef.current = next;
+      setCategories(next);
+      if (userId) void writeCache(userId, CACHE_KEYS.categories, next);
+    },
+    [userId],
+  );
 
   const load = useCallback(
     async (options?: { silent?: boolean }) => {
@@ -68,14 +85,22 @@ export function useCategories(): UseCategoriesResult {
       const currentRequest = ++requestId.current;
 
       if (!userId) {
-        setCategories([]);
+        applyCategories([]);
         setError(null);
+        setIsOffline(false);
         setIsLoading(false);
         return;
       }
 
       if (!silent) setIsLoading(true);
       setError(null);
+
+      const cached = await readCache<Category[]>(userId, CACHE_KEYS.categories);
+
+      if (cached && !silent) {
+        applyCategories(cached);
+        setIsLoading(false);
+      }
 
       const { data, error: selectError } = await supabase
         .from('categories')
@@ -87,16 +112,26 @@ export function useCategories(): UseCategoriesResult {
       if (currentRequest !== requestId.current) return;
 
       if (selectError) {
+        const offline = isNetworkFailure(selectError);
         console.warn('Loading categories failed:', selectError.message);
-        setError(LOAD_ERROR);
+
+        if (offline) {
+          if (cached) applyCategories(cached);
+          setError(null);
+        } else {
+          setError(LOAD_ERROR);
+        }
+
+        setIsOffline(offline);
         setIsLoading(false);
         return;
       }
 
-      setCategories(data ?? []);
+      applyCategories(data ?? []);
+      setIsOffline(false);
       setIsLoading(false);
     },
-    [userId],
+    [userId, applyCategories],
   );
 
   const refresh = useCallback(() => load({ silent: true }), [load]);
@@ -131,11 +166,11 @@ export function useCategories(): UseCategoriesResult {
         return { error: SAVE_ERROR };
       }
 
-      setCategories((current) => [...current, data]);
+      applyCategories([...categoriesRef.current, data]);
       notifyDataChanged();
       return { error: null, category: data };
     },
-    [userId],
+    [userId, applyCategories],
   );
 
   const updateCategory = useCallback(
@@ -164,11 +199,13 @@ export function useCategories(): UseCategoriesResult {
         return { error: SAVE_ERROR };
       }
 
-      setCategories((current) => current.map((item) => (item.id === id ? data : item)));
+      applyCategories(
+        categoriesRef.current.map((item) => (item.id === id ? data : item)),
+      );
       notifyDataChanged();
       return { error: null, category: data };
     },
-    [userId],
+    [userId, applyCategories],
   );
 
   const deleteCategory = useCallback(
@@ -189,17 +226,18 @@ export function useCategories(): UseCategoriesResult {
         return { error: DELETE_ERROR };
       }
 
-      setCategories((current) => current.filter((item) => item.id !== id));
+      applyCategories(categoriesRef.current.filter((item) => item.id !== id));
       notifyDataChanged();
       return { error: null };
     },
-    [userId],
+    [userId, applyCategories],
   );
 
   return {
     categories,
     isLoading,
     isSaving,
+    isOffline,
     error,
     addCategory,
     updateCategory,

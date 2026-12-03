@@ -4,11 +4,12 @@ Hamstash is a free mobile expense and allowance tracker built with Expo and Reac
 
 ## Features
 
-- Email and password sign-up, login, and logout
+- Username and password sign-up, login, and logout (an email is kept for password recovery)
 - Record and manage expenses and income
 - Default and custom transaction categories
 - Allowance balance, remaining days, and spending progress
 - Recent transactions and date-grouped history
+- Offline reading of the last loaded allowance, categories, and history
 - Android app with a branded icon and splash screen
 
 ## Screenshots

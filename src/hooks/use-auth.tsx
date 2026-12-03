@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { clearOtherUsersCache, clearUserCache } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import { looksLikeEmail, normalizeUsername } from '@/lib/validation';
 
@@ -100,6 +101,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Saved data is per account: drop anything left behind by another user.
+  useEffect(() => {
+    const userId = session?.user.id;
+    if (userId) void clearOtherUsersCache(userId);
+  }, [session?.user.id]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
@@ -146,8 +153,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: null, needsEmailConfirmation: !data.session };
       },
       signOut: async () => {
+        const userId = session?.user.id ?? null;
         const { error } = await supabase.auth.signOut();
         if (error) console.warn('Sign out failed:', error.message);
+        // Never leave another account's numbers on the phone.
+        if (userId) await clearUserCache(userId);
       },
     }),
     [session, isLoading],

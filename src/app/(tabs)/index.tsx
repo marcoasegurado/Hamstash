@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Sparkle } from 'lucide-react-native';
-import { useCallback, useMemo, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
@@ -15,7 +15,9 @@ import { SummaryCards } from '@/components/home/summary-cards';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { Coin } from '@/components/ui/coin';
+import { OfflinePill } from '@/components/ui/offline-pill';
 import { useAllowance } from '@/hooks/use-allowance';
+import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useRecentTransactions } from '@/hooks/use-recent-transactions';
@@ -27,14 +29,33 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { allowance, income, spent, summary, isLoading, error, refetch, refresh } = useAllowance();
+  const {
+    allowance,
+    income,
+    spent,
+    summary,
+    isLoading,
+    isOffline: isAllowanceOffline,
+    error,
+    refetch,
+    refresh,
+  } = useAllowance();
   const {
     transactions: recent,
     isLoading: isLoadingRecent,
+    isOffline: isRecentOffline,
     error: recentError,
     refetch: refetchRecent,
   } = useRecentTransactions(3);
-  const { categories, refresh: refreshCategories } = useCategories();
+  const {
+    categories,
+    isOffline: isCategoriesOffline,
+    refresh: refreshCategories,
+  } = useCategories();
+
+  const isOffline = isAllowanceOffline || isRecentOffline || isCategoriesOffline;
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const categoryById = useMemo(() => {
     const map = new Map<string, Category>();
@@ -65,6 +86,24 @@ export default function HomeScreen() {
       void refreshCategories();
     }, [refresh, refetchRecent, refreshCategories]),
   );
+
+  const refreshAll = useCallback(async () => {
+    await Promise.all([refresh(), refetchRecent(), refreshCategories()]);
+  }, [refresh, refetchRecent, refreshCategories]);
+
+  // Retry when the app returns to the foreground, e.g. after airplane mode.
+  useAppResume(() => {
+    void refreshAll();
+  });
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refreshAll();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refreshAll]);
 
   return (
     <View style={styles.root}>
@@ -101,7 +140,17 @@ export default function HomeScreen() {
           styles.content,
           { paddingBottom: insets.bottom + spacing.xxl },
         ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         showsVerticalScrollIndicator={false}>
+        {isOffline ? <OfflinePill /> : null}
+
         {isLoading ? (
           <AllowanceCardSkeleton />
         ) : allowance && summary ? (

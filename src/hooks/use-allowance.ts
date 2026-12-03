@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { roundMoney, summarizeAllowance, type AllowanceSummary } from '@/lib/allowance';
 import { notifyDataChanged } from '@/lib/data-events';
 import { isValidDateOnly, parseDateOnly, toDateOnly } from '@/lib/dates';
+import {
+  CACHE_KEYS,
+  isNetworkFailure,
+  readCache,
+  writeCache,
+} from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import type { Allowance } from '@/types/models';
 
@@ -27,11 +33,20 @@ type UseAllowanceResult = {
   summary: AllowanceSummary | null;
   isLoading: boolean;
   isSaving: boolean;
+  /** True when the numbers on screen come from the offline cache. */
+  isOffline: boolean;
   error: string | null;
   saveAllowance: (input: SaveAllowanceInput) => Promise<SaveAllowanceResult>;
   refetch: () => Promise<void>;
   /** Reloads without the full-card skeleton, for background refreshes. */
   refresh: () => Promise<void>;
+};
+
+/** Shape stored in AsyncStorage so Home can open without the network. */
+type AllowanceSnapshot = {
+  allowance: Allowance | null;
+  spent: number;
+  income: number;
 };
 
 const LOAD_ERROR = 'Could not load your allowance. Try again in a moment.';
@@ -41,7 +56,7 @@ const SAVE_ERROR = 'Could not save your allowance. Try again in a moment.';
 /**
  * Reads the latest allowance row for the signed-in user plus the income and
  * expenses made since it started. Saving inserts a new row; the latest row is
- * the current one.
+ * the current one. The last good result is cached for offline reads.
  */
 export function useAllowance(): UseAllowanceResult {
   const { session } = useAuth();
@@ -52,72 +67,123 @@ export function useAllowance(): UseAllowanceResult {
   const [income, setIncome] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (silent = false) => {
-    if (!userId) {
-      setAllowance(null);
-      setSpent(0);
-      setIncome(0);
+  // Once a fetch lands, the state on screen is newer than the cache; a failed
+  // background refresh must not replace it with older saved numbers.
+  const hasLoaded = useRef(false);
+
+  const load = useCallback(
+    async (silent = false) => {
+      if (!userId) {
+        setAllowance(null);
+        setSpent(0);
+        setIncome(0);
+        setError(null);
+        setIsOffline(false);
+        setIsLoading(false);
+        hasLoaded.current = false;
+        return;
+      }
+
+      if (!silent) setIsLoading(true);
       setError(null);
-      setIsLoading(false);
-      return;
-    }
 
-    if (!silent) setIsLoading(true);
-    setError(null);
+      const cached = await readCache<AllowanceSnapshot>(userId, CACHE_KEYS.allowance);
 
-    const { data: allowanceRow, error: allowanceError } = await supabase
-      .from('allowances')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      // Show the saved numbers right away on open, then let the fetch replace
+      // them. When online this only prevents a spinner flash.
+      if (cached && !silent && !hasLoaded.current) {
+        setAllowance(cached.allowance);
+        setSpent(cached.spent);
+        setIncome(cached.income);
+        setIsLoading(false);
+      }
 
-    if (allowanceError) {
-      console.warn('Loading the allowance failed:', allowanceError.message);
-      setError(LOAD_ERROR);
-      setIsLoading(false);
-      return;
-    }
+      const fallBackToCache = (
+        failure: { message?: string; code?: string },
+        message: string,
+      ): void => {
+        const offline = isNetworkFailure(failure);
 
-    // Without an allowance, fall back to the current month for the Home cards.
-    const now = new Date();
-    const periodStart =
-      allowanceRow?.received_date ??
-      toDateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
+        if (!hasLoaded.current && cached) {
+          setAllowance(cached.allowance);
+          setSpent(cached.spent);
+          setIncome(cached.income);
+        }
 
-    const { data: rows, error: totalsError } = await supabase
-      .from('transactions')
-      .select('amount, type')
-      .eq('user_id', userId)
-      .gte('date', periodStart);
+        // Offline shows the saved numbers with the pill; any other failure
+        // keeps what is on screen and reports the problem.
+        setIsOffline(offline);
+        setError(offline ? null : message);
+      };
 
-    if (totalsError) {
-      console.warn('Loading allowance totals failed:', totalsError.message);
+      const { data: allowanceRow, error: allowanceError } = await supabase
+        .from('allowances')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (allowanceError) {
+        console.warn('Loading the allowance failed:', allowanceError.message);
+        fallBackToCache(allowanceError, LOAD_ERROR);
+        setIsLoading(false);
+        return;
+      }
+
+      // Without an allowance, fall back to the current month for the Home cards.
+      const now = new Date();
+      const periodStart =
+        allowanceRow?.received_date ??
+        toDateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
+
+      const { data: rows, error: totalsError } = await supabase
+        .from('transactions')
+        .select('amount, type')
+        .eq('user_id', userId)
+        .gte('date', periodStart);
+
+      if (totalsError) {
+        console.warn('Loading allowance totals failed:', totalsError.message);
+        // Keep the allowance row we did read if there is nothing cached to show.
+        if (!hasLoaded.current && !cached) {
+          setAllowance(allowanceRow);
+          setSpent(0);
+          setIncome(0);
+        }
+        fallBackToCache(totalsError, SPEND_ERROR);
+        setIsLoading(false);
+        return;
+      }
+
+      let totalSpent = 0;
+      let totalIncome = 0;
+
+      for (const row of rows ?? []) {
+        const amount = Number(row.amount);
+        if (row.type === 'expense') totalSpent += amount;
+        else totalIncome += amount;
+      }
+
+      const snapshot: AllowanceSnapshot = {
+        allowance: allowanceRow,
+        spent: totalSpent,
+        income: totalIncome,
+      };
+
       setAllowance(allowanceRow);
-      setSpent(0);
-      setIncome(0);
-      setError(SPEND_ERROR);
+      setSpent(totalSpent);
+      setIncome(totalIncome);
+      setIsOffline(false);
       setIsLoading(false);
-      return;
-    }
-
-    let totalSpent = 0;
-    let totalIncome = 0;
-
-    for (const row of rows ?? []) {
-      const amount = Number(row.amount);
-      if (row.type === 'expense') totalSpent += amount;
-      else totalIncome += amount;
-    }
-
-    setAllowance(allowanceRow);
-    setSpent(totalSpent);
-    setIncome(totalIncome);
-    setIsLoading(false);
-  }, [userId]);
+      hasLoaded.current = true;
+      void writeCache(userId, CACHE_KEYS.allowance, snapshot);
+    },
+    [userId],
+  );
 
   useEffect(() => {
     void load();
@@ -193,6 +259,7 @@ export function useAllowance(): UseAllowanceResult {
     summary,
     isLoading,
     isSaving,
+    isOffline,
     error,
     saveAllowance,
     refetch: load,

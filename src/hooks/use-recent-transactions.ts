@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { CACHE_KEYS, isNetworkFailure, readCache, writeCache } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import type { Transaction } from '@/types/models';
 
@@ -10,6 +11,8 @@ const LOAD_ERROR = 'Could not load your recent transactions. Try again in a mome
 type UseRecentTransactionsResult = {
   transactions: Transaction[];
   isLoading: boolean;
+  /** True when the list on screen comes from the offline cache. */
+  isOffline: boolean;
   error: string | null;
   refetch: () => Promise<void>;
 };
@@ -21,6 +24,7 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -28,12 +32,20 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
       if (!userId) {
         setTransactions([]);
         setError(null);
+        setIsOffline(false);
         setIsLoading(false);
         return;
       }
 
       if (!silent) setIsLoading(true);
       setError(null);
+
+      const cached = await readCache<Transaction[]>(userId, CACHE_KEYS.recentTransactions);
+
+      if (cached && !silent) {
+        setTransactions(cached);
+        setIsLoading(false);
+      }
 
       const { data, error: selectError } = await supabase
         .from('transactions')
@@ -44,14 +56,26 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
         .limit(limit);
 
       if (selectError) {
+        const offline = isNetworkFailure(selectError);
         console.warn('Loading recent transactions failed:', selectError.message);
-        setError(LOAD_ERROR);
+
+        if (offline) {
+          if (cached) setTransactions(cached);
+          setError(null);
+        } else {
+          setError(LOAD_ERROR);
+        }
+
+        setIsOffline(offline);
         setIsLoading(false);
         return;
       }
 
-      setTransactions(data ?? []);
+      const rows = data ?? [];
+      setTransactions(rows);
+      setIsOffline(false);
       setIsLoading(false);
+      void writeCache(userId, CACHE_KEYS.recentTransactions, rows);
     },
     [userId, limit],
   );
@@ -64,5 +88,5 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
     await load(true);
   }, [load]);
 
-  return { transactions, isLoading, error, refetch };
+  return { transactions, isLoading, isOffline, error, refetch };
 }

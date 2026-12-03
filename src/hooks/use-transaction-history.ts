@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { notifyDataChanged } from '@/lib/data-events';
-import { monthRange } from '@/lib/dates';
+import { monthKey, monthRange } from '@/lib/dates';
+import { CACHE_KEYS, isNetworkFailure, readCache, writeCache } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import type { Transaction } from '@/types/models';
 
@@ -9,6 +10,12 @@ import { useAuth } from './use-auth';
 
 const LOAD_ERROR = 'Could not load your history. Check your connection and try again.';
 const DELETE_ERROR = 'Could not delete the transaction. Try again in a moment.';
+
+/** How many months are kept for offline reading. */
+const CACHED_MONTHS = 12;
+
+/** `YYYY-MM` → transactions, so switching months offline still works. */
+type HistoryCache = Record<string, Transaction[]>;
 
 export type DeleteResult = {
   error: string | null;
@@ -18,6 +25,8 @@ type UseTransactionHistoryResult = {
   transactions: Transaction[];
   isLoading: boolean;
   isDeleting: boolean;
+  /** True when the list on screen comes from the offline cache. */
+  isOffline: boolean;
   error: string | null;
   /** Reloads without showing the full-screen spinner (used on focus). */
   refetch: () => Promise<void>;
@@ -30,10 +39,12 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
   const userId = session?.user.id ?? null;
 
   const { from, to } = monthRange(month);
+  const key = monthKey(month);
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -41,15 +52,22 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
       if (!userId) {
         setTransactions([]);
         setError(null);
+        setIsOffline(false);
         setIsLoading(false);
         return;
       }
 
-      if (!silent) {
-        setIsLoading(true);
-        setTransactions([]);
-      }
+      if (!silent) setIsLoading(true);
       setError(null);
+
+      const cache = await readCache<HistoryCache>(userId, CACHE_KEYS.history);
+      const cached = cache?.[key] ?? null;
+
+      if (!silent) {
+        // Show the saved month immediately; the fetch below replaces it.
+        setTransactions(cached ?? []);
+        setIsLoading(Boolean(!cached));
+      }
 
       const { data, error: selectError } = await supabase
         .from('transactions')
@@ -61,16 +79,34 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
         .order('created_at', { ascending: false });
 
       if (selectError) {
+        const offline = isNetworkFailure(selectError);
         console.warn('Loading history failed:', selectError.message);
-        setError(LOAD_ERROR);
+
+        if (offline) {
+          if (cached) setTransactions(cached);
+          setError(null);
+        } else {
+          setError(LOAD_ERROR);
+        }
+
+        setIsOffline(offline);
         setIsLoading(false);
         return;
       }
 
-      setTransactions(data ?? []);
+      const rows = data ?? [];
+      setTransactions(rows);
+      setIsOffline(false);
       setIsLoading(false);
+
+      const nextCache: HistoryCache = { ...cache, [key]: rows };
+      const keys = Object.keys(nextCache).sort();
+      while (keys.length > CACHED_MONTHS) {
+        delete nextCache[keys.shift() as string];
+      }
+      void writeCache(userId, CACHE_KEYS.history, nextCache);
     },
-    [userId, from, to],
+    [userId, key, from, to],
   );
 
   useEffect(() => {
@@ -107,5 +143,13 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
     [userId],
   );
 
-  return { transactions, isLoading, isDeleting, error, refetch, deleteTransaction };
+  return {
+    transactions,
+    isLoading,
+    isDeleting,
+    isOffline,
+    error,
+    refetch,
+    deleteTransaction,
+  };
 }
