@@ -145,11 +145,11 @@ Build order: Step 14 → 15 → 16 → 17. One step at a time, same rules as v1.
 **Done when:** log in, close the app for more than an hour, reopen it, and land on Home.
 
 ## Step 15 — Income adds to the allowance
-- [ ] Allowance left = allowance amount + income − expenses for the period
-- [ ] Progress bar = expenses ÷ (allowance amount + income), capped at 100%
-- [ ] Card caption shows the combined total ("Spent ₱300 of ₱2,300")
-- [ ] Update the allowance rules in `AGENTS.md` section 6
-**Done when:** adding income raises the allowance left on Home by that amount.
+- [x] Allowance left = allowance amount + income − expenses for the period
+- [x] Progress bar = expenses ÷ (allowance amount + income), capped at 100%
+- [x] Card caption shows the combined total ("Spent ₱300 of ₱2,300")
+- [x] Update the allowance rules in `AGENTS.md` section 6
+**Done when:** adding income raises the allowance left on Home by that amount. ✅
 
 ## Step 16 — Username instead of email
 - [ ] Sign up asks for a username (3–20 chars, a–z 0–9 _) and a password

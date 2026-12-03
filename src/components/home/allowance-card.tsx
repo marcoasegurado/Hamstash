@@ -17,7 +17,7 @@ type AllowanceCardProps = {
   summary: AllowanceSummary;
 };
 
-/** Allowance left, days-to-go pill and progress bar (Figma node 4:21). */
+/** Available balance, days-to-go pill and progress bar (Figma node 4:21). */
 export function AllowanceCard({ summary }: AllowanceCardProps) {
   const isReducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
@@ -36,7 +36,7 @@ export function AllowanceCard({ summary }: AllowanceCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.labelRow}>
-        <Text style={styles.label}>Allowance left</Text>
+        <Text style={styles.label}>Available</Text>
 
         <View style={styles.daysPill}>
           <Calendar size={14} color={colors.primary} strokeWidth={2} />
