@@ -210,11 +210,11 @@ Design needed first (no Figma node yet). Stop and tell Marco if it is still miss
 
 ## Step 19 — Allowance-day reminder
 
-- [ ] Add `expo-notifications` and an Android notification channel
-- [ ] Ask for notification permission only after the user has set an allowance, not on first launch
-- [ ] Schedule a local notification on the next allowance date (morning). Reschedule when the date changes in Settings or a new period starts. Cancel all on logout
-- [ ] Optional daily "log your spending" reminder (default evening, time can be changed), with an on/off toggle
-- [ ] Settings: Notifications section with the two toggles. If permission was denied, show a hint to enable it in the phone settings
+- [x] Add `expo-notifications` and an Android notification channel
+- [x] Ask for notification permission only after the user has set an allowance, not on first launch
+- [x] Schedule a local notification on the next allowance date (morning). Reschedule when the date changes in Settings or a new period starts. Cancel all on logout
+- [x] Optional daily "log your spending" reminder (default evening, time can be changed), with an on/off toggle
+- [x] Settings: Notifications section with the two toggles. If permission was denied, show a hint to enable it in the phone settings
       **Done when:** set the next allowance date to tomorrow, and the reminder shows up on the phone at the chosen time. If Expo Go does not show it, test with the APK.
 
 ## Step 20 — Budget warnings
