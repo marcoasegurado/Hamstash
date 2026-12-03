@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
+  Alert,
   Keyboard,
   Pressable,
   ScrollView,
@@ -27,10 +28,13 @@ import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
+import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import { useTransactions } from '@/hooks/use-transactions';
+import { fetchCategoryMonthSpent } from '@/lib/category-spending';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
+import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
@@ -49,6 +53,8 @@ export default function AddTransactionScreen() {
     refetch: refetchCategories,
   } = useCategories();
   const { addTransaction, updateTransaction, getTransaction, isSaving } = useTransactions();
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState('');
@@ -150,9 +156,39 @@ export default function AddTransactionScreen() {
       return;
     }
 
+    await warnIfOverLimit();
+
     // Celebrate the save, then head back (the overlay reports when it is done).
     Keyboard.dismiss();
     setIsSaved(true);
+  }
+
+  /**
+   * After a save, tell the user when the category's monthly limit is now
+   * passed. The save already happened, so this only warns.
+   */
+  async function warnIfOverLimit() {
+    if (type !== 'expense' || !categoryId || !userId) return;
+
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category || category.monthly_limit === null) return;
+
+    const limit = Number(category.monthly_limit);
+    if (!Number.isFinite(limit) || limit <= 0) return;
+
+    const spent = await fetchCategoryMonthSpent(userId, category.id, toDateOnly(date));
+    if (spent === null || spent <= limit) return;
+
+    await new Promise<void>((resolve) => {
+      Alert.alert(
+        `${category.name} is over its limit`,
+        `You have spent ${formatCurrency(spent)} in ${category.name} this month — ` +
+          `${formatCurrency(spent - limit)} over the ${formatCurrency(limit)} limit. ` +
+          'The expense was saved.',
+        [{ text: 'OK', onPress: () => resolve() }],
+        { cancelable: false, onDismiss: () => resolve() },
+      );
+    });
   }
 
   async function handleCreateCategory(input: CategoryInput) {

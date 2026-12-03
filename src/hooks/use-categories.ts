@@ -13,6 +13,8 @@ export type CategoryInput = {
   icon: string;
   /** Accent colour, e.g. "#EA580C". */
   color: string;
+  /** Optional monthly spending limit; null means no limit. */
+  monthlyLimit: number | null;
 };
 
 export type CategoryMutationResult = {
@@ -46,6 +48,12 @@ function validate(input: CategoryInput): string | null {
   if (name.length > 30) return 'Keep the name under 30 characters.';
   if (!input.icon.trim()) return 'Pick an icon for the category.';
   if (!COLOR_PATTERN.test(input.color)) return 'Pick a colour for the category.';
+  if (
+    input.monthlyLimit !== null &&
+    (!Number.isFinite(input.monthlyLimit) || input.monthlyLimit <= 0)
+  ) {
+    return 'Enter a monthly limit greater than zero, or leave it blank.';
+  }
   return null;
 }
 
@@ -156,6 +164,7 @@ export function useCategories(): UseCategoriesResult {
           icon: input.icon.trim(),
           color: input.color,
           is_default: false,
+          monthly_limit: input.monthlyLimit,
         })
         .select('*')
         .single();
@@ -187,6 +196,7 @@ export function useCategories(): UseCategoriesResult {
           name: input.name.trim(),
           icon: input.icon.trim(),
           color: input.color,
+          monthly_limit: input.monthlyLimit,
         })
         .eq('id', id)
         .eq('user_id', userId)

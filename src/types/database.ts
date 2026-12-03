@@ -74,6 +74,7 @@ export type Database = {
           icon: string | null;
           color: string | null;
           is_default: boolean;
+          monthly_limit: number | null;
         };
         Insert: {
           id?: string;
@@ -83,6 +84,7 @@ export type Database = {
           icon?: string | null;
           color?: string | null;
           is_default?: boolean;
+          monthly_limit?: number | null;
         };
         Update: {
           id?: string;
@@ -92,6 +94,7 @@ export type Database = {
           icon?: string | null;
           color?: string | null;
           is_default?: boolean;
+          monthly_limit?: number | null;
         };
         Relationships: [];
       };

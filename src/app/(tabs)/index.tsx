@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Coin } from '@/components/ui/coin';
 import { OfflinePill } from '@/components/ui/offline-pill';
 import { useAllowance } from '@/hooks/use-allowance';
+import { useAllowanceAlerts } from '@/hooks/use-allowance-alerts';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
@@ -52,6 +53,9 @@ export default function HomeScreen() {
     isOffline: isCategoriesOffline,
     refresh: refreshCategories,
   } = useCategories();
+
+  // One local notification the first time this period drops under 20% / 10%.
+  useAllowanceAlerts({ summary, periodKey: allowance?.id ?? null });
 
   const isOffline = isAllowanceOffline || isRecentOffline || isCategoriesOffline;
 

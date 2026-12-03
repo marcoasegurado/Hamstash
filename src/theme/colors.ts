@@ -31,6 +31,8 @@ export const colors = {
   coin: '#FBBF24',
   coinDark: '#F59E0B',
   coinText: '#B45309',
+  /** Tint behind the "allowance running low" warning. */
+  coinTint: '#FEF3C7',
 
   hamsterFur: '#F9C784',
   hamsterPawOutline: '#E09A4A',

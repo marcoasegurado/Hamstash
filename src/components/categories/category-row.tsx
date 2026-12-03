@@ -6,15 +6,21 @@ import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category } from '@/types/models';
 
 import { CategoryIcon } from './category-icon';
+import { CategoryLimit } from './category-limit';
 
 type CategoryRowProps = {
   category: Category;
+  /** This month's spending in the category, for the limit bar. */
+  spent: number | null;
   onEdit: (category: Category) => void;
   onDelete: (category: Category) => void;
 };
 
 /** Full-width row for a custom category (Figma node 33:117). */
-export function CategoryRow({ category, onEdit, onDelete }: CategoryRowProps) {
+export function CategoryRow({ category, spent, onEdit, onDelete }: CategoryRowProps) {
+  // PostgREST can hand back `numeric` as a string, so normalise before showing.
+  const limit = category.monthly_limit === null ? null : Number(category.monthly_limit);
+
   return (
     <View style={styles.row}>
       <CategoryIcon icon={category.icon} color={category.color ?? colors.textMuted} size="md" />
@@ -24,6 +30,10 @@ export function CategoryRow({ category, onEdit, onDelete }: CategoryRowProps) {
           {category.name}
         </Text>
         <Text style={styles.subtitle}>Custom</Text>
+
+        {limit !== null && Number.isFinite(limit) && limit > 0 ? (
+          <CategoryLimit limit={limit} spent={spent} />
+        ) : null}
       </View>
 
       <PressableScale

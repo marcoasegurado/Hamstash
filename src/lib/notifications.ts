@@ -1,9 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import type { AllowanceWarningLevel } from '@/lib/allowance';
 import { parseDateOnly } from '@/lib/dates';
+import { formatCurrency } from '@/lib/formatters';
 import { parseTime, type ReminderSettings } from '@/lib/reminder-settings';
-import { colors } from '@/theme';
 
 /**
  * Local reminders (PLAN.md step 19). Every notification is scheduled on the
@@ -134,4 +135,43 @@ function allowanceReminderDate(nextDate: string | null): Date | null {
   date.setHours(ALLOWANCE_REMINDER_HOUR, 0, 0, 0);
 
   return date.getTime() > Date.now() ? date : null;
+}
+
+type AllowanceAlertLevel = Exclude<AllowanceWarningLevel, 'ok'>;
+
+/** The 20% / 10% / overspent alert (PLAN.md step 20). Fires right away. */
+export async function notifyAllowanceLevel(
+  level: AllowanceAlertLevel,
+  left: number,
+): Promise<void> {
+  const amount = formatCurrency(Math.abs(left));
+
+  const titles: Record<AllowanceAlertLevel, string> = {
+    low: 'Allowance running low',
+    critical: 'Almost out of allowance',
+    overspent: 'You went over your allowance',
+  };
+
+  const bodies: Record<AllowanceAlertLevel, string> = {
+    low: `You have ${amount} left, which is 20% or less of this allowance.`,
+    critical: `Only ${amount} left, which is 10% or less of this allowance.`,
+    overspent: `You are over by ${amount}. Open Hamstash to see where it went.`,
+  };
+
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: titles[level],
+        body: bodies[level],
+      },
+      // A one-second timer (instead of null) keeps the alert on our channel.
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: 1,
+        channelId: REMINDER_CHANNEL_ID,
+      },
+    });
+  } catch (error) {
+    console.warn('Showing the allowance alert failed:', error);
+  }
 }

@@ -123,7 +123,7 @@ Put these in `src/theme/` (`colors.ts`, `spacing.ts`, `typography.ts`). Never ha
  
 All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid not null references auth.users(id) on delete cascade`, and `created_at timestamptz default now()`.
  
-- `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`
+- `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`, `monthly_limit numeric(12,2) null` (optional; checked against the calendar month's expenses)
 - `transactions`: `type text check (type in ('expense','income'))`, `amount numeric(12,2) check (amount > 0)`, `category_id uuid references categories(id) on delete set null`, `date date`, `note text`
 - `allowances`: `amount numeric(12,2)`, `received_date date`, `next_date date` (the **latest** row is the current allowance)
 - `profiles`: `id uuid primary key references auth.users(id) on delete cascade`, `username text unique` (lowercase, 3–20 chars of `a-z0-9_`). The account's real email stays in `auth.users` for password recovery; `username` is only the login alias.
@@ -150,6 +150,9 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - **Available** = (allowance amount + income with `date >= received_date`) − expenses with `date >= received_date`. Income in the same period adds to the allowance; this is the number labelled "Available" on Home.
 - **Days to go** = `next_date` − today (show "Today" at 0, and handle past dates gracefully).
 - **Progress bar** = spent ÷ (allowance amount + income), capped at 100%.
+- **Allowance warning levels** (Home card): **low** at 20% or less of the allowance left, **critical** at 10% or less, **overspent** below ₱0. The progress fill turns amber for low and red for critical/overspent, and the card shows a short warning line.
+- **Category limit** = optional `monthly_limit`, compared with that category's expenses in the **current calendar month**. Progress = spent ÷ limit, capped at 100%. Saving an expense that pushes the month over the limit shows a warning **after** the save; the expense is still saved.
+- **Threshold notifications:** one local notification when the allowance first drops under 20% and again under 10% in a period (overspending counts as the 10% alert). The levels already sent are stored on the phone per allowance period, so they never repeat.
 - Income and Expenses cards on Home show totals for the current allowance period.
 - Home shows the 3 most recent transactions; "See all" opens History.
 - History groups by date; swipe left to delete (with confirmation); tap to edit.

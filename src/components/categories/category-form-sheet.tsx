@@ -1,4 +1,4 @@
-import { Check, Shapes, Trash, X } from 'lucide-react-native';
+import { Check, Coins, Shapes, Trash, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CategoryInput, CategoryMutationResult } from '@/hooks/use-categories';
+import { roundMoney } from '@/lib/allowance';
 import {
   CATEGORY_COLORS,
   DEFAULT_CATEGORY_COLOR,
@@ -48,6 +49,7 @@ export function CategoryFormSheet({
   const [name, setName] = useState('');
   const [icon, setIcon] = useState(CATEGORY_ICON_CHOICES[0]?.key ?? 'ellipsis');
   const [color, setColor] = useState(DEFAULT_CATEGORY_COLOR);
+  const [limit, setLimit] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const isEditing = category !== null;
@@ -59,6 +61,7 @@ export function CategoryFormSheet({
     setName(category?.name ?? '');
     setIcon(category?.icon ?? CATEGORY_ICON_CHOICES[0]?.key ?? 'ellipsis');
     setColor(category?.color ?? DEFAULT_CATEGORY_COLOR);
+    setLimit(category?.monthly_limit != null ? String(category.monthly_limit) : '');
     setError(null);
   }, [visible, category]);
 
@@ -73,7 +76,20 @@ export function CategoryFormSheet({
       return;
     }
 
-    const result = await onSubmit({ name: trimmedName, icon, color });
+    // Blank means "no limit"; anything else must be a positive amount.
+    const trimmedLimit = limit.trim().replace(/,/g, '');
+    const parsedLimit = trimmedLimit ? Number(trimmedLimit) : null;
+    if (parsedLimit !== null && (!Number.isFinite(parsedLimit) || parsedLimit <= 0)) {
+      setError('Enter a monthly limit greater than zero, or leave it blank.');
+      return;
+    }
+
+    const result = await onSubmit({
+      name: trimmedName,
+      icon,
+      color,
+      monthlyLimit: parsedLimit === null ? null : roundMoney(parsedLimit),
+    });
     if (result.error) {
       setError(result.error);
       return;
@@ -166,6 +182,29 @@ export function CategoryFormSheet({
                 void handleSubmit();
               }}
             />
+
+            <View style={styles.limitGroup}>
+              <Input
+                label="Monthly limit"
+                icon={Coins}
+                value={limit}
+                onChangeText={(value) => {
+                  setLimit(value);
+                  setError(null);
+                }}
+                placeholder="No limit"
+                keyboardType="decimal-pad"
+                maxLength={12}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  void handleSubmit();
+                }}
+              />
+              <Text style={styles.hint}>
+                Optional. We warn you after a save that pushes this month’s spending past the
+                limit.
+              </Text>
+            </View>
 
             <View style={styles.group}>
               <Text style={styles.groupLabel}>Icon</Text>
@@ -312,6 +351,9 @@ const styles = StyleSheet.create({
   },
   group: {
     gap: spacing.sm,
+  },
+  limitGroup: {
+    gap: spacing.xs,
   },
   groupLabel: {
     fontFamily: fonts.medium,

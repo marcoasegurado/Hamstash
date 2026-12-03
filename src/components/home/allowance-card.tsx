@@ -1,4 +1,4 @@
-import { Calendar } from 'lucide-react-native';
+import { AlertTriangle, Calendar } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -9,7 +9,11 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AnimatedAmount } from '@/components/ui/animated-amount';
-import type { AllowanceSummary } from '@/lib/allowance';
+import {
+  getAllowanceWarningLevel,
+  type AllowanceSummary,
+  type AllowanceWarningLevel,
+} from '@/lib/allowance';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, DURATION, EASING, fonts, radii, shadows, spacing } from '@/theme';
 
@@ -17,11 +21,29 @@ type AllowanceCardProps = {
   summary: AllowanceSummary;
 };
 
+/** Warning text shown under the progress bar (AGENTS.md section 6). */
+function warningText(level: AllowanceWarningLevel, summary: AllowanceSummary): string | null {
+  switch (level) {
+    case 'low':
+      return `Running low — ${formatCurrency(summary.left)} left for this allowance.`;
+    case 'critical':
+      return `Almost out — only ${formatCurrency(summary.left)} left.`;
+    case 'overspent':
+      return `You are over by ${formatCurrency(Math.abs(summary.left))}.`;
+    default:
+      return null;
+  }
+}
+
 /** Available balance, days-to-go pill and progress bar (Figma node 4:21). */
 export function AllowanceCard({ summary }: AllowanceCardProps) {
   const isReducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
   const target = Math.min(Math.max(summary.progress, 0), 1);
+
+  const warningLevel = getAllowanceWarningLevel(summary);
+  const warning = warningText(warningLevel, summary);
+  const isCritical = warningLevel === 'critical' || warningLevel === 'overspent';
 
   useEffect(() => {
     if (isReducedMotion) {
@@ -49,13 +71,35 @@ export function AllowanceCard({ summary }: AllowanceCardProps) {
       <AnimatedAmount value={summary.left} format={formatCurrency} style={styles.amount} />
 
       <View style={styles.track}>
-        <Animated.View style={[styles.fill, fillStyle]} />
+        <Animated.View
+          style={[
+            styles.fill,
+            warningLevel === 'low' && styles.fillLow,
+            isCritical && styles.fillCritical,
+            fillStyle,
+          ]}
+        />
       </View>
 
       <View style={styles.captionRow}>
         <Text style={styles.caption}>Spent {formatCurrency(summary.spent)}</Text>
         <Text style={styles.captionMuted}>of {formatCurrency(summary.available)}</Text>
       </View>
+
+      {warning ? (
+        <View style={[styles.warning, isCritical ? styles.warningCritical : styles.warningLow]}>
+          <AlertTriangle
+            size={15}
+            color={isCritical ? colors.expense : colors.coinText}
+            strokeWidth={2.25}
+          />
+          <Text
+            style={[styles.warningText, isCritical ? styles.warningTextCritical : styles.warningTextLow]}
+            accessibilityLiveRegion="polite">
+            {warning}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -115,6 +159,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: 6,
   },
+  fillLow: {
+    backgroundColor: colors.coin,
+  },
+  fillCritical: {
+    backgroundColor: colors.expense,
+  },
   captionRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -132,5 +182,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: colors.placeholder,
+  },
+  warning: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.tight - 2,
+    borderRadius: radii.md,
+  },
+  warningLow: {
+    backgroundColor: colors.coinTint,
+  },
+  warningCritical: {
+    backgroundColor: colors.expenseTint,
+  },
+  warningText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  warningTextLow: {
+    color: colors.coinText,
+  },
+  warningTextCritical: {
+    color: colors.expense,
   },
 });

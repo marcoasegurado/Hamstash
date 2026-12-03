@@ -20,6 +20,7 @@ import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useCategories } from '@/hooks/use-categories';
+import { useCategorySpending } from '@/hooks/use-category-spending';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 import type { Category } from '@/types/models';
 
@@ -41,6 +42,8 @@ export default function CategoriesScreen() {
     refetch,
     refresh,
   } = useCategories();
+  // Spending this month, so each category can show how much of its limit is used.
+  const { spending } = useCategorySpending(new Date());
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [sheetCategory, setSheetCategory] = useState<Category | null>(null);
@@ -138,7 +141,12 @@ export default function CategoriesScreen() {
                 <View style={styles.grid}>
                   {defaultCategories.map((category, index) => (
                     <AnimatedListItem key={category.id} index={index} style={{ width: cardWidth }}>
-                      <CategoryCard category={category} width={cardWidth} onPress={openEdit} />
+                      <CategoryCard
+                        category={category}
+                        width={cardWidth}
+                        spent={spending.get(category.id) ?? null}
+                        onPress={openEdit}
+                      />
                     </AnimatedListItem>
                   ))}
                 </View>
@@ -159,6 +167,7 @@ export default function CategoriesScreen() {
                     <AnimatedListItem key={category.id} index={index}>
                       <CategoryRow
                         category={category}
+                        spent={spending.get(category.id) ?? null}
                         onEdit={openEdit}
                         onDelete={confirmDelete}
                       />
