@@ -15,7 +15,7 @@ The user logs in, records expenses and income, and sees how much of their allowa
 - Email + password sign up, login, logout
 - Add / edit / delete expenses and income (amount, category, date, note)
 - Default categories + custom categories (add, edit, delete)
-- Allowance tracker: user enters allowance amount and next allowance date; app shows allowance left and days to go
+- Allowance tracker: user enters allowance amount and next allowance date; app shows the available balance (allowance + income) and days to go
 - Screens: Login, Sign up, Home, Add transaction, History, Categories, Settings
 ### Out of scope for v1 (do NOT build unless asked)
 Monthly budget warnings, charts/reports, receipt photos, Google sign-in, offline mode, multiple currencies, push notifications.
@@ -140,7 +140,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
  
 ## 6. Business rules
  
-- **Allowance left** = (allowance amount + income with `date >= received_date`) − expenses with `date >= received_date`. Income in the same period adds to the allowance.
+- **Available** = (allowance amount + income with `date >= received_date`) − expenses with `date >= received_date`. Income in the same period adds to the allowance; this is the number labelled "Available" on Home.
 - **Days to go** = `next_date` − today (show "Today" at 0, and handle past dates gracefully).
 - **Progress bar** = spent ÷ (allowance amount + income), capped at 100%.
 - Income and Expenses cards on Home show totals for the current allowance period.

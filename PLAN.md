@@ -139,27 +139,30 @@ Agreed with Marco:
 Build order: Step 14 → 15 → 16 → 17. One step at a time, same rules as v1.
 
 ## Step 14 — Stay logged in
-- [ ] Restart Supabase's token refresh when the app returns to the foreground (`AppState`)
-- [ ] Reopening the app after it was closed goes straight to Home, not Login
-- [ ] A failed refresh while the phone is offline must not sign the user out
-**Done when:** log in, close the app for more than an hour, reopen it, and land on Home.
+- [x] Restart Supabase's token refresh when the app returns to the foreground (`AppState`)
+- [x] Reopening the app after it was closed goes straight to Home, not Login
+- [x] A failed refresh while the phone is offline must not sign the user out
+**Done when:** log in, close the app for more than an hour, reopen it, and land on Home. ✅
 
 ## Step 15 — Income adds to the allowance
-- [x] Allowance left = allowance amount + income − expenses for the period
+- [x] Available = allowance amount + income − expenses for the period
 - [x] Progress bar = expenses ÷ (allowance amount + income), capped at 100%
 - [x] Card caption shows the combined total ("Spent ₱300 of ₱2,300")
 - [x] Update the allowance rules in `AGENTS.md` section 6
 **Done when:** adding income raises the allowance left on Home by that amount. ✅
 
-## Step 16 — Username instead of email
-- [ ] Sign up asks for a username (3–20 chars, a–z 0–9 _) and a password
-- [ ] Store it as `<username>@hamstash.app` and keep the username in user metadata
-- [ ] Login accepts a username; a value containing `@` is treated as an email so existing accounts keep working
-- [ ] Settings shows `@username` (falls back to the email for old accounts)
-- [ ] Remove the "check your email to confirm" path
-- [ ] Turn off "Confirm email" in the Supabase dashboard, then test a brand-new account
-- [ ] Update `AGENTS.md` (login is username + password)
-**Done when:** a new account can sign up and log in with a username only, and the old email account still logs in.
+## Step 16 — Username login (email kept for password recovery)
+
+Marco's rule: log in with a **username**, but every account keeps its **real email** so a forgotten password can still be recovered. So the username is an alias stored next to the account — not a replacement for the email.
+
+- [ ] New `profiles` table (`id` → `auth.users`, `username` unique, stored lowercase) with RLS: a user only sees and edits their own row
+- [ ] Database trigger creates the profile from the sign-up metadata (`username`) for every new account
+- [ ] Sign up asks for **username + email + password** (the email is only used for account recovery)
+- [ ] Login asks for **username + password**; a value containing `@` is treated as an email so existing accounts keep working
+- [ ] `email_for_username(username)` database function resolves the username to its email at login
+- [ ] Settings shows `@username` for new accounts, the email for old ones
+- [ ] Update `AGENTS.md` (login is username + password; the real email stays on the account)
+**Done when:** a new account signs up with username + email and can log in with the username only; the old email account still logs in.
 
 ## Step 17 — Offline mode (stage 1)
 - [ ] Cache allowance, categories, recent transactions and the current History month per user in AsyncStorage
