@@ -140,9 +140,9 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
  
 ## 6. Business rules
  
-- **Allowance left** = current allowance amount − sum of expenses with `date >= received_date`.
+- **Allowance left** = (allowance amount + income with `date >= received_date`) − expenses with `date >= received_date`. Income in the same period adds to the allowance.
 - **Days to go** = `next_date` − today (show "Today" at 0, and handle past dates gracefully).
-- **Progress bar** = spent ÷ allowance amount, capped at 100%.
+- **Progress bar** = spent ÷ (allowance amount + income), capped at 100%.
 - Income and Expenses cards on Home show totals for the current allowance period.
 - Home shows the 3 most recent transactions; "See all" opens History.
 - History groups by date; swipe left to delete (with confirmation); tap to edit.

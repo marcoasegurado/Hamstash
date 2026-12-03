@@ -39,8 +39,9 @@ const SPEND_ERROR = 'Could not load your spending for this allowance.';
 const SAVE_ERROR = 'Could not save your allowance. Try again in a moment.';
 
 /**
- * Reads the latest allowance row for the signed-in user and the expenses made
- * since it started. Saving inserts a new row; the latest row is the current one.
+ * Reads the latest allowance row for the signed-in user plus the income and
+ * expenses made since it started. Saving inserts a new row; the latest row is
+ * the current one.
  */
 export function useAllowance(): UseAllowanceResult {
   const { session } = useAuth();
@@ -175,9 +176,14 @@ export function useAllowance(): UseAllowanceResult {
   const summary = useMemo(
     () =>
       allowance
-        ? summarizeAllowance(allowance.amount, spent, allowance.next_date)
+        ? summarizeAllowance({
+            amount: allowance.amount,
+            income,
+            spent,
+            nextDate: allowance.next_date,
+          })
         : null,
-    [allowance, spent],
+    [allowance, spent, income],
   );
 
   return {

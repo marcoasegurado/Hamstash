@@ -54,7 +54,7 @@ export function AllowanceCard({ summary }: AllowanceCardProps) {
 
       <View style={styles.captionRow}>
         <Text style={styles.caption}>Spent {formatCurrency(summary.spent)}</Text>
-        <Text style={styles.captionMuted}>of {formatCurrency(summary.amount)}</Text>
+        <Text style={styles.captionMuted}>of {formatCurrency(summary.available)}</Text>
       </View>
     </View>
   );

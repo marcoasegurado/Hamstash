@@ -3,11 +3,12 @@
 import { daysBetween, parseDateOnly } from './dates';
 
 export type AllowanceSummary = {
-  amount: number;
+  /** Allowance amount plus income recorded since the allowance started. */
+  available: number;
   spent: number;
-  /** Allowance left = amount − expenses since received_date. Can go negative. */
+  /** available − spent. Can go negative. */
   left: number;
-  /** Spent ÷ amount, capped at 1 (100%). */
+  /** Spent ÷ available, capped at 1 (100%). */
   progress: number;
   /** Whole days between today and next_date. 0 = today, negative = passed. */
   daysToGo: number;
@@ -15,17 +16,25 @@ export type AllowanceSummary = {
   daysLabel: string;
 };
 
+type SummarizeAllowanceInput = {
+  /** Allowance amount received for this period. */
+  amount: number;
+  /** Income recorded since the allowance started; it adds to the allowance. */
+  income: number;
+  /** Expenses since the allowance started. */
+  spent: number;
+  /** YYYY-MM-DD */
+  nextDate: string;
+  today?: Date;
+};
+
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function calculateAllowanceLeft(amount: number, spent: number): number {
-  return roundMoney(amount - spent);
-}
-
-function calculateProgress(amount: number, spent: number): number {
-  if (amount <= 0) return 0;
-  return Math.min(Math.max(spent / amount, 0), 1);
+function calculateProgress(available: number, spent: number): number {
+  if (available <= 0) return 0;
+  return Math.min(Math.max(spent / available, 0), 1);
 }
 
 function calculateDaysToGo(nextDate: string, today: Date = new Date()): number {
@@ -38,19 +47,21 @@ function formatDaysToGo(days: number): string {
   return days === 1 ? '1 day to go' : `${days} days to go`;
 }
 
-export function summarizeAllowance(
-  amount: number,
-  spent: number,
-  nextDate: string,
-  today: Date = new Date(),
-): AllowanceSummary {
+export function summarizeAllowance({
+  amount,
+  income,
+  spent,
+  nextDate,
+  today = new Date(),
+}: SummarizeAllowanceInput): AllowanceSummary {
+  const available = roundMoney(amount + income);
   const daysToGo = calculateDaysToGo(nextDate, today);
 
   return {
-    amount: roundMoney(amount),
+    available,
     spent: roundMoney(spent),
-    left: calculateAllowanceLeft(amount, spent),
-    progress: calculateProgress(amount, spent),
+    left: roundMoney(available - spent),
+    progress: calculateProgress(available, spent),
     daysToGo,
     daysLabel: formatDaysToGo(daysToGo),
   };
