@@ -1,10 +1,11 @@
 import Constants from 'expo-constants';
-import { Calendar, LogOut, Wallet } from 'lucide-react-native';
+import { Calendar, KeyRound, LogOut, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AllowanceSheet } from '@/components/settings/allowance-sheet';
+import { ChangePasswordSheet } from '@/components/settings/change-password-sheet';
 import { ProfileAvatar } from '@/components/settings/profile-avatar';
 import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsRow } from '@/components/settings/settings-row';
@@ -18,10 +19,12 @@ const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { session, signOut } = useAuth();
+  const { session, signOut, changePassword } = useAuth();
   const { allowance, isLoading, isSaving, error, saveAllowance, refetch } = useAllowance();
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isPasswordSheetOpen, setIsPasswordSheetOpen] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   const username = session?.user.user_metadata?.username;
   const accountLabel =
@@ -34,6 +37,13 @@ export default function SettingsScreen() {
   const nextDateLabel = allowance
     ? formatShortDate(parseDateOnly(allowance.next_date))
     : 'Not set yet';
+
+  async function handleChangePassword(currentPassword: string, newPassword: string) {
+    setIsSavingPassword(true);
+    const result = await changePassword(currentPassword, newPassword);
+    setIsSavingPassword(false);
+    return result;
+  }
 
   function confirmLogout() {
     Alert.alert('Log out?', 'You can log back in anytime with your username and password.', [
@@ -105,9 +115,19 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Account</Text>
 
-            {/* "Change password" is out of scope for v1 (AGENTS.md section 3). */}
             <View style={styles.card}>
-              <SettingsRow icon={LogOut} title="Log out" tone="danger" onPress={confirmLogout} />
+              <SettingsRow
+                icon={KeyRound}
+                title="Change password"
+                onPress={() => setIsPasswordSheetOpen(true)}
+              />
+              <SettingsRow
+                icon={LogOut}
+                title="Log out"
+                tone="danger"
+                onPress={confirmLogout}
+                showDivider
+              />
             </View>
           </View>
 
@@ -121,6 +141,13 @@ export default function SettingsScreen() {
         isSaving={isSaving}
         onClose={() => setIsSheetOpen(false)}
         onSubmit={saveAllowance}
+      />
+
+      <ChangePasswordSheet
+        visible={isPasswordSheetOpen}
+        isSaving={isSavingPassword}
+        onClose={() => setIsPasswordSheetOpen(false)}
+        onSubmit={handleChangePassword}
       />
     </View>
   );

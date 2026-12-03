@@ -13,6 +13,7 @@ The user logs in, records expenses and income, and sees how much of their allowa
 - Everything must stay **free** (free tiers only) and live on **GitHub**.
 ### Version 1 features
 - Username + password sign up, login, logout (the email is stored for password recovery, never used to log in)
+- Forgot password (the reset link is emailed to the account's real email) and change password in Settings
 - Add / edit / delete expenses and income (amount, category, date, note)
 - Default categories + custom categories (add, edit, delete)
 - Allowance tracker: user enters allowance amount and next allowance date; app shows the available balance (allowance + income) and days to go
@@ -78,10 +79,10 @@ The designs disagreed with this file in a few places. Marco has decided:
 1. **Category name:** use `Fun` (not "Entertainment") in the database and the UI.
 2. **History times:** show the date only (`Food · Today`). Do **not** display a time, and do not add a time column.
 3. **History controls:** keep the filter pills (`All / Expenses / Income`), the month navigator, and the per-day totals. **Defer the search icon to v2** — hide it for now.
-4. **Change password:** out of scope for v1. Do not build it; hide that row in Settings.
+4. **Change password:** out of scope for v1, but **built in Step 18** — Settings shows the row again and opens a sheet that asks for the current password, the new password, and a confirmation.
 5. **Default categories:** all categories, default or custom, are editable and deletable. Show edit/delete on every category.
 6. **Money formatting:** the Home Income / Expenses summary cards use the compact form `₱2,000`. Everywhere else uses the full form `₱1,250.00`.
-7. **Forgot password:** out of scope for v1. Remove the "Forgot password?" link from Login.
+7. **Forgot password:** out of scope for v1, but **built in Step 18** — the Login link is back. The reset link always goes to the account's real email, and no screen ever displays that email.
 
 ## 4. Design tokens
  
@@ -127,6 +128,8 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - `profiles`: `id uuid primary key references auth.users(id) on delete cascade`, `username text unique` (lowercase, 3–20 chars of `a-z0-9_`). The account's real email stays in `auth.users` for password recovery; `username` is only the login alias.
 
 **Login lookup:** `public.email_for_username(username)` is a `security definer` function that resolves a username to its email so the app can sign in before being authenticated. It is deliberately callable by `anon`; it only answers for an exact username and never lists users, but a known username can be mapped to its email by anyone holding the publishable key.
+
+**Password recovery:** the reset email always goes to the address in `auth.users`, never to a username, and `resetPasswordForEmail` redirects to `hamstash://reset-password`. That URL must be listed in Supabase → Authentication → URL Configuration. The app reads the recovery tokens from the link itself, so no screen ever displays the account's email.
 
 **Security rules (mandatory)**
 1. Row Level Security **enabled on every table**. Never disable RLS to make a feature work — fix the policy or the query instead.

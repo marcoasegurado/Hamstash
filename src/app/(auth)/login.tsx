@@ -105,24 +105,30 @@ export default function LoginScreen() {
             onFocus={ensureVisible}
           />
 
-          <Input
-            label="Password"
-            icon={Lock}
-            isPassword
-            value={password}
-            onChangeText={(value) => {
-              setPassword(value);
-              setError(null);
-            }}
-            placeholder="••••••••"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="current-password"
-            textContentType="password"
-            returnKeyType="done"
-            onSubmitEditing={handleSubmit}
-            onFocus={ensureVisible}
-          />
+          <View style={styles.passwordBlock}>
+            <Input
+              label="Password"
+              icon={Lock}
+              isPassword
+              value={password}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError(null);
+              }}
+              placeholder="••••••••"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              returnKeyType="done"
+              onSubmitEditing={handleSubmit}
+              onFocus={ensureVisible}
+            />
+
+            <Link href="/forgot-password" style={styles.forgotLink}>
+              Forgot password?
+            </Link>
+          </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -182,6 +188,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.expense,
+  },
+  passwordBlock: {
+    gap: spacing.sm,
+  },
+  forgotLink: {
+    alignSelf: 'flex-end',
+    fontFamily: fonts.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.primary,
   },
   footer: {
     marginTop: 'auto',

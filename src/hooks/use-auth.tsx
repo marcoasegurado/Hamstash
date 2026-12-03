@@ -9,10 +9,11 @@ import {
 } from 'react';
 
 import { clearOtherUsersCache, clearUserCache } from '@/lib/offline-cache';
+import { RECOVERY_REDIRECT_URL } from '@/lib/password-recovery';
 import { supabase } from '@/lib/supabase';
 import { looksLikeEmail, normalizeUsername } from '@/lib/validation';
 
-type AuthResult = {
+export type AuthResult = {
   error: string | null;
   /** True when Supabase requires the user to confirm their email before logging in. */
   needsEmailConfirmation?: boolean;
@@ -32,6 +33,15 @@ type AuthContextValue = {
   signIn: (usernameOrEmail: string, password: string) => Promise<AuthResult>;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
+  /**
+   * Sends a reset link to the account's real email. Accepts a username or an
+   * email, and never reveals whether the account exists.
+   */
+  requestPasswordReset: (usernameOrEmail: string) => Promise<AuthResult>;
+  /** Sets a new password for the session created by the reset link. */
+  updatePassword: (newPassword: string) => Promise<AuthResult>;
+  /** Confirms the current password, then saves the new one. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthResult>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -158,6 +168,77 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) console.warn('Sign out failed:', error.message);
         // Never leave another account's numbers on the phone.
         if (userId) await clearUserCache(userId);
+      },
+      requestPasswordReset: async (usernameOrEmail) => {
+        const identifier = usernameOrEmail.trim();
+        let email = identifier;
+
+        if (!looksLikeEmail(identifier)) {
+          const { data, error } = await supabase.rpc('email_for_username', {
+            p_username: normalizeUsername(identifier),
+          });
+
+          if (error) {
+            console.warn('Username lookup failed:', error.message);
+            if (error.code === 'PGRST202' || error.message.includes('schema cache')) {
+              return {
+                error:
+                  'Password recovery is not set up on the server yet. Run the latest Supabase migration.',
+              };
+            }
+            return { error: UNREACHABLE_ERROR };
+          }
+
+          // Unknown username: answer as if the link was sent, so accounts can't be probed.
+          if (!data) return { error: null };
+
+          email = data;
+        }
+
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: RECOVERY_REDIRECT_URL,
+        });
+
+        if (!error) return { error: null };
+
+        const text = error.message.toLowerCase();
+        if (text.includes('network') || text.includes('fetch')) {
+          return { error: UNREACHABLE_ERROR };
+        }
+        if (error.status === 429 || text.includes('rate limit') || text.includes('too many')) {
+          return { error: 'Too many requests. Please wait a few minutes and try again.' };
+        }
+
+        // "User not found" and similar stay silent for the same reason as above.
+        return { error: null };
+      },
+      updatePassword: async (newPassword) => {
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        return { error: error ? messageFor(error) : null };
+      },
+      changePassword: async (currentPassword, newPassword) => {
+        const email = session?.user.email;
+        if (!email) return { error: 'You need to be logged in to change your password.' };
+
+        // Supabase has no "check this password" call, so signing in again is the proof.
+        const { error: verifyError } = await supabase.auth.signInWithPassword({
+          email,
+          password: currentPassword,
+        });
+
+        if (verifyError) {
+          const text = verifyError.message.toLowerCase();
+          if (
+            verifyError.code === 'invalid_credentials' ||
+            text.includes('invalid login credentials')
+          ) {
+            return { error: 'Current password is incorrect.' };
+          }
+          return { error: messageFor(verifyError) };
+        }
+
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        return { error: error ? messageFor(error) : null };
       },
     }),
     [session, isLoading],

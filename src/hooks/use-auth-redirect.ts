@@ -15,6 +15,10 @@ export function useAuthRedirect(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
 
+    // The reset screen owns the session it creates from the email link. Sending
+    // the user to Home, or to Login before the link is read, would break it.
+    if (segments[1] === 'reset-password') return;
+
     const isInAuthGroup = segments[0] === '(auth)';
 
     if (!session && !isInAuthGroup) {
