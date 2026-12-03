@@ -221,12 +221,12 @@ Design needed first (no Figma node yet). Stop and tell Marco if it is still miss
 
 Design needed first for the warning state and the limit field (no Figma node yet).
 
-- [ ] Helper that returns a warning level from allowance left (rules in `AGENTS.md` section 6, using the Step 15 formula): low at 20% left or less, critical at 10% or less, overspent below 0
-- [ ] Home allowance card shows the warning state (color + hamster message)
-- [ ] Optional monthly limit per category: nullable `monthly_limit` column on `categories` (migration, RLS unchanged), editable in the Categories screen, with a progress indicator
-- [ ] When an expense pushes a category over its limit, show a warning before or after saving (the save still works)
-- [ ] One local notification when allowance left first drops under 20% and 10% in a period (uses Step 19 permission)
-- [ ] Update `AGENTS.md` section 5 (data model) and section 6 (rules)
+- [x] Helper that returns a warning level from allowance left (rules in `AGENTS.md` section 6, using the Step 15 formula): low at 20% left or less, critical at 10% or less, overspent below 0
+- [x] Home allowance card shows the warning state (color + hamster message)
+- [x] Optional monthly limit per category: nullable `monthly_limit` column on `categories` (migration, RLS unchanged), editable in the Categories screen, with a progress indicator
+- [x] When an expense pushes a category over its limit, show a warning before or after saving (the save still works)
+- [x] One local notification when allowance left first drops under 20% and 10% in a period (uses Step 19 permission)
+- [x] Update `AGENTS.md` section 5 (data model) and section 6 (rules)
       **Done when:** spending past 80% of the allowance shows the warning on Home, and a category with a limit warns when it is exceeded.
 
 ## Step 21 — Reports
