@@ -200,12 +200,12 @@ Marco's rule: log in with a **username**, but every account keeps its **real ema
 
 Design needed first (no Figma node yet). Stop and tell Marco if it is still missing.
 
-- [ ] "Forgot password?" link on Login. The user types their username or email; the reset email goes to the account's **real email** (Supabase `resetPasswordForEmail`)
-- [ ] Always show the same message ("If an account exists, we sent a link") so nobody can find out which usernames or emails exist. Never show the real email on screen
-- [ ] Add the deep link scheme (e.g. `hamstash://reset-password`) in `app.json` and add the redirect URL in Supabase Auth settings
-- [ ] Reset password screen: opens from the email link, new password + confirm, validation, then back to Login
-- [ ] Settings: show the **Change password** row again. The screen asks for the current password, new password, and confirm
-- [ ] Update `AGENTS.md` (password recovery and change are now in scope)
+- [x] "Forgot password?" link on Login. The user types their username or email; the reset email goes to the account's **real email** (Supabase `resetPasswordForEmail`)
+- [x] Always show the same message ("If an account exists, we sent a link") so nobody can find out which usernames or emails exist. Never show the real email on screen
+- [x] Add the deep link scheme (e.g. `hamstash://reset-password`) in `app.json` and add the redirect URL in Supabase Auth settings
+- [x] Reset password screen: opens from the email link, new password + confirm, validation, then back to Login
+- [x] Settings: show the **Change password** row again. The screen asks for the current password, new password, and confirm
+- [x] Update `AGENTS.md` (password recovery and change are now in scope)
       **Done when:** the reset email arrives, the link opens the app, the new password works at login, and Change password in Settings works. Deep links may not work in Expo Go, so test with the APK or a dev build.
 
 ## Step 19 — Allowance-day reminder
