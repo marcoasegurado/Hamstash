@@ -1,11 +1,12 @@
 import { Link } from 'expo-router';
 import { ArrowRight, Lock, Mail, UserRound } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
+import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import {
   isValidEmail,
   isValidUsername,
@@ -27,6 +29,8 @@ export default function SignUpScreen() {
   const { signUp } = useAuth();
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const { onScroll, ensureVisible } = useKeyboardVisibleField(scrollRef);
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -85,8 +89,10 @@ export default function SignUpScreen() {
   return (
     <View style={styles.root}>
       <ScrollView
-        style={{ marginBottom: keyboardHeight }}
-        contentContainerStyle={styles.content}
+        ref={scrollRef}
+        contentContainerStyle={[styles.content, { paddingBottom: keyboardHeight }]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}>
@@ -112,6 +118,7 @@ export default function SignUpScreen() {
             autoComplete="username"
             textContentType="username"
             returnKeyType="next"
+            onFocus={ensureVisible}
           />
 
           <Input
@@ -129,6 +136,7 @@ export default function SignUpScreen() {
             autoComplete="email"
             textContentType="emailAddress"
             returnKeyType="next"
+            onFocus={ensureVisible}
           />
 
           <Input
@@ -146,6 +154,7 @@ export default function SignUpScreen() {
             autoComplete="new-password"
             textContentType="newPassword"
             returnKeyType="next"
+            onFocus={ensureVisible}
           />
 
           <Input
@@ -164,6 +173,7 @@ export default function SignUpScreen() {
             textContentType="newPassword"
             returnKeyType="done"
             onSubmitEditing={handleSubmit}
+            onFocus={ensureVisible}
           />
 
           {error ? <Text style={styles.error}>{error}</Text> : null}

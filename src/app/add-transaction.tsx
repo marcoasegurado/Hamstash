@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
+import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import { useTransactions } from '@/hooks/use-transactions';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
@@ -63,6 +64,7 @@ export default function AddTransactionScreen() {
 
   const keyboardHeight = useKeyboardHeight();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { onScroll, ensureVisible } = useKeyboardVisibleField(scrollRef);
 
   // Editing: load the existing transaction and fill the form once.
   useEffect(() => {
@@ -202,11 +204,13 @@ export default function AddTransactionScreen() {
       ) : (
       <ScrollView
         ref={scrollRef}
-        style={[styles.scroll, { top: insets.top + 84, bottom: keyboardHeight }]}
+        style={[styles.scroll, { top: insets.top + 84 }]}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + spacing.xxl },
+          { paddingBottom: insets.bottom + spacing.xxl + keyboardHeight },
         ]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}>
@@ -305,7 +309,7 @@ export default function AddTransactionScreen() {
           maxLength={120}
           autoCapitalize="sentences"
           returnKeyType="done"
-          onFocus={() => scrollRef.current?.scrollToEnd({ animated: true })}
+          onFocus={ensureVisible}
         />
 
         {error ? (
