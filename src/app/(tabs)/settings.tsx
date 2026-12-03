@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AllowanceSheet } from '@/components/settings/allowance-sheet';
 import { ChangePasswordSheet } from '@/components/settings/change-password-sheet';
+import { NotificationSettings } from '@/components/settings/notification-settings';
 import { ProfileAvatar } from '@/components/settings/profile-avatar';
 import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsRow } from '@/components/settings/settings-row';
@@ -111,6 +112,13 @@ export default function SettingsScreen() {
               </View>
             ) : null}
           </View>
+
+          {allowance ? (
+            <NotificationSettings
+              nextDate={allowance.next_date}
+              amountLabel={formatCurrency(Number(allowance.amount))}
+            />
+          ) : null}
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Account</Text>

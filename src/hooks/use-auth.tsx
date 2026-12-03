@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { clearOtherUsersCache, clearUserCache } from '@/lib/offline-cache';
+import { cancelAllReminders } from '@/lib/notifications';
 import { RECOVERY_REDIRECT_URL } from '@/lib/password-recovery';
 import { supabase } from '@/lib/supabase';
 import { looksLikeEmail, normalizeUsername } from '@/lib/validation';
@@ -166,6 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const userId = session?.user.id ?? null;
         const { error } = await supabase.auth.signOut();
         if (error) console.warn('Sign out failed:', error.message);
+        // Reminders name this account's allowance, so they must not outlive it.
+        await cancelAllReminders();
         // Never leave another account's numbers on the phone.
         if (userId) await clearUserCache(userId);
       },

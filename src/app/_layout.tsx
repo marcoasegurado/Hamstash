@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
 import { useSessionRefresh } from '@/hooks/use-session-refresh';
+import { configureNotifications } from '@/lib/notifications';
 import { colors } from '@/theme';
 
 // With two top-level groups Expo Router would otherwise pick (auth) as the
@@ -27,6 +28,11 @@ export const unstable_settings = {
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  useEffect(() => {
+    // Handler + Android channel, once per launch.
+    void configureNotifications();
+  }, []);
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>

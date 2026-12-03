@@ -34,6 +34,7 @@ Monthly budget warnings, charts/reports, receipt photos, Google sign-in, offline
 | Font | **Inter** via `@expo-google-fonts/inter` (Regular, Medium, SemiBold, Bold) |
 | Gestures | `react-native-gesture-handler` (swipe to delete) |
 | Date picking | `@react-native-community/datetimepicker` |
+| Local reminders | `expo-notifications` (scheduled on the phone, no server) |
  
 Ask before adding any library that is not listed here.
  
