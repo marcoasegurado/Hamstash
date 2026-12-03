@@ -37,7 +37,7 @@ Android may warn that the app was not scanned by Play Protect because it is inst
 
 ### Configure Supabase
 
-1. Run [`supabase/migrations/20261130000000_init.sql`](./supabase/migrations/20261130000000_init.sql) in the Supabase SQL Editor.
+1. Run every file in [`supabase/migrations/`](./supabase/migrations) in the Supabase SQL Editor, oldest first (`20261130000000_init.sql`, then `20261203000000_profiles.sql`).
 2. Copy `.env.example` to `.env`.
 3. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `.env` using the project's public URL and anon/publishable key.
 

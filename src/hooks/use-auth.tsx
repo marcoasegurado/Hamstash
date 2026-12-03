@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { supabase } from '@/lib/supabase';
+import { looksLikeEmail, normalizeUsername } from '@/lib/validation';
 
 type AuthResult = {
   error: string | null;
@@ -16,25 +17,39 @@ type AuthResult = {
   needsEmailConfirmation?: boolean;
 };
 
+type SignUpInput = {
+  username: string;
+  /** Kept for password recovery; never used to log in. */
+  email: string;
+  password: string;
+};
+
 type AuthContextValue = {
   session: Session | null;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (email: string, password: string) => Promise<AuthResult>;
+  /** Accepts a username, or an email for accounts created before usernames. */
+  signIn: (usernameOrEmail: string, password: string) => Promise<AuthResult>;
+  signUp: (input: SignUpInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+const UNREACHABLE_ERROR = 'Can’t reach the server. Check your internet connection and try again.';
 
 /** Turns Supabase's technical errors into short, friendly messages. */
 function messageFor(error: AuthError): string {
   const text = error.message.toLowerCase();
 
   if (error.code === 'invalid_credentials' || text.includes('invalid login credentials')) {
-    return 'Email or password is incorrect.';
+    return 'Username or password is incorrect.';
   }
   if (error.code === 'email_not_confirmed' || text.includes('email not confirmed')) {
     return 'Please confirm your email first — check your inbox.';
+  }
+  // The profile trigger rejects a duplicate username while creating the account.
+  if (text.includes('profiles_username_key') || text.includes('database error saving new user')) {
+    return 'That username is taken. Try another one.';
   }
   if (error.code === 'user_already_exists' || text.includes('already registered')) {
     return 'That email already has an account. Try logging in instead.';
@@ -46,7 +61,7 @@ function messageFor(error: AuthError): string {
     return 'That email address doesn’t look right.';
   }
   if (text.includes('network') || text.includes('fetch')) {
-    return 'Can’t reach the server. Check your internet connection and try again.';
+    return UNREACHABLE_ERROR;
   }
 
   return error.message;
@@ -89,17 +104,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       isLoading,
-      signIn: async (email, password) => {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
+      signIn: async (usernameOrEmail, password) => {
+        const identifier = usernameOrEmail.trim();
+        let email = identifier;
+
+        // Supabase signs in with an email, so a username is resolved first.
+        if (!looksLikeEmail(identifier)) {
+          const { data, error } = await supabase.rpc('email_for_username', {
+            p_username: normalizeUsername(identifier),
+          });
+
+          if (error) {
+            console.warn('Username lookup failed:', error.message);
+            // PGRST202 means the profiles migration has not been run yet.
+            if (error.code === 'PGRST202' || error.message.includes('schema cache')) {
+              return { error: 'Login is not set up on the server yet. Run the latest Supabase migration.' };
+            }
+            return { error: UNREACHABLE_ERROR };
+          }
+          if (!data) {
+            // Same message as a wrong password, so usernames can't be probed.
+            return { error: 'Username or password is incorrect.' };
+          }
+
+          email = data;
+        }
+
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         return { error: error ? messageFor(error) : null };
       },
-      signUp: async (email, password) => {
+      signUp: async ({ username, email, password }) => {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          // The database trigger copies this into `profiles`.
+          options: { data: { username: normalizeUsername(username) } },
         });
         if (error) return { error: messageFor(error) };
 

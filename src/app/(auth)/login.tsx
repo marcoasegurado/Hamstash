@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import { ArrowRight, Lock, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   ScrollView,
@@ -15,7 +15,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { isValidEmail } from '@/lib/validation';
+import {
+  isValidEmail,
+  isValidUsername,
+  looksLikeEmail,
+  USERNAME_RULES,
+} from '@/lib/validation';
 import { colors, fonts, radii, spacing, typography } from '@/theme';
 
 export default function LoginScreen() {
@@ -23,7 +28,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,12 +38,17 @@ export default function LoginScreen() {
 
     setError(null);
 
-    if (!email.trim()) {
-      setError('Enter your email address.');
+    if (!identifier.trim()) {
+      setError('Enter your username.');
       return;
     }
-    if (!isValidEmail(email)) {
-      setError('Enter a valid email address.');
+    if (looksLikeEmail(identifier)) {
+      if (!isValidEmail(identifier)) {
+        setError('Enter a valid email address.');
+        return;
+      }
+    } else if (!isValidUsername(identifier)) {
+      setError(USERNAME_RULES);
       return;
     }
     if (!password) {
@@ -47,7 +57,7 @@ export default function LoginScreen() {
     }
 
     setIsSubmitting(true);
-    const result = await signIn(email, password);
+    const result = await signIn(identifier, password);
     setIsSubmitting(false);
 
     if (result.error) {
@@ -73,19 +83,18 @@ export default function LoginScreen() {
           </View>
 
           <Input
-            label="Email"
-            icon={Mail}
-            value={email}
+            label="Username"
+            icon={UserRound}
+            value={identifier}
             onChangeText={(value) => {
-              setEmail(value);
+              setIdentifier(value);
               setError(null);
             }}
-            placeholder="you@example.com"
-            keyboardType="email-address"
+            placeholder="your username"
             autoCapitalize="none"
             autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
+            autoComplete="username"
+            textContentType="username"
             returnKeyType="next"
           />
 

@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ArrowRight, Lock, Mail } from 'lucide-react-native';
+import { ArrowRight, Lock, Mail, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   ScrollView,
@@ -15,7 +15,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { isValidEmail, MIN_PASSWORD_LENGTH } from '@/lib/validation';
+import {
+  isValidEmail,
+  isValidUsername,
+  MIN_PASSWORD_LENGTH,
+  USERNAME_RULES,
+} from '@/lib/validation';
 import { colors, fonts, radii, spacing, typography } from '@/theme';
 
 export default function SignUpScreen() {
@@ -23,6 +28,7 @@ export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
 
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -36,6 +42,14 @@ export default function SignUpScreen() {
     setError(null);
     setNotice(null);
 
+    if (!username.trim()) {
+      setError('Pick a username.');
+      return;
+    }
+    if (!isValidUsername(username)) {
+      setError(USERNAME_RULES);
+      return;
+    }
     if (!email.trim()) {
       setError('Enter your email address.');
       return;
@@ -54,7 +68,7 @@ export default function SignUpScreen() {
     }
 
     setIsSubmitting(true);
-    const result = await signUp(email, password);
+    const result = await signUp({ username, email, password });
     setIsSubmitting(false);
 
     if (result.error) {
@@ -85,7 +99,23 @@ export default function SignUpScreen() {
           </View>
 
           <Input
-            label="Email"
+            label="Username"
+            icon={UserRound}
+            value={username}
+            onChangeText={(value) => {
+              setUsername(value);
+              setError(null);
+            }}
+            placeholder="your username"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="username"
+            textContentType="username"
+            returnKeyType="next"
+          />
+
+          <Input
+            label="Email (for password recovery)"
             icon={Mail}
             value={email}
             onChangeText={(value) => {

@@ -95,9 +95,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      profiles: {
+        Row: {
+          id: string;
+          created_at: string;
+          username: string;
+        };
+        Insert: {
+          id: string;
+          created_at?: string;
+          username: string;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          username?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      email_for_username: {
+        Args: { p_username: string };
+        Returns: string | null;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

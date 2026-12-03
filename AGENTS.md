@@ -9,10 +9,10 @@ The user logs in, records expenses and income, and sees how much of their allowa
  
 - Platform: mobile app (Expo / React Native). Tested on an **Android phone** with Expo Go.
 - Currency: **Philippine peso (₱) only**. Format as `₱1,250.00` (use `Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })`).
-- Data is **synced online** (Supabase). Login is **email + password only**.
+- Data is **synced online** (Supabase). Login is **username + password**; each account keeps a real email for password recovery.
 - Everything must stay **free** (free tiers only) and live on **GitHub**.
 ### Version 1 features
-- Email + password sign up, login, logout
+- Username + password sign up, login, logout (the email is stored for password recovery, never used to log in)
 - Add / edit / delete expenses and income (amount, category, date, note)
 - Default categories + custom categories (add, edit, delete)
 - Allowance tracker: user enters allowance amount and next allowance date; app shows the available balance (allowance + income) and days to go
@@ -124,6 +124,9 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`
 - `transactions`: `type text check (type in ('expense','income'))`, `amount numeric(12,2) check (amount > 0)`, `category_id uuid references categories(id) on delete set null`, `date date`, `note text`
 - `allowances`: `amount numeric(12,2)`, `received_date date`, `next_date date` (the **latest** row is the current allowance)
+- `profiles`: `id uuid primary key references auth.users(id) on delete cascade`, `username text unique` (lowercase, 3–20 chars of `a-z0-9_`). The account's real email stays in `auth.users` for password recovery; `username` is only the login alias.
+
+**Login lookup:** `public.email_for_username(username)` is a `security definer` function that resolves a username to its email so the app can sign in before being authenticated. It is deliberately callable by `anon`; it only answers for an exact username and never lists users, but a known username can be mapped to its email by anyone holding the publishable key.
 
 **Security rules (mandatory)**
 1. Row Level Security **enabled on every table**. Never disable RLS to make a feature work — fix the policy or the query instead.

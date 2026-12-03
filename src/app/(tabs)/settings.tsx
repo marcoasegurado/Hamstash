@@ -23,7 +23,11 @@ export default function SettingsScreen() {
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-  const email = session?.user.email ?? 'Not signed in';
+  const username = session?.user.user_metadata?.username;
+  const accountLabel =
+    typeof username === 'string' && username
+      ? `@${username}`
+      : (session?.user.email ?? 'Not signed in');
 
   const amountLabel = allowance ? formatCurrency(Number(allowance.amount)) : 'Not set yet';
 
@@ -32,7 +36,7 @@ export default function SettingsScreen() {
     : 'Not set yet';
 
   function confirmLogout() {
-    Alert.alert('Log out?', 'You can log back in anytime with your email and password.', [
+    Alert.alert('Log out?', 'You can log back in anytime with your username and password.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log out',
@@ -55,8 +59,8 @@ export default function SettingsScreen() {
 
             <View style={styles.profileTexts}>
               <Text style={styles.profileLabel}>Signed in as</Text>
-              <Text style={styles.profileEmail} numberOfLines={1}>
-                {email}
+              <Text style={styles.profileAccount} numberOfLines={1}>
+                {accountLabel}
               </Text>
             </View>
           </View>
@@ -159,7 +163,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: colors.textMuted,
   },
-  profileEmail: {
+  profileAccount: {
     fontFamily: fonts.semiBold,
     fontSize: 16,
     lineHeight: 22,
