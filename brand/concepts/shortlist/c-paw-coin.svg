@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hamstash concept C, paw coin">
+  <title>Concept C — Paw Coin</title>
+  <rect width="256" height="256" fill="#ffffff"/>
+  <circle cx="128" cy="128" r="88" fill="#000000"/>
+  <circle cx="128" cy="128" r="80" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <g fill="#ffffff">
+    <path d="M128 124 C144 124 156 136 156 150 C156 164 144 172 128 172 C112 172 100 164 100 150 C100 136 112 124 128 124 Z"/>
+    <ellipse cx="98" cy="104" rx="11" ry="13"/>
+    <ellipse cx="128" cy="94" rx="11" ry="14"/>
+    <ellipse cx="158" cy="104" rx="11" ry="13"/>
+  </g>
+</svg>

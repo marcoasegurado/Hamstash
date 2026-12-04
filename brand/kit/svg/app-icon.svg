@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Hamstash app icon">
+  <title>Hamstash app icon</title>
+<rect width="1024" height="1024" rx="0" fill="#4C1D95"/>
+<g transform="translate(-8.93 -8.93) scale(4.06974)">
+  <circle cx="128" cy="128" r="78" fill="#FBBF24"/>
+  <g fill="#4C1D95">
+    <path d="M128 124 C144 124 156 136 156 150 C156 164 144 172 128 172 C112 172 100 164 100 150 C100 136 112 124 128 124 Z"/>
+    <ellipse cx="98" cy="104" rx="11" ry="13"/>
+    <ellipse cx="128" cy="94" rx="11" ry="14"/>
+    <ellipse cx="158" cy="104" rx="11" ry="13"/>
+  </g>
+</g>
+</svg>

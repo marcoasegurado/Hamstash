@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hamstash concept A, full cheek">
+  <title>Concept A — Full Cheek</title>
+  <rect width="256" height="256" fill="#ffffff"/>
+  <g fill="#000000">
+    <path d="M125 82 C158 82 184 96 192 116 C200 132 212 142 214 158 C216 176 198 192 170 198 C154 201 136 202 125 202 C110 202 92 200 76 196 C50 190 36 174 36 158 C36 142 48 130 56 116 C66 96 92 82 125 82 Z"/>
+    <circle cx="68" cy="88" r="24"/>
+    <circle cx="182" cy="88" r="24"/>
+  </g>
+  <path d="M88 134 Q100 122 112 134" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <path d="M138 134 Q150 122 162 134" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="125" cy="156" r="4" fill="#ffffff"/>
+  <path d="M115 168 Q120 174 125 168 Q130 174 135 168" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

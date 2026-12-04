@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hamstash concept B, H coin">
+  <title>Concept B — H Coin</title>
+  <rect width="256" height="256" fill="#ffffff"/>
+  <circle cx="128" cy="128" r="92" fill="#000000"/>
+  <g fill="#ffffff">
+    <rect x="74" y="68" width="30" height="120" rx="15"/>
+    <rect x="152" y="68" width="30" height="120" rx="15"/>
+    <rect x="104" y="115" width="48" height="26"/>
+  </g>
+</svg>

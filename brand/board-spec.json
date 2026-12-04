@@ -1,0 +1,42 @@
+{
+  "brand": "Hamstash",
+  "tagline": "Know what's left",
+  "brief": "A free expense and allowance tracker for Filipino students. Log what you spend and see what is left before the next allowance arrives. It should feel like a friend keeping an eye on your money, not a bank keeping score.",
+  "adjectives": ["warm", "friendly", "clear", "reassuring"],
+  "criteria": "Success: recognisable at 16 px, works in one colour, does not look like a bank app, and can live next to the hamster mascot without competing with it.",
+  "industry": "consumer-app",
+  "mockups": ["app-icon", "website", "favicon-tab", "social", "readme", "sticker"],
+  "nav": ["How it works", "Categories", "Download"],
+  "brand_color": "#4C1D95",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "paw coin identity",
+  "designer": "Built with Marco",
+  "concepts": [
+    {
+      "name": "Paw Coin",
+      "symbol": "kit/svg/symbol-colour.svg",
+      "lockup": "kit/svg/lockup-horizontal-colour.svg",
+      "stacked": "kit/svg/lockup-stacked-colour.svg",
+      "avatar": "kit/svg/symbol-small.svg",
+      "symbol_on_tile": "kit/svg/app-icon.svg",
+      "stacked_on_tile": "kit/svg/lockup-stacked-white.svg",
+      "symbol_on_dark": "kit/svg/symbol-white.svg",
+      "lockup_on_dark": "kit/svg/lockup-horizontal-white.svg",
+      "stacked_on_dark": "kit/svg/lockup-stacked-white.svg",
+      "idea": "A paw stamped on a peso: the hamster's mark on the stash.",
+      "rationale": [
+        "One shape reads as money and as the animal at the same time",
+        "Gold and purple come straight from the mascot and the app",
+        "The paw is a hole, so the mark survives one colour and reversed",
+        "Simplified cut keeps it legible at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "The coin is the constant; the paw is what makes it Hamstash. Gold is reserved for the coin so the mark never competes with the mascot's fur, and deep purple does the typing.",
+  "next_steps": [
+    "Copy icon-1024.png over assets/images/icon.png and the adaptive pair over android-icon-foreground/background",
+    "Use the horizontal lockup in the README, the Play Store listing and the app's about screen",
+    "Below 48 px switch to symbol-small, which drops the ring so it stays crisp"
+  ]
+}

@@ -14,7 +14,7 @@
     "android": {
       "package": "com.odaru.hamstash",
       "adaptiveIcon": {
-        "backgroundColor": "#7C3AED",
+        "backgroundColor": "#4C1D95",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false

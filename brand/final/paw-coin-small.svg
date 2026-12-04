@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hamstash small-size mark">
+  <title>Hamstash — Paw Coin (small size)</title>
+  <circle cx="128" cy="128" r="92" fill="#FBBF24"/>
+  <g fill="#4C1D95">
+    <path d="M128 118 C148 118 164 134 164 154 C164 174 148 186 128 186 C108 186 92 174 92 154 C92 134 108 118 128 118 Z"/>
+    <ellipse cx="92" cy="94" rx="14" ry="16"/>
+    <ellipse cx="128" cy="82" rx="14" ry="17"/>
+    <ellipse cx="164" cy="94" rx="14" ry="16"/>
+  </g>
+</svg>
