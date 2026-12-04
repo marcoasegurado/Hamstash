@@ -1,9 +1,10 @@
 import { Plus, Sparkle } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
 import { Coin } from '@/components/ui/coin';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, layout, spacing } from '@/theme';
 
 type CategoriesHeaderProps = {
@@ -36,14 +37,16 @@ export function CategoriesHeader({ onAdd }: CategoriesHeaderProps) {
           Categories
         </Text>
 
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Add category"
           hitSlop={8}
           onPress={onAdd}
-          style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
+          activeScale={0.95}
+          activeOpacity={0.7}
+          style={styles.addButton}>
           <Plus size={20} color={colors.white} strokeWidth={2.5} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       <Text style={[styles.subtitle, { top: insets.top + 74 }]}>Organize your spending.</Text>
@@ -112,10 +115,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.whiteGhost,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.95 }],
   },
   subtitle: {
     position: 'absolute',

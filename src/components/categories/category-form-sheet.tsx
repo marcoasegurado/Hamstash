@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import type { CategoryInput, CategoryMutationResult } from '@/hooks/use-categories';
 import { roundMoney } from '@/lib/allowance';
 import {
@@ -146,14 +147,16 @@ export function CategoryFormSheet({
 
           <View style={styles.titleRow}>
             <Text style={styles.title}>{isEditing ? 'Edit category' : 'New category'}</Text>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={8}
               onPress={onClose}
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              activeScale={0.97}
+              activeOpacity={0.7}
+              style={styles.close}>
               <X size={18} color={colors.textMuted} strokeWidth={2.25} />
-            </Pressable>
+            </PressableScale>
           </View>
 
           <ScrollView
@@ -214,26 +217,27 @@ export function CategoryFormSheet({
                   const isSelected = choice.key === icon;
 
                   return (
-                    <Pressable
+                    <PressableScale
                       key={choice.key}
                       accessibilityRole="button"
                       accessibilityLabel={`${choice.label} icon`}
                       accessibilityState={{ selected: isSelected }}
                       onPress={() => setIcon(choice.key)}
-                      style={({ pressed }) => [
+                      activeScale={0.97}
+                      activeOpacity={0.7}
+                      style={[
                         styles.iconButton,
                         isSelected && {
                           backgroundColor: tintForColor(color),
                           borderColor: color,
                         },
-                        pressed && styles.pressed,
                       ]}>
                       <Icon
                         size={20}
                         color={isSelected ? color : colors.textMuted}
                         strokeWidth={2}
                       />
-                    </Pressable>
+                    </PressableScale>
                   );
                 })}
               </View>
@@ -246,23 +250,21 @@ export function CategoryFormSheet({
                   const isSelected = option.color.toLowerCase() === color.toLowerCase();
 
                   return (
-                    <Pressable
+                    <PressableScale
                       key={option.color}
                       accessibilityRole="button"
                       accessibilityLabel={`${option.name} colour`}
                       accessibilityState={{ selected: isSelected }}
                       onPress={() => setColor(option.color)}
-                      style={({ pressed }) => [
-                        styles.swatchButton,
-                        isSelected && { borderColor: colors.text },
-                        pressed && styles.pressed,
-                      ]}>
+                      activeScale={0.97}
+                      activeOpacity={0.7}
+                      style={[styles.swatchButton, isSelected && { borderColor: colors.text }]}>
                       <View style={[styles.swatch, { backgroundColor: option.color }]}>
                         {isSelected ? (
                           <Check size={16} color={colors.white} strokeWidth={3} />
                         ) : null}
                       </View>
-                    </Pressable>
+                    </PressableScale>
                   );
                 })}
               </View>
@@ -279,15 +281,17 @@ export function CategoryFormSheet({
             />
 
             {category ? (
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={`Delete ${category.name}`}
                 disabled={isSaving}
                 onPress={confirmDelete}
-                style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
+                activeScale={0.97}
+                activeOpacity={0.7}
+                style={styles.delete}>
                 <Trash size={16} color={colors.expense} strokeWidth={2} />
                 <Text style={styles.deleteLabel}>Delete category</Text>
-              </Pressable>
+              </PressableScale>
             ) : null}
           </ScrollView>
         </View>
@@ -414,9 +418,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semiBold,
     fontSize: 14,
     color: colors.expense,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.97 }],
   },
 });

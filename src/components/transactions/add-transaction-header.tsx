@@ -1,9 +1,10 @@
 import { ArrowLeft, Sparkle } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
 import { Coin } from '@/components/ui/coin';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, layout, spacing } from '@/theme';
 
 type AddTransactionHeaderProps = {
@@ -35,14 +36,16 @@ export function AddTransactionHeader({
       </View>
 
       <View style={[styles.topBar, { top: insets.top + 24 }]}>
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Go back"
           hitSlop={8}
           onPress={onBack}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
+          activeScale={0.95}
+          activeOpacity={0.7}
+          style={styles.backButton}>
           <ArrowLeft size={20} color={colors.white} strokeWidth={2.25} />
-        </Pressable>
+        </PressableScale>
 
         <Text style={styles.title} numberOfLines={1}>
           {title}
@@ -119,9 +122,5 @@ const styles = StyleSheet.create({
   spacer: {
     width: 40,
     height: 40,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.95 }],
   },
 });

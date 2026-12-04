@@ -10,9 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, EASING, radii } from '@/theme';
+import { colors, DURATION, EASING, radii } from '@/theme';
 
-const PULSE_DURATION = 900;
 const MIN_OPACITY = 0.4;
 
 type SkeletonProps = {
@@ -48,7 +47,7 @@ export function Skeleton({
     opacity.value = withDelay(
       delay,
       withRepeat(
-        withTiming(MIN_OPACITY, { duration: PULSE_DURATION, easing: EASING.inOut }),
+        withTiming(MIN_OPACITY, { duration: DURATION.pulse, easing: EASING.inOut }),
         -1,
         true,
       ),

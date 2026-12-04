@@ -1,14 +1,8 @@
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, layout, radii, spacing } from '@/theme';
 
 type InputProps = TextInputProps & {
@@ -56,17 +50,19 @@ export function Input({ label, icon: Icon, isPassword, error, iconColor, ...prop
         />
 
         {showToggle ? (
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
             hitSlop={8}
+            activeScale={0.9}
+            activeOpacity={0.6}
             onPress={() => setIsPasswordVisible((visible) => !visible)}>
             {isPasswordVisible ? (
               <EyeOff size={20} color={colors.placeholder} strokeWidth={2} />
             ) : (
               <Eye size={20} color={colors.placeholder} strokeWidth={2} />
             )}
-          </Pressable>
+          </PressableScale>
         ) : null}
       </View>
 

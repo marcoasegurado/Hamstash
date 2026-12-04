@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, spacing } from '@/theme';
 
 type TransactionDatePickerProps = {
@@ -51,15 +52,17 @@ export function TransactionDatePicker({
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
           <View style={styles.header}>
             <Text style={styles.title}>Pick a date</Text>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Done"
+              activeScale={0.97}
+              activeOpacity={0.6}
               onPress={() => {
                 onChange(draft);
                 onClose();
               }}>
               <Text style={styles.done}>Done</Text>
-            </Pressable>
+            </PressableScale>
           </View>
 
           <DateTimePicker

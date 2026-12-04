@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Sparkle } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
@@ -16,6 +16,7 @@ import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { Button } from '@/components/ui/button';
 import { Coin } from '@/components/ui/coin';
 import { OfflinePill } from '@/components/ui/offline-pill';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAllowanceAlerts } from '@/hooks/use-allowance-alerts';
 import { useAppResume } from '@/hooks/use-app-resume';
@@ -181,15 +182,17 @@ export default function HomeScreen() {
         {allowance && error ? (
           <View style={styles.banner}>
             <Text style={styles.bannerText}>{error}</Text>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Try loading your totals again"
               hitSlop={8}
+              activeScale={0.97}
+              activeOpacity={0.6}
               onPress={() => {
                 void refetch();
               }}>
               <Text style={styles.retry}>Try again</Text>
-            </Pressable>
+            </PressableScale>
           </View>
         ) : null}
 
@@ -199,15 +202,17 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent transactions</Text>
 
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="See all transactions"
               hitSlop={8}
+              activeScale={0.97}
+              activeOpacity={0.6}
               onPress={() => {
                 router.navigate('/history');
               }}>
               <Text style={styles.seeAll}>See all</Text>
-            </Pressable>
+            </PressableScale>
           </View>
 
           {isLoadingRecent ? (
@@ -215,15 +220,17 @@ export default function HomeScreen() {
           ) : recentError ? (
             <View style={styles.banner}>
               <Text style={styles.bannerText}>{recentError}</Text>
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Try loading recent transactions again"
                 hitSlop={8}
+                activeScale={0.97}
+                activeOpacity={0.6}
                 onPress={() => {
                   void refetchRecent();
                 }}>
                 <Text style={styles.retry}>Try again</Text>
-              </Pressable>
+              </PressableScale>
             </View>
           ) : recent.length === 0 ? (
             <View style={styles.emptyRecent}>

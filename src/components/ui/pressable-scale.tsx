@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -44,6 +45,13 @@ export function PressableScale({
     transform: [{ scale: scale.value }],
     opacity: opacity.value,
   }));
+
+  // Never leave a disabled control stuck at its pressed look.
+  useEffect(() => {
+    if (!disabled) return;
+    scale.value = 1;
+    opacity.value = 1;
+  }, [disabled, opacity, scale]);
 
   return (
     <AnimatedPressable

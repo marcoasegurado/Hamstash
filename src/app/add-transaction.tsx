@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
   Keyboard,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,6 +26,7 @@ import {
 import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -272,13 +272,15 @@ export default function AddTransactionScreen() {
               <Text style={styles.categoryTitle}>Category</Text>
               {type === 'income' ? <Text style={styles.optional}>Optional</Text> : null}
             </View>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Manage categories"
               hitSlop={8}
+              activeScale={0.97}
+              activeOpacity={0.6}
               onPress={() => router.dismissTo('/categories')}>
               <Text style={styles.manage}>Manage</Text>
-            </Pressable>
+            </PressableScale>
           </View>
 
           {isLoadingCategories ? (
@@ -310,15 +312,17 @@ export default function AddTransactionScreen() {
               {categoriesError && categories.length === 0 ? (
                 <View style={styles.categoriesError}>
                   <Text style={styles.error}>{categoriesError}</Text>
-                  <Pressable
+                  <PressableScale
                     accessibilityRole="button"
                     accessibilityLabel="Try loading categories again"
                     hitSlop={8}
+                    activeScale={0.97}
+                    activeOpacity={0.6}
                     onPress={() => {
                       void refetchCategories();
                     }}>
                     <Text style={styles.manage}>Try again</Text>
-                  </Pressable>
+                  </PressableScale>
                 </View>
               ) : null}
             </>

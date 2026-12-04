@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Calendar, KeyRound, LogOut, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AllowanceSheet } from '@/components/settings/allowance-sheet';
@@ -10,6 +10,7 @@ import { NotificationSettings } from '@/components/settings/notification-setting
 import { ProfileAvatar } from '@/components/settings/profile-avatar';
 import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsRow } from '@/components/settings/settings-row';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
 import { formatShortDate, parseDateOnly } from '@/lib/dates';
@@ -100,15 +101,17 @@ export default function SettingsScreen() {
             {error ? (
               <View style={styles.banner}>
                 <Text style={styles.bannerText}>{error}</Text>
-                <Pressable
+                <PressableScale
                   accessibilityRole="button"
                   accessibilityLabel="Try loading your allowance again"
                   hitSlop={8}
+                  activeScale={0.97}
+                  activeOpacity={0.6}
                   onPress={() => {
                     void refetch();
                   }}>
                   <Text style={styles.retry}>Try again</Text>
-                </Pressable>
+                </PressableScale>
               </View>
             ) : null}
           </View>

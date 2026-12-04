@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Mascot } from '@/components/auth/mascot';
-import { colors, DURATION, EASING, fonts, SPRING } from '@/theme';
+import { colors, DELAY, DURATION, EASING, fonts, SPRING } from '@/theme';
 
 type SaveSuccessProps = {
   onDone: () => void;
@@ -53,11 +53,11 @@ export function SaveSuccess({ onDone }: SaveSuccessProps) {
     coinX.value = withTiming(0, { duration: landAt, easing: EASING.out });
     coinY.value = withTiming(0, { duration: landAt, easing: EASING.out });
     coinScale.value = withTiming(1, { duration: landAt, easing: EASING.out });
-    coinOpacity.value = withDelay(landAt + 120, withTiming(0, { duration: DURATION.fast }));
+    coinOpacity.value = withDelay(landAt + DELAY.beat, withTiming(0, { duration: DURATION.fast }));
     labelOpacity.value = withDelay(landAt, withTiming(1, { duration: DURATION.normal }));
 
-    // Navigation waits for the flourish to finish so it never blocks the UI.
-    const timer = setTimeout(() => onDoneRef.current(), landAt + 420);
+    // Navigation waits for the flourish plus a short tail so it never blocks the UI.
+    const timer = setTimeout(() => onDoneRef.current(), landAt + DELAY.beat + DURATION.slow);
     return () => clearTimeout(timer);
   }, [
     isReducedMotion,

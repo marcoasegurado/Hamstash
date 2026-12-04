@@ -14,6 +14,7 @@ import { DateField } from '@/components/transactions/date-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import type { SaveAllowanceInput, SaveAllowanceResult } from '@/hooks/use-allowance';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
@@ -113,14 +114,16 @@ export function AllowanceSheet({
 
           <View style={styles.titleRow}>
             <Text style={styles.title}>Allowance</Text>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={8}
               onPress={onClose}
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              activeScale={0.97}
+              activeOpacity={0.7}
+              style={styles.close}>
               <X size={18} color={colors.textMuted} strokeWidth={2.25} />
-            </Pressable>
+            </PressableScale>
           </View>
 
           <ScrollView
@@ -250,9 +253,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.expense,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.97 }],
   },
 });

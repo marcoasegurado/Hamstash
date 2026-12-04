@@ -53,7 +53,8 @@ export function AllowanceCard({ summary }: AllowanceCardProps) {
     progress.value = withTiming(target, { duration: DURATION.progress, easing: EASING.out });
   }, [target, isReducedMotion, progress]);
 
-  const fillStyle = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+  // scaleX instead of width so the fill stays on the UI thread (ANIMATIONS.md §4).
+  const fillStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.value }] }));
 
   return (
     <View style={styles.card}>
@@ -155,9 +156,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   fill: {
+    width: '100%',
     height: 12,
     backgroundColor: colors.primary,
-    borderRadius: 6,
+    // No radius here: scaleX would squash it into an ellipse and leave gaps
+    // inside the track's rounded ends. The track's clip shapes both ends.
+    transformOrigin: '0% 50%',
   },
   fillLow: {
     backgroundColor: colors.coin,

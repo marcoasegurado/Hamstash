@@ -13,6 +13,13 @@ export const DURATION = {
   slow: 300,
   /** Count-up and progress-bar fill. */
   progress: 650,
+  /** One half of the loading-skeleton breathing loop (a loop, not a transition). */
+  pulse: 900,
+} as const;
+
+export const DELAY = {
+  /** Short gap so a follow-up animation reads as a second beat. */
+  beat: 120,
 } as const;
 
 export const EASING = {

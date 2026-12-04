@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import type { AuthResult } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
@@ -94,14 +95,16 @@ export function ChangePasswordSheet({
 
           <View style={styles.titleRow}>
             <Text style={styles.title}>Change password</Text>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={8}
               onPress={resetAndClose}
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              activeScale={0.97}
+              activeOpacity={0.7}
+              style={styles.close}>
               <X size={18} color={colors.textMuted} strokeWidth={2.25} />
-            </Pressable>
+            </PressableScale>
           </View>
 
           <ScrollView
@@ -245,9 +248,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.expense,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.97 }],
   },
 });

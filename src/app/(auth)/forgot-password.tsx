@@ -2,7 +2,6 @@ import { Link, useRouter } from 'expo-router';
 import { ArrowRight, UserRound } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +14,7 @@ import { AuthDecorations } from '@/components/auth/auth-decorations';
 import { AuthHeader } from '@/components/auth/auth-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
@@ -99,16 +99,18 @@ export default function ForgotPasswordScreen() {
                 rightIcon={<ArrowRight size={18} color={colors.white} strokeWidth={2.25} />}
               />
 
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Use a different username"
                 hitSlop={8}
+                activeScale={0.97}
+                activeOpacity={0.6}
                 onPress={() => {
                   setIsSent(false);
                   setIdentifier('');
                 }}>
                 <Text style={styles.secondaryLink}>Try a different username or email</Text>
-              </Pressable>
+              </PressableScale>
             </>
           ) : (
             <>

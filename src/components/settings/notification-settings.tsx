@@ -1,9 +1,10 @@
 import { AlarmClock, BellRing, Clock } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ReminderTimePicker } from '@/components/settings/reminder-time-picker';
 import { SettingsRow } from '@/components/settings/settings-row';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReminders } from '@/hooks/use-reminders';
 import { formatTimeLabel, parseTime, toTimeString } from '@/lib/reminder-settings';
@@ -116,13 +117,15 @@ export function NotificationSettings({ nextDate, amountLabel }: NotificationSett
             Notifications are turned off for Hamstash. Allow them in your phone settings to get
             reminders.
           </Text>
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Open phone settings"
             hitSlop={8}
+            activeScale={0.97}
+            activeOpacity={0.6}
             onPress={openSystemSettings}>
             <Text style={styles.bannerLink}>Open phone settings</Text>
-          </Pressable>
+          </PressableScale>
         </View>
       ) : null}
 
