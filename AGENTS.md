@@ -126,6 +126,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - `categories`: `name text`, `icon text`, `color text`, `is_default boolean default false`, `monthly_limit numeric(12,2) null` (optional; checked against the calendar month's expenses)
 - `transactions`: `type text check (type in ('expense','income'))`, `amount numeric(12,2) check (amount > 0)`, `category_id uuid references categories(id) on delete set null`, `date date`, `note text`
 - `allowances`: `amount numeric(12,2)`, `received_date date`, `next_date date` (the **latest** row is the current allowance)
+- `recurring_transactions`: `type`, `amount`, `category_id`, `note`, `frequency text check (frequency in ('weekly','monthly'))`, `start_date date`, `next_run_date date`, `active boolean default true`. Transactions created by a schedule store its id in `transactions.recurring_id` (unique per `(recurring_id, date)`, so an occurrence is never inserted twice). `public.run_due_recurring()` inserts every due/missed occurrence up to the phone's local today and advances `next_run_date`.
 - `profiles`: `id uuid primary key references auth.users(id) on delete cascade`, `username text unique` (lowercase, 3–20 chars of `a-z0-9_`). The account's real email stays in `auth.users` for password recovery; `username` is only the login alias.
 
 **Login lookup:** `public.email_for_username(username)` is a `security definer` function that resolves a username to its email so the app can sign in before being authenticated. It is deliberately callable by `anon`; it only answers for an exact username and never lists users, but a known username can be mapped to its email by anyone holding the publishable key.
@@ -160,6 +161,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - Default and custom categories are **both** editable and deletable.
 - Money uses the full form `₱1,250.00` everywhere, except the Home Income / Expenses summary cards, which use the compact form `₱2,000`.
 - Never allow zero or negative amounts. Validate every form and show friendly error messages.
+- **Recurring transactions:** a weekly or monthly schedule creates one transaction per occurrence, including missed ones, exactly once. Pausing stops future occurrences; deleting a schedule keeps the transactions it already created (their repeat link is cleared). Recurring generation only runs online and also runs after login and on app resume.
 
 ## 7. Code conventions
  

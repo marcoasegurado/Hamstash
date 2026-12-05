@@ -241,14 +241,14 @@ Design needed first for the warning state and the limit field (no Figma node yet
 
 ## Step 22 — Recurring transactions
 
-Design needed first for the Repeat option and the recurring list (no Figma node yet).
+Designs exist for the Repeat option (node `65:188`), the recurring list (`72:158`), and the edit sheet (`73:308`).
 
-- [ ] New table `recurring_transactions` (id, user_id, type, amount, category_id, note, frequency weekly/monthly, start_date, next_run_date, active) with RLS and the same rule that a category must belong to the same user
-- [ ] Add transaction: "Repeat" option (Never / Weekly / Monthly)
-- [ ] Manage screen to edit, pause, and delete recurring items
-- [ ] Database function `run_due_recurring()` creates every due transaction up to today (including missed ones), updates `next_run_date`, and never creates the same one twice. Call it after login and on app resume
-- [ ] Transactions created this way show a small repeat icon in History
-- [ ] Update `AGENTS.md` (data model)
+- [x] New table `recurring_transactions` (id, user_id, type, amount, category_id, note, frequency weekly/monthly, start_date, next_run_date, active) with RLS and the same rule that a category must belong to the same user
+- [x] Add transaction: "Repeat" option (Never / Weekly / Monthly)
+- [x] Manage screen to edit, pause, and delete recurring items
+- [x] Database function `run_due_recurring()` creates every due transaction up to today (including missed ones), updates `next_run_date`, and never creates the same one twice. Call it after login and on app resume
+- [x] Transactions created this way show a small repeat icon in History
+- [x] Update `AGENTS.md` (data model)
       **Done when:** a weekly recurring expense that started two weeks ago adds exactly the right number of transactions, once.
 
 ## Step 23 — Offline mode (stage 2)
