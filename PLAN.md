@@ -231,14 +231,12 @@ Design needed first for the warning state and the limit field (no Figma node yet
 
 ## Step 21 — Reports
 
-Design needed first (no Figma node yet). The entry point (Home or History) is decided in the design.
-
-- [ ] Reports screen with the month navigator reused from History
-- [ ] Spending by category for the month, using each category's color
-- [ ] This month vs last month: income, expenses, and the difference
-- [ ] Top 3 categories and the daily average spent
-- [ ] Empty, loading, and error states
-- [ ] Prefer plain Views or `react-native-svg` for charts. Ask Marco before adding a chart library
+- [x] Reports screen with the month navigator reused from History
+- [x] Spending by category for the month, using each category's color
+- [x] This month vs last month: income, expenses, and the difference
+- [x] Top 3 categories and the daily average spent
+- [x] Empty, loading, and error states
+- [x] Prefer plain Views or `react-native-svg` for charts. Ask Marco before adding a chart library
       **Done when:** the report totals match the History totals for the same month, and an empty month shows a friendly empty state.
 
 ## Step 22 — Recurring transactions
