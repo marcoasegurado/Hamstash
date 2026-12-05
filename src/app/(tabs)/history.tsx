@@ -174,6 +174,7 @@ export default function HistoryScreen() {
           setFilter(next);
           setRowError(null);
         }}
+        onPressReports={() => router.push('/reports')}
       />
 
       <View style={[styles.sheet, { marginTop: insets.top + 136 }]}>

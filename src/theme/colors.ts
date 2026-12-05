@@ -4,6 +4,8 @@ export const colors = {
   primaryDark: '#4C1D95',
   primarySoft: '#8B5CF6',
   primaryLighter: '#A78BFA',
+  /** "Last month" bars in the Reports comparison card. */
+  primaryPale: '#C4B5FD',
 
   text: '#1F1147',
   textMuted: '#6B6490',
@@ -47,6 +49,10 @@ export const colors = {
   hamsterNose: '#D96E72',
   hamsterOutline: '#6B3324',
   hamsterEye: '#4B2357',
+
+  // Full-cheek mascot used by the Reports empty/error states (node 52:110).
+  mascotFur: '#F6B65C',
+  mascotInk: '#1F1B3B',
 } as const;
 
 export type ColorToken = keyof typeof colors;

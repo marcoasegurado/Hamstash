@@ -65,6 +65,21 @@ export function formatMonthYear(date: Date): string {
   return `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** "November" — long month name used by the Reports empty state. */
+export function formatMonthLong(date: Date): string {
+  return MONTHS_LONG[date.getMonth()];
+}
+
+/** "Nov" — short month name used by the Reports comparison labels. */
+export function formatMonthShort(date: Date): string {
+  return MONTHS[date.getMonth()];
+}
+
+/** Number of calendar days in the month that contains `date`. */
+export function daysInMonth(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+}
+
 /** `YYYY-MM` key used to cache one month of History at a time. */
 export function monthKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;

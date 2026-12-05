@@ -17,6 +17,29 @@ const CACHED_MONTHS = 12;
 /** `YYYY-MM` → transactions, so switching months offline still works. */
 type HistoryCache = Record<string, Transaction[]>;
 
+/**
+ * Reports load two months at once. Reading the cache once and writing it back
+ * from both hooks at the same time would drop one of the months, so writes are
+ * merged one at a time instead.
+ */
+let cacheWriteQueue: Promise<void> = Promise.resolve();
+
+function cacheMonth(userId: string, key: string, rows: Transaction[]): void {
+  cacheWriteQueue = cacheWriteQueue
+    .then(async () => {
+      const latest = (await readCache<HistoryCache>(userId, CACHE_KEYS.history)) ?? {};
+      const nextCache: HistoryCache = { ...latest, [key]: rows };
+      const keys = Object.keys(nextCache).sort();
+      while (keys.length > CACHED_MONTHS) {
+        delete nextCache[keys.shift() as string];
+      }
+      await writeCache(userId, CACHE_KEYS.history, nextCache);
+    })
+    .catch((error) => {
+      console.warn('Saving the history cache failed:', error);
+    });
+}
+
 export type DeleteResult = {
   error: string | null;
 };
@@ -99,12 +122,7 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
       setIsOffline(false);
       setIsLoading(false);
 
-      const nextCache: HistoryCache = { ...cache, [key]: rows };
-      const keys = Object.keys(nextCache).sort();
-      while (keys.length > CACHED_MONTHS) {
-        delete nextCache[keys.shift() as string];
-      }
-      void writeCache(userId, CACHE_KEYS.history, nextCache);
+      cacheMonth(userId, key, rows);
     },
     [userId, key, from, to],
   );

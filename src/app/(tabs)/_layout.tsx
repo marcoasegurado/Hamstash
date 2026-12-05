@@ -6,6 +6,7 @@ import { colors } from '@/theme';
 export default function TabsLayout() {
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
@@ -15,6 +16,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="history" options={{ title: 'History' }} />
       <Tabs.Screen name="categories" options={{ title: 'Categories' }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
+      {/* Reached from History; BottomNav intentionally renders no button for it. */}
+      <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
     </Tabs>
   );
 }

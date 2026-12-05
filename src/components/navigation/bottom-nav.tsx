@@ -28,12 +28,15 @@ const TABS: NavTab[] = [
 ];
 
 export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const activeRoute = state.routes[state.index]?.name;
+  // Reports is a hidden tab opened from History, so keep History highlighted.
+  const currentRoute = state.routes[state.index]?.name;
+  const activeRoute = currentRoute === 'reports' ? 'history' : currentRoute;
 
   const renderTab = (tab: NavTab) => {
     const route = state.routes.find((item) => item.name === tab.route);
     if (!route) return null;
 
+    const isCurrent = tab.route === currentRoute;
     const isActive = tab.route === activeRoute;
     const Icon = tab.icon;
 
@@ -50,7 +53,7 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
             canPreventDefault: true,
           });
 
-          if (!isActive && !event.defaultPrevented) {
+          if (!isCurrent && !event.defaultPrevented) {
             navigateToTab(route.key);
           }
         }}
@@ -70,19 +73,7 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
   };
 
   return (
-    <View
-      style={[styles.wrapper, { height: layout.tabBarHeight + insets.bottom + 30 }]}>
-      <View style={styles.fabSlot}>
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Add transaction"
-          onPress={() => router.push('/add-transaction')}
-          activeScale={0.94}
-          style={styles.fab}>
-          <Plus size={28} color={colors.white} strokeWidth={2.5} />
-        </PressableScale>
-      </View>
-
+    <View style={[styles.wrapper, { height: layout.tabBarHeight + insets.bottom }]}>
       <View
         style={[
           styles.bar,
@@ -94,7 +85,18 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
         <View style={styles.tabs}>
           {renderTab(TABS[0])}
           {renderTab(TABS[1])}
-          <View style={styles.fabGap} />
+
+          <View style={styles.fabSlot}>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Add transaction"
+              onPress={() => router.push('/add-transaction')}
+              activeScale={0.94}
+              style={styles.fab}>
+              <Plus size={22} color={colors.white} strokeWidth={2.5} />
+            </PressableScale>
+          </View>
+
           {renderTab(TABS[2])}
           {renderTab(TABS[3])}
         </View>
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
   },
   tab: {
@@ -140,27 +142,17 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semiBold,
     color: colors.primary,
   },
-  fabGap: {
-    width: 56,
-  },
   fabSlot: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 60,
+    width: 56,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 2,
-    pointerEvents: 'box-none',
   },
   fab: {
-    width: layout.fabSize,
-    height: layout.fabSize,
-    borderRadius: radii.fab,
+    width: 44,
+    height: 44,
+    borderRadius: radii.pill + 2,
     backgroundColor: colors.primary,
-    borderWidth: 4,
-    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadows.fab,

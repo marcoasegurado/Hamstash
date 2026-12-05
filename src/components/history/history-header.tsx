@@ -4,17 +4,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PurpleWave } from '@/components/decorations/purple-wave';
 import { FilterPills } from '@/components/history/filter-pills';
+import { ReportsIcon } from '@/components/history/reports-icon';
 import { Coin } from '@/components/ui/coin';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import type { HistoryFilter } from '@/lib/transaction-groups';
-import { colors, fonts, layout } from '@/theme';
+import { colors, fonts, layout, radii } from '@/theme';
 
 type HistoryHeaderProps = {
   filter: HistoryFilter;
   onChangeFilter: (filter: HistoryFilter) => void;
+  onPressReports: () => void;
 };
 
-/** Purple History header (Figma node 31:3). Search is deferred to v2. */
-export function HistoryHeader({ filter, onChangeFilter }: HistoryHeaderProps) {
+/**
+ * Purple History header (Figma node 31:3). Search is deferred to v2, so the
+ * Reports button from frame 47:1344 takes the free header slot.
+ */
+export function HistoryHeader({
+  filter,
+  onChangeFilter,
+  onPressReports,
+}: HistoryHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -36,6 +46,16 @@ export function HistoryHeader({ filter, onChangeFilter }: HistoryHeaderProps) {
       <Text style={[styles.title, { top: insets.top + 24 }]} numberOfLines={1}>
         History
       </Text>
+
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel="Open reports"
+        hitSlop={6}
+        onPress={onPressReports}
+        activeScale={0.94}
+        style={[styles.reportsButton, { top: insets.top + 26 }]}>
+        <ReportsIcon size={20} />
+      </PressableScale>
 
       <View style={[styles.filters, { top: insets.top + 80 }]}>
         <FilterPills value={filter} onChange={onChangeFilter} />
@@ -84,11 +104,21 @@ const styles = StyleSheet.create({
   title: {
     position: 'absolute',
     left: layout.screenPadding,
-    right: layout.screenPadding,
+    right: layout.screenPadding + 48,
     fontFamily: fonts.bold,
     fontSize: 28,
     lineHeight: 34,
     color: colors.white,
+  },
+  reportsButton: {
+    position: 'absolute',
+    right: layout.screenPadding,
+    width: 40,
+    height: 40,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.whiteGhost,
   },
   filters: {
     position: 'absolute',
