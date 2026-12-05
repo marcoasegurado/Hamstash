@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
-import { Calendar, KeyRound, LogOut, Wallet } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Calendar, KeyRound, LogOut, Repeat2, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session, signOut, changePassword } = useAuth();
   const { allowance, isLoading, isSaving, error, saveAllowance, refetch } = useAllowance();
@@ -128,9 +130,15 @@ export default function SettingsScreen() {
 
             <View style={styles.card}>
               <SettingsRow
+                icon={Repeat2}
+                title="Recurring transactions"
+                onPress={() => router.push('/recurring')}
+              />
+              <SettingsRow
                 icon={KeyRound}
                 title="Change password"
                 onPress={() => setIsPasswordSheetOpen(true)}
+                showDivider
               />
               <SettingsRow
                 icon={LogOut}

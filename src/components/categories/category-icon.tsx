@@ -6,14 +6,18 @@ import { iconForCategory } from '@/lib/category-icons';
 type CategoryIconProps = {
   icon: string | null;
   color: string;
-  /** `sm` is the 36px grid badge, `md` the 44px row badge, `report` the 40px top-category badge. */
-  size?: 'sm' | 'md' | 'report';
+  /**
+   * `sm` is the 36px grid badge, `md` the 44px row badge, `report` the 40px
+   * top-category badge, `picker` the 32px badge inside form fields.
+   */
+  size?: 'sm' | 'md' | 'report' | 'picker';
 };
 
 const SIZES = {
   sm: { box: 36, radius: 12, icon: 18 },
   md: { box: 44, radius: 14, icon: 22 },
   report: { box: 40, radius: 14, icon: 20 },
+  picker: { box: 32, radius: 10, icon: 18 },
 } as const;
 
 export function CategoryIcon({ icon, color, size = 'sm' }: CategoryIconProps) {

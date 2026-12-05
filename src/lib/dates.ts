@@ -1,3 +1,5 @@
+import type { RecurringFrequency } from '@/types/models';
+
 const MONTHS = [
   'Jan',
   'Feb',
@@ -119,4 +121,29 @@ export function formatTransactionDate(date: Date, today: Date = new Date()): str
     days === 0 ? 'Today' : days === -1 ? 'Yesterday' : days === 1 ? 'Tomorrow' : WEEKDAYS[date.getDay()];
 
   return `${day}, ${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+}
+
+/** "Dec 7" — compact next-run date used by the Recurring list. */
+export function formatMonthDay(date: Date): string {
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+}
+
+/**
+ * Next occurrence of a repeat schedule. Weekly adds 7 days; monthly keeps the
+ * same day number and clamps to the last day of the next month.
+ */
+export function nextRepeatDate(dateOnly: string, frequency: RecurringFrequency): string {
+  const date = parseDateOnly(dateOnly);
+
+  if (frequency === 'weekly') {
+    date.setDate(date.getDate() + 7);
+    return toDateOnly(date);
+  }
+
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + 1);
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, lastDay));
+  return toDateOnly(date);
 }

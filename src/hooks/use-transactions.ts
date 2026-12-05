@@ -2,9 +2,10 @@ import { useCallback, useState } from 'react';
 
 import { roundMoney } from '@/lib/allowance';
 import { notifyDataChanged } from '@/lib/data-events';
-import { isValidDateOnly } from '@/lib/dates';
+import { isValidDateOnly, nextRepeatDate } from '@/lib/dates';
+import { runDueRecurring } from '@/lib/recurring';
 import { supabase } from '@/lib/supabase';
-import type { Transaction, TransactionType } from '@/types/models';
+import type { RecurringFrequency, Transaction, TransactionType } from '@/types/models';
 
 import { useAuth } from './use-auth';
 
@@ -15,6 +16,8 @@ export type TransactionInput = {
   /** YYYY-MM-DD */
   date: string;
   note: string | null;
+  /** New transactions only: also create a weekly/monthly schedule. */
+  repeat?: RecurringFrequency | null;
 };
 
 export type TransactionResult = {
@@ -33,6 +36,8 @@ const SAVE_ERROR = 'Could not save the transaction. Check your connection and tr
 const UPDATE_ERROR = 'Could not save your changes. Check your connection and try again.';
 const LOAD_ERROR = 'Could not load that transaction. Try again in a moment.';
 const NOT_FOUND_ERROR = 'That transaction could not be found.';
+const REPEAT_ERROR =
+  'Could not save the repeat schedule. Run the latest Supabase migration and try again.';
 
 function validate(input: TransactionInput): string | null {
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
@@ -72,19 +77,66 @@ export function useTransactions(): UseTransactionsResult {
 
       setIsSaving(true);
 
+      // A repeat schedule is created first so the first transaction can point
+      // at it (and show the repeat mark in History).
+      const frequency = input.repeat ?? null;
+      let recurringId: string | null = null;
+
       try {
+        if (frequency) {
+          const row = toRow(input);
+          const { data: recurring, error: recurringError } = await supabase
+            .from('recurring_transactions')
+            .insert({
+              user_id: userId,
+              type: row.type,
+              amount: row.amount,
+              category_id: row.category_id,
+              note: row.note,
+              frequency,
+              start_date: input.date,
+              // The transaction below covers the start date, so the schedule
+              // starts at the following occurrence.
+              next_run_date: nextRepeatDate(input.date, frequency),
+              active: true,
+            })
+            .select('id')
+            .single();
+
+          if (recurringError) {
+            console.warn('Saving the repeat schedule failed:', recurringError.message);
+            return { error: REPEAT_ERROR };
+          }
+
+          recurringId = recurring.id;
+        }
+
         const { data, error } = await supabase
           .from('transactions')
-          .insert({ user_id: userId, ...toRow(input) })
+          .insert({ user_id: userId, ...toRow(input), recurring_id: recurringId })
           .select('*')
           .single();
 
         if (error) {
           console.warn('Saving the transaction failed:', error.message);
+          if (recurringId) {
+            const { error: cleanupError } = await supabase
+              .from('recurring_transactions')
+              .delete()
+              .eq('id', recurringId)
+              .eq('user_id', userId);
+            if (cleanupError) {
+              console.warn('Cleaning up the repeat schedule failed:', cleanupError.message);
+            }
+          }
           return { error: SAVE_ERROR };
         }
 
         notifyDataChanged();
+
+        // Catch up any occurrences that are already due (for a past start date).
+        if (frequency) await runDueRecurring();
+
         return { error: null, transaction: data };
       } catch (error) {
         console.warn('Saving the transaction failed:', error);

@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
+import { useRunDueRecurring } from '@/hooks/use-run-due-recurring';
 import { useSessionRefresh } from '@/hooks/use-session-refresh';
 import { configureNotifications } from '@/lib/notifications';
 import { colors } from '@/theme';
@@ -55,6 +56,8 @@ function RootNavigator() {
   const isReady = (fontsLoaded || fontError !== null) && !isLoading;
 
   useSessionRefresh();
+  // Create any recurring transactions that became due while the app was away.
+  useRunDueRecurring();
 
   // Wait for the saved session before deciding where to send the user.
   useAuthRedirect(isReady);

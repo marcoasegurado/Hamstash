@@ -20,6 +20,10 @@ export const colors = {
   whiteMuted: 'rgba(255, 255, 255, 0.6)',
   whiteGhost: 'rgba(255, 255, 255, 0.2)',
   overlay: 'rgba(31, 17, 71, 0.45)',
+  /** Dim layer behind bottom sheets (Figma edit sheet). */
+  overlayStrong: 'rgba(31, 17, 71, 0.55)',
+  /** Drag handle on bottom sheets. */
+  handle: '#D6D0EE',
 
   waveLight: '#BFA8FF',
   waveStroke: '#D7C8FF',

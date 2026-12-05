@@ -18,6 +18,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
       {/* Reached from History; BottomNav intentionally renders no button for it. */}
       <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
+      {/* Reached from Settings; BottomNav keeps Settings highlighted for it. */}
+      <Tabs.Screen name="recurring" options={{ title: 'Recurring' }} />
     </Tabs>
   );
 }

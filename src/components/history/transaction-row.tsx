@@ -1,4 +1,4 @@
-import { ArrowDownLeft, Tag } from 'lucide-react-native';
+import { ArrowDownLeft, Repeat2, Tag } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/categories/category-icon';
@@ -51,9 +51,14 @@ export function TransactionRow({ transaction, category, onPress, subtitle }: Tra
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.subtitle} numberOfLines={1}>
-          {subtitleText}
-        </Text>
+        <View style={styles.subtitleRow}>
+          {transaction.recurring_id ? (
+            <Repeat2 size={12} color={colors.primary} strokeWidth={2.25} />
+          ) : null}
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitleText}
+          </Text>
+        </View>
       </View>
 
       <Text style={[styles.amount, { color: isIncome ? colors.income : colors.expense }]}>
@@ -98,6 +103,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: colors.textMuted,
+  },
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   amount: {
     fontFamily: fonts.bold,

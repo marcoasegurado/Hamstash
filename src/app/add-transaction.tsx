@@ -27,6 +27,7 @@ import { TypeToggle } from '@/components/transactions/type-toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { RepeatField } from '@/components/ui/repeat-field';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -36,12 +37,12 @@ import { fetchCategoryMonthSpent } from '@/lib/category-spending';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
-import type { TransactionType } from '@/types/models';
+import type { RepeatChoice, TransactionType } from '@/types/models';
 
 export default function AddTransactionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, repeat: repeatParam } = useLocalSearchParams<{ id?: string; repeat?: string }>();
   const isEditing = Boolean(id);
 
   const {
@@ -61,6 +62,9 @@ export default function AddTransactionScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [date, setDate] = useState(() => new Date());
   const [note, setNote] = useState('');
+  const [repeat, setRepeat] = useState<RepeatChoice>(() =>
+    repeatParam === 'weekly' || repeatParam === 'monthly' ? repeatParam : 'never',
+  );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,6 +150,8 @@ export default function AddTransactionScreen() {
       categoryId,
       date: toDateOnly(date),
       note: note.trim() ? note.trim() : null,
+      // Editing a single transaction never creates or changes a schedule.
+      repeat: isEditing ? null : repeat === 'never' ? null : repeat,
     };
 
     const result =
@@ -335,6 +341,16 @@ export default function AddTransactionScreen() {
             setShowDatePicker(true);
           }}
         />
+
+        {isEditing ? null : (
+          <RepeatField
+            value={repeat}
+            onChange={(next) => {
+              setRepeat(next);
+              setError(null);
+            }}
+          />
+        )}
 
         <Input
           label="Note"

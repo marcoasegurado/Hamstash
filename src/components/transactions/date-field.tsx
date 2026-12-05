@@ -10,24 +10,27 @@ type DateFieldProps = {
   onPress: () => void;
   /** Field label; defaults to "Date". */
   label?: string;
+  /** `sheet` matches the Recurring edit sheet instead of the Add form. */
+  variant?: 'field' | 'sheet';
 };
 
 /** Date picker trigger styled like the other inputs (Figma node 27:89). */
-export function DateField({ value, onPress, label = 'Date' }: DateFieldProps) {
+export function DateField({ value, onPress, label = 'Date', variant = 'field' }: DateFieldProps) {
+  const isSheet = variant === 'sheet';
   const valueLabel = formatTransactionDate(value);
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, isSheet && styles.labelSheet]}>{label}</Text>
 
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${valueLabel}`}
         onPress={onPress}
         activeScale={0.99}
-        style={styles.input}>
+        style={[styles.input, isSheet && styles.inputSheet]}>
         <Calendar size={20} color={colors.primary} strokeWidth={2} />
-        <Text style={styles.value} numberOfLines={1}>
+        <Text style={[styles.value, isSheet && styles.valueSheet]} numberOfLines={1}>
           {valueLabel}
         </Text>
         <ChevronDown size={20} color={colors.placeholder} strokeWidth={2} />
@@ -46,6 +49,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.primaryDark,
   },
+  labelSheet: {
+    fontFamily: fonts.semiBold,
+    color: colors.textMuted,
+  },
   input: {
     height: layout.inputHeight,
     flexDirection: 'row',
@@ -57,11 +64,18 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radii.md,
   },
+  inputSheet: {
+    borderWidth: 1,
+    borderColor: colors.pill,
+  },
   value: {
     flex: 1,
     fontFamily: fonts.medium,
     fontSize: 15,
     lineHeight: 20,
     color: colors.text,
+  },
+  valueSheet: {
+    fontFamily: fonts.semiBold,
   },
 });

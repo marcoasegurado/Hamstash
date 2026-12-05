@@ -42,6 +42,8 @@ export type Database = {
           category_id: string | null;
           date: string;
           note: string | null;
+          /** Set when the transaction was created by a recurring schedule. */
+          recurring_id: string | null;
         };
         Insert: {
           id?: string;
@@ -52,6 +54,7 @@ export type Database = {
           category_id?: string | null;
           date: string;
           note?: string | null;
+          recurring_id?: string | null;
         };
         Update: {
           id?: string;
@@ -62,6 +65,49 @@ export type Database = {
           category_id?: string | null;
           date?: string;
           note?: string | null;
+          recurring_id?: string | null;
+        };
+        Relationships: [];
+      };
+      recurring_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          created_at: string;
+          type: 'expense' | 'income';
+          amount: number;
+          category_id: string | null;
+          note: string | null;
+          frequency: 'weekly' | 'monthly';
+          start_date: string;
+          next_run_date: string;
+          active: boolean;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          created_at?: string;
+          type: 'expense' | 'income';
+          amount: number;
+          category_id?: string | null;
+          note?: string | null;
+          frequency: 'weekly' | 'monthly';
+          start_date: string;
+          next_run_date: string;
+          active?: boolean;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          created_at?: string;
+          type?: 'expense' | 'income';
+          amount?: number;
+          category_id?: string | null;
+          note?: string | null;
+          frequency?: 'weekly' | 'monthly';
+          start_date?: string;
+          next_run_date?: string;
+          active?: boolean;
         };
         Relationships: [];
       };
@@ -122,6 +168,10 @@ export type Database = {
       email_for_username: {
         Args: { p_username: string };
         Returns: string | null;
+      };
+      run_due_recurring: {
+        Args: { p_today?: string };
+        Returns: number;
       };
     };
     Enums: { [_ in never]: never };

@@ -14,6 +14,7 @@ export const CACHE_KEYS = {
   categories: 'categories',
   recentTransactions: 'recent-transactions',
   history: 'history',
+  recurring: 'recurring',
 } as const;
 
 function cacheKey(userId: string, name: string): string {

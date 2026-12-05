@@ -28,9 +28,14 @@ const TABS: NavTab[] = [
 ];
 
 export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  // Reports is a hidden tab opened from History, so keep History highlighted.
+  // Hidden tabs keep the tab they were opened from highlighted.
   const currentRoute = state.routes[state.index]?.name;
-  const activeRoute = currentRoute === 'reports' ? 'history' : currentRoute;
+  const activeRoute =
+    currentRoute === 'reports'
+      ? 'history'
+      : currentRoute === 'recurring'
+        ? 'settings'
+        : currentRoute;
 
   const renderTab = (tab: NavTab) => {
     const route = state.routes.find((item) => item.name === tab.route);
