@@ -81,6 +81,8 @@ export const colors = {
   /** Only ever used for money out. */
   moneyOut: '#B5523B',
   seedGold: '#EBB878',
+  /** Deep moss for the v3 auth action and links (Figma node 121:544). */
+  moss: '#355342',
   /** Muted glyph inks on the v3 shelf index (Figma node 113:371). */
   glyphFood: '#B8651C',
   glyphTransport: '#3F6B73',

@@ -314,6 +314,17 @@ Figma: Settings v3 node `118:450`. The PIN & biometrics row stays hidden (out of
 - [x] Remove the old purple settings rows and avatar
       **Done when:** Settings matches the Keeper's Record at 360 × 800, allowance editing still works, the reminder toggles still work, and sign out still asks first. ✅
 
+## Step 28 — Larder redesign: Login v3 (The Larder Entry) + Home tear fix
+
+Figma: Login v3 node `121:544`. Login keeps the username lookup, so field 01 is labelled "USERNAME OR EMAIL" instead of "EMAIL ADDRESS".
+
+- [x] Sage member-entry header with the MEMBER 01 stamp, headline, happy mascot and torn edge
+- [x] Ruled entry fields with the index, divider, mono label, ink baseline and password eye
+- [x] Moss OPEN MY LARDER action, forgot-password link, privacy line and create-account footer
+- [x] Keep keyboard-aware scrolling, validation, the error line and the dark status bar on paper
+- [x] Sit the Home and prompt perforations on the slab's bottom edge so the notches read as a ticket tear
+      **Done when:** Login matches the Larder Entry at 360 × 800, username login still works, and the Home tear reads as a ticket edge. ✅
+
 ---
 
 ## Later ideas

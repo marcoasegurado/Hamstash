@@ -259,6 +259,9 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.shelf} pointerEvents="none" />
+            <View style={styles.perforation} pointerEvents="none">
+              <Perforation />
+            </View>
             <View style={styles.mascot} pointerEvents="none">
               <MoodMascot
                 mood={larder.mood}
@@ -268,8 +271,6 @@ export default function HomeScreen() {
                 )}
               />
             </View>
-
-            <Perforation />
           </View>
         ) : error ? (
           <LarderPrompt
@@ -414,6 +415,14 @@ const styles = StyleSheet.create({
     position: 'relative',
     minHeight: 480,
     paddingBottom: 18,
+  },
+  // The tear band straddles the slab's bottom edge: the top half cuts notches
+  // into the mood colour, the bottom half sits on the paper below.
+  perforation: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: -5,
   },
   slabTop: {
     flexDirection: 'row',
