@@ -1,127 +1,167 @@
-import { Plus, Sparkle } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PurpleWave } from '@/components/decorations/purple-wave';
-import { Coin } from '@/components/ui/coin';
-import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, fonts, layout, spacing } from '@/theme';
+import { Perforation } from '@/components/larder/perforation';
+import { Stamp } from '@/components/larder/stamp';
+import { colors, fonts } from '@/theme';
 
 type CategoriesHeaderProps = {
-  onAdd: () => void;
+  defaultCount: number;
+  customCount: number;
+  /** e.g. "December 2026" — the month the spend column covers. */
+  monthLabel: string;
 };
 
-/** Purple header for the Categories screen (Figma node 33:2). */
-export function CategoriesHeader({ onAdd }: CategoriesHeaderProps) {
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function Count({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.countGroup}>
+      <Text
+        style={styles.countNumber}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}>
+        {twoDigits(value)}
+      </Text>
+      <Text style={styles.countLabel} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Sage shelf-index header for Categories (Figma node 113:371). */
+export function CategoriesHeader({
+  defaultCount,
+  customCount,
+  monthLabel,
+}: CategoriesHeaderProps) {
   const insets = useSafeAreaInsets();
-  const headerHeight = insets.top + 116;
 
   return (
-    <View style={[styles.header, { height: headerHeight }]}>
-      <View style={styles.wave} pointerEvents="none">
-        <PurpleWave />
-      </View>
+    <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+      <View style={styles.inner}>
+        <View style={styles.topRow}>
+          <Text style={styles.eyebrow} numberOfLines={1}>
+            THE LARDER  /  SHELF INDEX
+          </Text>
+          <Stamp label={`INDEX ${twoDigits(defaultCount + customCount)}`} compact />
+        </View>
 
-      <View style={styles.decorations} pointerEvents="none">
-        <Coin size={26} top={10} left={24} />
-        <Coin size={26} top={52} left={214} />
-        <Coin size={20} top={12} left={168} />
-
-        <Sparkle size={14} color={colors.white} fill={colors.white} style={styles.sparkleOne} />
-        <Sparkle size={10} color={colors.white} fill={colors.white} style={styles.sparkleTwo} />
-        <Sparkle size={10} color={colors.white} fill={colors.white} style={styles.sparkleThree} />
-      </View>
-
-      <View style={[styles.titleRow, { top: insets.top + 24 }]}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.72}>
           Categories
         </Text>
 
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Add category"
-          hitSlop={8}
-          onPress={onAdd}
-          activeScale={0.95}
-          activeOpacity={0.7}
-          style={styles.addButton}>
-          <Plus size={20} color={colors.white} strokeWidth={2.5} />
-        </PressableScale>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {monthLabel.toUpperCase()}  ·  MONTHLY SPEND
+        </Text>
+
+        <View style={styles.counts}>
+          <View style={styles.firstCount}>
+            <Count value={defaultCount} label="DEFAULT" />
+          </View>
+          <View style={styles.countRule} />
+          <View style={styles.lastCount}>
+            <Count value={customCount} label="CUSTOM" />
+          </View>
+        </View>
       </View>
 
-      <Text style={[styles.subtitle, { top: insets.top + 74 }]}>Organize your spending.</Text>
+      <View style={styles.perforation} pointerEvents="none">
+        <Perforation />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
+    backgroundColor: colors.sage,
   },
-  wave: {
-    position: 'absolute',
-    top: 0,
-    left: -30,
-    right: -30,
-    height: 218,
+  inner: {
+    paddingHorizontal: 20,
+    paddingBottom: 15,
   },
-  decorations: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  sparkleOne: {
-    position: 'absolute',
-    top: 20,
-    left: 96,
-  },
-  sparkleTwo: {
-    position: 'absolute',
-    top: 26,
-    left: 264,
-  },
-  sparkleThree: {
-    position: 'absolute',
-    top: 104,
-    left: 300,
-  },
-  titleRow: {
-    position: 'absolute',
-    left: layout.screenPadding,
-    right: layout.screenPadding,
-    height: 44,
+  topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  eyebrow: {
+    flex: 1,
+    minWidth: 0,
+    marginTop: 2,
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 13,
+    letterSpacing: 1.05,
+    color: colors.ink,
   },
   title: {
-    flexShrink: 1,
-    fontFamily: fonts.bold,
-    fontSize: 28,
-    lineHeight: 34,
-    color: colors.white,
-  },
-  addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.whiteGhost,
+    marginTop: 3,
+    fontFamily: fonts.display,
+    fontSize: 38,
+    lineHeight: 45,
+    letterSpacing: -0.76,
+    color: colors.ink,
   },
   subtitle: {
+    marginTop: 3,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    letterSpacing: 0.45,
+    color: colors.ink,
+  },
+  counts: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  countGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  firstCount: {
+    width: 160,
+  },
+  lastCount: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 21,
+  },
+  countNumber: {
+    width: 50,
+    fontFamily: fonts.display,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.3,
+    color: colors.ink,
+  },
+  countLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    letterSpacing: 0.8,
+    color: colors.ink,
+  },
+  countRule: {
+    width: 1,
+    height: 32,
+    backgroundColor: colors.ink,
+  },
+  perforation: {
     position: 'absolute',
-    left: layout.screenPadding,
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.whiteSoft,
+    left: 0,
+    right: 0,
+    bottom: -5,
   },
 });

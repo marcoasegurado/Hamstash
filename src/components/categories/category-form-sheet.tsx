@@ -1,29 +1,28 @@
-import { Check, Coins, Shapes, Trash, X } from 'lucide-react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Check, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Perforation } from '@/components/larder/perforation';
+import { Stamp } from '@/components/larder/stamp';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { CategoryInput, CategoryMutationResult } from '@/hooks/use-categories';
-import { roundMoney } from '@/lib/allowance';
-import {
-  CATEGORY_COLORS,
-  DEFAULT_CATEGORY_COLOR,
-  tintForColor,
-} from '@/lib/category-colors';
-import { CATEGORY_ICON_CHOICES, iconForCategory } from '@/lib/category-icons';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { roundMoney } from '@/lib/allowance';
+import { CATEGORY_COLORS, DEFAULT_CATEGORY_COLOR } from '@/lib/category-colors';
+import { glyphColorForCategory } from '@/lib/category-glyph';
+import { CATEGORY_ICON_CHOICES, iconForCategory } from '@/lib/category-icons';
+import { colors, fonts } from '@/theme';
 import type { Category } from '@/types/models';
 
 type CategoryFormSheetProps = {
@@ -36,6 +35,10 @@ type CategoryFormSheetProps = {
   onDelete: (category: Category) => Promise<CategoryMutationResult>;
 };
 
+/**
+ * Full-screen Larder editor for a shelf label (Figma has no card for this, so
+ * it borrows the shelf-index type, sage header and ruled fields).
+ */
 export function CategoryFormSheet({
   visible,
   category,
@@ -54,8 +57,12 @@ export function CategoryFormSheet({
   const [error, setError] = useState<string | null>(null);
 
   const isEditing = category !== null;
+  const selectedIcon = CATEGORY_ICON_CHOICES.find((choice) => choice.key === icon);
+  const selectedColor = CATEGORY_COLORS.find(
+    (option) => option.color.toLowerCase() === color.toLowerCase(),
+  );
 
-  // Refill the form every time the sheet opens for a different category.
+  // Refill the form every time the editor opens for a different category.
   useEffect(() => {
     if (!visible) return;
 
@@ -130,293 +137,461 @@ export function CategoryFormSheet({
   return (
     <Modal
       visible={visible}
-      transparent
       animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}>
-      <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          accessibilityLabel="Close the category form"
-          onPress={onClose}
-        />
+      <View style={[styles.root, { paddingBottom: keyboardHeight }]}>
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+          <View style={styles.headerInner}>
+            <View style={styles.topRow}>
+              <Text style={styles.eyebrow} numberOfLines={1}>
+                THE LARDER  /  SHELF INDEX
+              </Text>
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
-          <View style={styles.handle} />
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel="Close the category editor"
+                hitSlop={8}
+                onPress={onClose}
+                activeScale={0.94}
+                activeOpacity={0.7}
+                style={styles.close}>
+                <X size={18} color={colors.ink} strokeWidth={2} />
+              </PressableScale>
+            </View>
 
-          <View style={styles.titleRow}>
-            <Text style={styles.title}>{isEditing ? 'Edit category' : 'New category'}</Text>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              hitSlop={8}
-              onPress={onClose}
-              activeScale={0.97}
-              activeOpacity={0.7}
-              style={styles.close}>
-              <X size={18} color={colors.textMuted} strokeWidth={2.25} />
-            </PressableScale>
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}>
-            <Text style={styles.hint}>
-              {isEditing
-                ? 'Changes apply everywhere this category is used.'
-                : 'Give it a name, icon and colour.'}
+            <Text
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}>
+              {isEditing ? 'Edit category' : 'Register a category'}
             </Text>
 
-            <Input
-              label="Name"
-              icon={Shapes}
+            <View style={styles.metaRow}>
+              <Stamp label={isEditing ? 'EDIT' : 'NEW'} compact />
+              <Text style={styles.metaText} numberOfLines={1}>
+                {isEditing ? 'AMEND THIS SHELF CARD' : 'A NEW CARD FOR THE SHELF'}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.perforation} pointerEvents="none">
+            <Perforation />
+          </View>
+        </View>
+
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View style={[styles.field, styles.firstField]}>
+            <Text style={styles.fieldLabel}>NAME</Text>
+            <TextInput
               value={name}
               onChangeText={(value) => {
                 setName(value);
                 setError(null);
               }}
+              accessibilityLabel="Category name"
               placeholder="e.g. Snacks"
+              placeholderTextColor={colors.inkFaint}
+              selectionColor={colors.ink}
+              underlineColorAndroid="transparent"
+              style={styles.input}
               maxLength={30}
               autoCapitalize="words"
               returnKeyType="done"
-              onSubmitEditing={() => {
-                void handleSubmit();
-              }}
             />
+            <View style={styles.fieldRule} />
+          </View>
 
-            <View style={styles.limitGroup}>
-              <Input
-                label="Monthly limit"
-                icon={Coins}
+          <View style={styles.field}>
+            <Text style={styles.fieldLabel}>MONTHLY LIMIT</Text>
+            <View style={styles.limitRow}>
+              <Text style={styles.currency}>₱</Text>
+              <TextInput
                 value={limit}
                 onChangeText={(value) => {
                   setLimit(value);
                   setError(null);
                 }}
+                accessibilityLabel="Monthly limit in pesos"
                 placeholder="No limit"
+                placeholderTextColor={colors.inkFaint}
+                selectionColor={colors.ink}
+                underlineColorAndroid="transparent"
+                style={[styles.input, styles.limitInput]}
                 keyboardType="decimal-pad"
                 maxLength={12}
                 returnKeyType="done"
-                onSubmitEditing={() => {
-                  void handleSubmit();
-                }}
               />
-              <Text style={styles.hint}>
-                Optional. We warn you after a save that pushes this month’s spending past the
-                limit.
+            </View>
+            <View style={styles.fieldRule} />
+            <Text style={styles.hint}>
+              Optional. We warn you after a save that pushes this month’s spending past the limit.
+            </Text>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.group}>
+            <View style={styles.groupHeader}>
+              <Text style={styles.fieldLabel}>GLYPH</Text>
+              <Text style={styles.groupMeta} numberOfLines={1}>
+                {selectedIcon?.label.toUpperCase() ?? 'OTHER'}
               </Text>
             </View>
 
-            <View style={styles.group}>
-              <Text style={styles.groupLabel}>Icon</Text>
-              <View style={styles.iconGrid}>
-                {CATEGORY_ICON_CHOICES.map((choice) => {
-                  const Icon = iconForCategory(choice.key);
-                  const isSelected = choice.key === icon;
+            <View style={styles.glyphGrid}>
+              {CATEGORY_ICON_CHOICES.map((choice) => {
+                const Icon = iconForCategory(choice.key);
+                const isSelected = choice.key === icon;
 
-                  return (
-                    <PressableScale
-                      key={choice.key}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${choice.label} icon`}
-                      accessibilityState={{ selected: isSelected }}
-                      onPress={() => setIcon(choice.key)}
-                      activeScale={0.97}
-                      activeOpacity={0.7}
-                      style={[
-                        styles.iconButton,
-                        isSelected && {
-                          backgroundColor: tintForColor(color),
-                          borderColor: color,
-                        },
-                      ]}>
-                      <Icon
-                        size={20}
-                        color={isSelected ? color : colors.textMuted}
-                        strokeWidth={2}
-                      />
-                    </PressableScale>
-                  );
-                })}
-              </View>
+                return (
+                  <PressableScale
+                    key={choice.key}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${choice.label} glyph`}
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => {
+                      setIcon(choice.key);
+                      setError(null);
+                    }}
+                    activeScale={0.94}
+                    activeOpacity={0.7}
+                    style={[styles.glyphButton, isSelected && styles.glyphSelected]}>
+                    <Icon
+                      size={20}
+                      color={glyphColorForCategory(color)}
+                      strokeWidth={2}
+                    />
+                  </PressableScale>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={styles.group}>
+            <View style={styles.groupHeader}>
+              <Text style={styles.fieldLabel}>COLOUR</Text>
+              <Text style={styles.groupMeta} numberOfLines={1}>
+                {selectedColor?.name.toUpperCase() ?? 'CUSTOM'}
+              </Text>
             </View>
 
-            <View style={styles.group}>
-              <Text style={styles.groupLabel}>Colour</Text>
-              <View style={styles.colorGrid}>
-                {CATEGORY_COLORS.map((option) => {
-                  const isSelected = option.color.toLowerCase() === color.toLowerCase();
+            <View style={styles.colorGrid}>
+              {CATEGORY_COLORS.map((option) => {
+                const isSelected = option.color.toLowerCase() === color.toLowerCase();
 
-                  return (
-                    <PressableScale
-                      key={option.color}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${option.name} colour`}
-                      accessibilityState={{ selected: isSelected }}
-                      onPress={() => setColor(option.color)}
-                      activeScale={0.97}
-                      activeOpacity={0.7}
-                      style={[styles.swatchButton, isSelected && { borderColor: colors.text }]}>
-                      <View style={[styles.swatch, { backgroundColor: option.color }]}>
-                        {isSelected ? (
-                          <Check size={16} color={colors.white} strokeWidth={3} />
-                        ) : null}
-                      </View>
-                    </PressableScale>
-                  );
-                })}
-              </View>
+                return (
+                  <PressableScale
+                    key={option.color}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.name} colour`}
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => {
+                      setColor(option.color);
+                      setError(null);
+                    }}
+                    activeScale={0.94}
+                    activeOpacity={0.7}
+                    style={[styles.swatchButton, isSelected && styles.swatchSelected]}>
+                    <View style={[styles.swatch, { backgroundColor: option.color }]}>
+                      {isSelected ? (
+                        <Check size={14} color={colors.paper} strokeWidth={3} />
+                      ) : null}
+                    </View>
+                  </PressableScale>
+                );
+              })}
             </View>
+          </View>
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+          {category ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${category.name}`}
+              disabled={isSaving}
+              onPress={confirmDelete}
+              activeScale={0.98}
+              activeOpacity={0.75}
+              style={styles.deleteButton}>
+              <Trash2 size={15} color={colors.moneyOut} strokeWidth={2} />
+              <Text style={styles.deleteLabel}>DELETE THIS LABEL</Text>
+            </PressableScale>
+          ) : null}
+        </ScrollView>
 
-            <Button
-              label={isEditing ? 'Save changes' : 'Add category'}
-              onPress={() => {
-                void handleSubmit();
-              }}
-              loading={isSaving}
-            />
+        <View
+          style={[
+            styles.footer,
+            { paddingBottom: keyboardHeight > 0 ? 12 : insets.bottom + 12 },
+          ]}>
+          {error ? (
+            <Text style={styles.error} numberOfLines={2}>
+              {error}
+            </Text>
+          ) : null}
 
-            {category ? (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={`Delete ${category.name}`}
-                disabled={isSaving}
-                onPress={confirmDelete}
-                activeScale={0.97}
-                activeOpacity={0.7}
-                style={styles.delete}>
-                <Trash size={16} color={colors.expense} strokeWidth={2} />
-                <Text style={styles.deleteLabel}>Delete category</Text>
-              </PressableScale>
-            ) : null}
-          </ScrollView>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={isEditing ? 'Save category changes' : 'Add category'}
+            disabled={isSaving}
+            onPress={() => {
+              void handleSubmit();
+            }}
+            activeScale={0.98}
+            activeOpacity={0.9}
+            style={[styles.save, isSaving && styles.saveDisabled]}>
+            {isSaving ? (
+              <ActivityIndicator size="small" color={colors.paper} />
+            ) : (
+              <Text style={styles.saveLabel}>
+                {isEditing ? 'Save changes' : 'Add to the shelf'}
+              </Text>
+            )}
+          </PressableScale>
         </View>
+
+        {visible ? <StatusBar style="dark" /> : null}
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
+  root: {
     flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.overlay,
+    backgroundColor: colors.paper,
   },
-  sheet: {
-    maxHeight: '92%',
-    backgroundColor: colors.white,
-    borderTopLeftRadius: radii.card,
-    borderTopRightRadius: radii.card,
-    paddingHorizontal: spacing.xxl,
-    paddingTop: spacing.md,
+  header: {
+    backgroundColor: colors.sage,
   },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
+  headerInner: {
+    paddingHorizontal: 20,
+    paddingBottom: 15,
   },
-  titleRow: {
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  eyebrow: {
+    flex: 1,
+    minWidth: 0,
+    marginTop: 7,
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 13,
+    letterSpacing: 1.05,
+    color: colors.ink,
+  },
+  close: {
+    width: 34,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.2,
+    borderColor: colors.ink,
+  },
+  title: {
+    marginTop: 4,
+    fontFamily: fonts.display,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.64,
+    color: colors.ink,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 8,
+  },
+  metaText: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    lineHeight: 11,
+    letterSpacing: 0.6,
+    color: colors.inkMuted,
+  },
+  perforation: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: -5,
+  },
+  body: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    paddingBottom: 28,
+  },
+  field: {
+    marginTop: 20,
+  },
+  firstField: {
+    marginTop: 0,
+  },
+  fieldLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 13,
+    letterSpacing: 0.8,
+    color: colors.ink,
+  },
+  input: {
+    marginTop: 4,
+    paddingHorizontal: 0,
+    paddingVertical: 8,
+    fontFamily: fonts.displaySemiBold,
+    fontSize: 19,
+    lineHeight: 25,
+    color: colors.ink,
+  },
+  limitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  currency: {
+    marginTop: 4,
+    marginRight: 6,
+    fontFamily: fonts.displaySemiBold,
+    fontSize: 19,
+    lineHeight: 25,
+    color: colors.ink,
+  },
+  limitInput: {
+    flex: 1,
+  },
+  fieldRule: {
+    height: 1.2,
+    backgroundColor: colors.ink,
+  },
+  hint: {
+    marginTop: 8,
+    paddingRight: 8,
+    fontFamily: fonts.serifItalic,
+    fontSize: 14,
+    lineHeight: 19,
+    color: colors.inkMuted,
+  },
+  divider: {
+    height: 1,
+    marginTop: 24,
+    backgroundColor: colors.ledgerRule,
+  },
+  group: {
+    marginTop: 20,
+    gap: 12,
+  },
+  groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.sm,
+    gap: 10,
   },
-  title: {
-    fontFamily: fonts.bold,
-    fontSize: 20,
-    lineHeight: 26,
-    color: colors.text,
+  groupMeta: {
+    flexShrink: 1,
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    lineHeight: 11,
+    letterSpacing: 0.6,
+    color: colors.inkMuted,
   },
-  close: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.pill,
-  },
-  content: {
-    gap: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-  },
-  hint: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  group: {
-    gap: spacing.sm,
-  },
-  limitGroup: {
-    gap: spacing.xs,
-  },
-  groupLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.primaryDark,
-  },
-  iconGrid: {
+  glyphGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: 6,
   },
-  iconButton: {
+  glyphButton: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.sm,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.inputBg,
+    borderWidth: 1,
+    borderColor: colors.ledgerRule,
+  },
+  glyphSelected: {
+    borderWidth: 1.2,
+    borderColor: colors.ink,
+    backgroundColor: colors.sage,
   },
   colorGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: 10,
   },
   swatchButton: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: colors.white,
+    borderRadius: 19,
+    borderWidth: 1.2,
+    borderColor: 'transparent',
+  },
+  swatchSelected: {
+    borderColor: colors.ink,
   },
   swatch: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 15,
   },
-  error: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
-  },
-  delete: {
+  deleteButton: {
+    height: 44,
+    marginTop: 30,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
+    gap: 8,
+    borderWidth: 1.2,
+    borderColor: colors.moneyOut,
   },
   deleteLabel: {
-    fontFamily: fonts.semiBold,
-    fontSize: 14,
-    color: colors.expense,
+    fontFamily: fonts.mono,
+    fontSize: 9.5,
+    lineHeight: 13,
+    letterSpacing: 0.7,
+    color: colors.moneyOut,
+  },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.ledgerRule,
+    backgroundColor: colors.paper,
+  },
+  error: {
+    marginBottom: 8,
+    fontFamily: fonts.monoRegular,
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.moneyOut,
+  },
+  save: {
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
+  },
+  saveDisabled: {
+    opacity: 0.7,
+  },
+  saveLabel: {
+    fontFamily: fonts.displaySemiBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: colors.paper,
   },
 });

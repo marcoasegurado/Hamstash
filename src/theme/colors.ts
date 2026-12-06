@@ -81,6 +81,17 @@ export const colors = {
   /** Only ever used for money out. */
   moneyOut: '#B5523B',
   seedGold: '#EBB878',
+  /** Muted glyph inks on the v3 shelf index (Figma node 113:371). */
+  glyphFood: '#B8651C',
+  glyphTransport: '#3F6B73',
+  glyphSchool: '#C4694F',
+  glyphLoad: '#2F7A62',
+  glyphShopping: '#7A7A2F',
+  glyphFun: '#8A6A2F',
+  glyphOthers: '#6E7A70',
+  glyphCustom: '#8A6A2F',
+  glyphEdit: '#3F5D4A',
+  glyphDelete: '#C4694F',
 
   // Paper / ink washes for v3 chrome that sits on top of the tokens above.
   /** Cream at 80%, for secondary text on dark ink. */

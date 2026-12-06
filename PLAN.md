@@ -288,6 +288,19 @@ Figma: History v3 node `110:345` (page `105:280`). Search stays deferred, so Rep
 - [x] Opaque entry rows so the swipe delete action only appears after swiping
       **Done when:** History matches the Larder ledger at 360 × 800 and every interaction still works. ✅
 
+## Step 26 — Larder redesign: Categories v3 (The Shelf Index)
+
+Figma: Categories v3 node `113:371`. The register/edit screen has no Figma card, so it is built from the same Larder language.
+
+- [x] Sage shelf-index header with the eyebrow, live month, INDEX stamp and DEFAULT / CUSTOM counts
+- [x] Paper ledger with margin lines, ink column rules and the paper-circle perforation
+- [x] Numbered default rows with bare muted glyphs, monthly spend (and limit when set), tap-to-edit
+- [x] "Your own labels" rows with the custom meta line and bordered edit / delete controls
+- [x] Full-screen register/edit screen: ruled name and limit fields, glyph and colour grids, fixed save button and delete control
+- [x] Colour choice drives the muted shelf ink, mapped so the seven defaults match the Figma glyphs
+- [x] Keep monthly limits, pull-to-refresh, focus refresh, offline line, loading / empty / error states
+      **Done when:** Categories matches the shelf index at 360 × 800 and registering, editing and deleting labels all work. ✅
+
 ---
 
 ## Later ideas

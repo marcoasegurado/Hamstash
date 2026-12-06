@@ -21,6 +21,8 @@ type SkeletonProps = {
   /** Offsets the pulse so neighbouring blocks are not perfectly in sync. */
   delay?: number;
   style?: StyleProp<ViewStyle>;
+  /** Fill colour. Defaults to the purple `pill` token for older screens. */
+  color?: string;
 };
 
 /**
@@ -34,6 +36,7 @@ export function Skeleton({
   radius = radii.sm,
   delay = 0,
   style,
+  color = colors.pill,
 }: SkeletonProps) {
   const isReducedMotion = useReducedMotion();
   const opacity = useSharedValue(1);
@@ -62,7 +65,12 @@ export function Skeleton({
     <Animated.View
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={[styles.base, { width, height, borderRadius: radius }, style, animatedStyle]}
+      style={[
+        styles.base,
+        { width, height, borderRadius: radius, backgroundColor: color },
+        style,
+        animatedStyle,
+      ]}
     />
   );
 }
