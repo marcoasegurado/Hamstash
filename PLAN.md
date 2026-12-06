@@ -325,6 +325,18 @@ Figma: Login v3 node `121:544`. Login keeps the username lookup, so field 01 is 
 - [x] Sit the Home and prompt perforations on the slab's bottom edge so the notches read as a ticket tear
       **Done when:** Login matches the Larder Entry at 360 × 800, username login still works, and the Home tear reads as a ticket edge. ✅
 
+## Step 29 — Larder redesign: Sign up v3 (The First Entry)
+
+Figma: Sign up v3 node `121:593`. Figma shows three fields; the app needs a username, so field 01 is added and the existing email/password requirements are kept.
+
+- [x] Sage first-entry header with the NEW MEMBER stamp, headline, excited mascot and torn edge
+- [x] Ruled fields for username, email, password and confirm password, each with the ledger baseline and eye controls
+- [x] Password note, error and confirmation-notice lines in the ledger style
+- [x] Moss CREATE MY LEDGER action with a creating state
+- [x] Already-have-a-ledger footer that returns to the existing Login screen
+- [x] Add the excited mascot from Figma node `53:161` and keep keyboard-aware scrolling and the dark status bar
+      **Done when:** Sign up matches the First Entry at 360 × 800 and a new account can be created with a username, email and password. ✅
+
 ---
 
 ## Later ideas
