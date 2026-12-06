@@ -9,7 +9,7 @@ export default function TabsLayout() {
       backBehavior="history"
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.background },
+        sceneStyle: { backgroundColor: colors.paper },
       }}
       tabBar={(props) => <BottomNav {...props} />}>
       <Tabs.Screen name="index" options={{ title: 'Home' }} />

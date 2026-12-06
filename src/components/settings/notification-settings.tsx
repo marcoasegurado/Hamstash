@@ -3,12 +3,13 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ReminderTimePicker } from '@/components/settings/reminder-time-picker';
-import { SettingsRow } from '@/components/settings/settings-row';
+import { SettingsPreferenceRow } from '@/components/settings/settings-preference-row';
+import { SettingsSection } from '@/components/settings/settings-section';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReminders } from '@/hooks/use-reminders';
 import { formatTimeLabel, parseTime, toTimeString } from '@/lib/reminder-settings';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type NotificationSettingsProps = {
   /** `YYYY-MM-DD` of the next allowance, or null when none is set yet. */
@@ -17,7 +18,10 @@ type NotificationSettingsProps = {
   amountLabel: string | null;
 };
 
-/** Notifications card on Settings (Step 19 — no Figma node, mirrors the other cards). */
+/**
+ * The notification preferences, folded into the Keeper's Record as a numbered
+ * section so the two toggles and the reminder time keep the same ledger rhythm.
+ */
 export function NotificationSettings({ nextDate, amountLabel }: NotificationSettingsProps) {
   const { settings, permission, isLoading, error, updateSettings, openSystemSettings } =
     useReminders({ nextDate, amountLabel });
@@ -34,82 +38,76 @@ export function NotificationSettings({ nextDate, amountLabel }: NotificationSett
 
   if (isLoading || !settings) {
     return (
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Notifications</Text>
-        <View style={styles.card}>
-          <View style={styles.row}>
-            <Skeleton width={40} height={40} radius={14} />
-            <View style={styles.texts}>
-              <Skeleton width={150} height={13} />
-              <Skeleton width={110} height={11} delay={120} />
-            </View>
-          </View>
-        </View>
-      </View>
+      <SettingsSection number="04" title="NOTIFICATIONS">
+        <SettingsPreferenceRow
+          number="01"
+          icon={BellRing}
+          title="Allowance-day reminder"
+          description="Morning of your next allowance date"
+          trailing={<Skeleton width={38} height={22} radius={11} color={colors.inkWash} />}
+        />
+        <SettingsPreferenceRow
+          number="02"
+          icon={AlarmClock}
+          title="Daily reminder"
+          description="A nudge to log what you spent"
+          trailing={<Skeleton width={38} height={22} radius={11} color={colors.inkWash} />}
+        />
+        <View style={styles.endRule} />
+      </SettingsSection>
     );
   }
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Notifications</Text>
-
-      <View style={styles.card}>
-        <View style={styles.row}>
-          <View style={styles.iconCircle}>
-            <BellRing size={20} color={colors.primary} strokeWidth={2} />
-          </View>
-
-          <View style={styles.texts}>
-            <Text style={styles.title}>Allowance-day reminder</Text>
-            <Text style={styles.value}>Morning of your next allowance date</Text>
-          </View>
-
+    <SettingsSection number="04" title="NOTIFICATIONS">
+      <SettingsPreferenceRow
+        number="01"
+        icon={BellRing}
+        title="Allowance-day reminder"
+        description="Morning of your next allowance date"
+        trailing={
           <Switch
             accessibilityLabel="Allowance-day reminder"
             value={settings.allowanceReminder}
             onValueChange={(next) => {
               void updateSettings({ allowanceReminder: next });
             }}
-            trackColor={{ false: colors.pill, true: colors.primary }}
-            thumbColor={colors.white}
-            ios_backgroundColor={colors.pill}
+            trackColor={{ false: colors.ledgerRule, true: colors.ink }}
+            thumbColor={colors.paper}
+            ios_backgroundColor={colors.ledgerRule}
           />
-        </View>
+        }
+      />
 
-        <View style={styles.divider} />
-
-        <View style={styles.row}>
-          <View style={styles.iconCircle}>
-            <AlarmClock size={20} color={colors.primary} strokeWidth={2} />
-          </View>
-
-          <View style={styles.texts}>
-            <Text style={styles.title}>Daily reminder</Text>
-            <Text style={styles.value}>A nudge to log what you spent</Text>
-          </View>
-
+      <SettingsPreferenceRow
+        number="02"
+        icon={AlarmClock}
+        title="Daily reminder"
+        description="A nudge to log what you spent"
+        trailing={
           <Switch
             accessibilityLabel="Daily reminder"
             value={settings.dailyReminder}
             onValueChange={(next) => {
               void updateSettings({ dailyReminder: next });
             }}
-            trackColor={{ false: colors.pill, true: colors.primary }}
-            thumbColor={colors.white}
-            ios_backgroundColor={colors.pill}
+            trackColor={{ false: colors.ledgerRule, true: colors.ink }}
+            thumbColor={colors.paper}
+            ios_backgroundColor={colors.ledgerRule}
           />
-        </View>
+        }
+      />
 
-        {settings.dailyReminder ? (
-          <SettingsRow
-            icon={Clock}
-            title="Reminder time"
-            value={formatTimeLabel(settings.dailyTime)}
-            onPress={() => setShowTimePicker(true)}
-            showDivider
-          />
-        ) : null}
-      </View>
+      {settings.dailyReminder ? (
+        <SettingsPreferenceRow
+          number="03"
+          icon={Clock}
+          title="Reminder time"
+          description="When the daily nudge arrives"
+          value={formatTimeLabel(settings.dailyTime)}
+          onPress={() => setShowTimePicker(true)}
+        />
+      ) : null}
 
       {permission === 'denied' ? (
         <View style={styles.banner}>
@@ -124,7 +122,7 @@ export function NotificationSettings({ nextDate, amountLabel }: NotificationSett
             activeScale={0.97}
             activeOpacity={0.6}
             onPress={openSystemSettings}>
-            <Text style={styles.bannerLink}>Open phone settings</Text>
+            <Text style={styles.bannerLink}>OPEN PHONE SETTINGS</Text>
           </PressableScale>
         </View>
       ) : null}
@@ -135,6 +133,8 @@ export function NotificationSettings({ nextDate, amountLabel }: NotificationSett
         </Text>
       ) : null}
 
+      <View style={styles.endRule} />
+
       <ReminderTimePicker
         visible={showTimePicker}
         value={timeValue}
@@ -143,84 +143,42 @@ export function NotificationSettings({ nextDate, amountLabel }: NotificationSett
         }}
         onClose={() => setShowTimePicker(false)}
       />
-    </View>
+    </SettingsSection>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: spacing.tight,
-  },
-  sectionTitle: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  card: {
-    overflow: 'hidden',
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.pill,
-    borderRadius: radii.pill,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: 14,
-    paddingVertical: spacing.md,
-  },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.pill,
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  title: {
-    fontFamily: fonts.semiBold,
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.text,
-  },
-  value: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted,
-  },
-  divider: {
+  endRule: {
     height: 1,
-    backgroundColor: colors.pill,
+    marginTop: 8,
+    backgroundColor: colors.ink,
   },
   banner: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    backgroundColor: colors.expenseTint,
-    borderRadius: radii.md,
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: colors.moneyOut,
   },
   bannerText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    fontFamily: fonts.monoRegular,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.moneyOut,
   },
   bannerLink: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    letterSpacing: 0.5,
+    color: colors.moneyOut,
   },
   error: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    marginTop: 10,
+    fontFamily: fonts.monoRegular,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.moneyOut,
   },
 });

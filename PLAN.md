@@ -263,6 +263,57 @@ Depends on Step 17.
 - [ ] Recurring generation (Step 22) only runs online
       **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once.
 
+## Step 24 — Larder redesign: theme, Home v3 and bottom nav
+
+The approved v3 "Larder" identity. Later redesign steps (History, Categories, Settings, auth and the remaining modals) still use the old purple theme until their own steps.
+
+- [x] Add the Larder colour tokens (paper, ink, mood slabs, rules, money-out, seed gold) and load Bricolage Grotesque, DM Mono and Instrument Serif Italic
+- [x] Shared paper primitives: perforation, stamp, ledger summary, ledger row, paper button, day ladder, seed tray and the four mood mascots
+- [x] Pure helpers for mood, percent left, seed value/slots, day ladder and the daily-pace sentence
+- [x] Home v3: one layout with Happy / Calm / Worried / Sad slabs, left-to-spend amount, seed tray, pace note and the latest three ledger rows
+- [x] Dark-ink bottom nav with four tabs and the seed-shaped add button
+- [x] Keep pull-to-refresh, focus/data refresh, app-resume refresh, offline line, error retry and allowance notifications
+      **Done when:** Home renders all four moods from the real allowance data and the new nav opens every tab and Add transaction. ✅
+
+## Step 25 — Larder redesign: History v3 (The Ledger)
+
+Figma: History v3 node `110:345` (page `105:280`). Search stays deferred, so Reports takes the top-right slot.
+
+- [x] Bookplate header: "THE LARDER / ENTRY BOOK", "The Ledger", BOOK 01 stamp and the Reports button
+- [x] Ruled month stepper built from the new v3 `MonthStepper`
+- [x] All / Expenses / Income tabs with live entry counts and the active underline
+- [x] NET MOVEMENT / IN / OUT totals that follow the active filter
+- [x] Perforated tear edge, numbered ledger rows, day headings and per-day totals
+- [x] Keep tap-to-edit, swipe-to-delete with confirmation, pull-to-refresh, focus/data refresh, app-resume refresh, the offline line, and loading/empty/error states
+- [x] Opaque entry rows so the swipe delete action only appears after swiping
+      **Done when:** History matches the Larder ledger at 360 × 800 and every interaction still works. ✅
+
+## Step 26 — Larder redesign: Categories v3 (The Shelf Index)
+
+Figma: Categories v3 node `113:371`. The register/edit screen has no Figma card, so it is built from the same Larder language.
+
+- [x] Sage shelf-index header with the eyebrow, live month, INDEX stamp and DEFAULT / CUSTOM counts
+- [x] Paper ledger with margin lines, ink column rules and the paper-circle perforation
+- [x] Numbered default rows with bare muted glyphs, monthly spend (and limit when set), tap-to-edit
+- [x] "Your own labels" rows with the custom meta line and bordered edit / delete controls
+- [x] Full-screen register/edit screen: ruled name and limit fields, glyph and colour grids, fixed save button and delete control
+- [x] Colour choice drives the muted shelf ink, mapped so the seven defaults match the Figma glyphs
+- [x] Keep monthly limits, pull-to-refresh, focus refresh, offline line, loading / empty / error states
+      **Done when:** Categories matches the shelf index at 360 × 800 and registering, editing and deleting labels all work. ✅
+
+## Step 27 — Larder redesign: Settings v3 (The Keeper's Record)
+
+Figma: Settings v3 node `118:450`. The PIN & biometrics row stays hidden (out of scope), and the reminders fold into the same numbered ledger language.
+
+- [x] Sage keeper header: "THE LARDER / KEEPER'S RECORD", the Settings title, KEEPER 01 stamp and the paper perforation
+- [x] 01 / Account: mascot in a sage circle, signed-in label, account name and caption
+- [x] 02 / Allowance rules: per-cycle amount and next top-up with edit pencils, loading skeletons and the error retry
+- [x] 03 / Preferences: numbered recurring and change-password rows with the hairline rule and muted glyphs
+- [x] 04 / Notifications: both reminder toggles, reminder time, and the permission / error banners in the ledger style
+- [x] Sign out control plus the offline line, dark status bar on paper and the app version
+- [x] Remove the old purple settings rows and avatar
+      **Done when:** Settings matches the Keeper's Record at 360 × 800, allowance editing still works, the reminder toggles still work, and sign out still asks first. ✅
+
 ---
 
 ## Later ideas

@@ -1,4 +1,12 @@
 import {
+  BricolageGrotesque_500Medium,
+  BricolageGrotesque_600SemiBold,
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from '@expo-google-fonts/bricolage-grotesque';
+import { DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
+import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import {
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
@@ -51,6 +59,13 @@ function RootNavigator() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    BricolageGrotesque_500Medium,
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+    DMMono_400Regular,
+    DMMono_500Medium,
+    InstrumentSerif_400Regular_Italic,
   });
   const { isLoading } = useAuth();
   const isReady = (fontsLoaded || fontError !== null) && !isLoading;

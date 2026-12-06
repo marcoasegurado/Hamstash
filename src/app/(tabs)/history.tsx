@@ -1,5 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ChevronsLeft, ReceiptText } from 'lucide-react-native';
+import { StatusBar } from 'expo-status-bar';
+import { WifiOff } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -12,44 +13,47 @@ import {
 import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FilterPills } from '@/components/history/filter-pills';
 import { HistoryHeader } from '@/components/history/history-header';
 import { HistorySkeleton } from '@/components/history/history-skeleton';
-import { MonthSelector } from '@/components/history/month-selector';
+import { HistoryTotals } from '@/components/history/history-totals';
 import { SwipeableTransactionRow } from '@/components/history/swipeable-transaction-row';
+import { MonthStepper } from '@/components/larder/month-stepper';
+import { PaperButton } from '@/components/larder/paper-button';
+import { Perforation } from '@/components/larder/perforation';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
-import { Button } from '@/components/ui/button';
-import { OfflinePill } from '@/components/ui/offline-pill';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
-import { formatDayGroup, formatMonthYear, parseDateOnly } from '@/lib/dates';
+import { roundMoney } from '@/lib/allowance';
+import { formatLedgerDayHeading, formatMonthYear, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
 import {
   filterTransactions,
   groupTransactionsByDay,
   type HistoryFilter,
 } from '@/lib/transaction-groups';
-import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 import type { Category, Transaction } from '@/types/models';
 
 function formatDayTotal(total: number): string {
   if (total === 0) return formatCurrency(0);
-  return `${total > 0 ? '+' : '-'}${formatCurrency(Math.abs(total))}`;
+  return `${total > 0 ? '+' : '−'}${formatCurrency(Math.abs(total))}`;
 }
 
 const EMPTY_COPY: Record<HistoryFilter, { title: string; text: string }> = {
   all: {
-    title: 'No transactions this month',
-    text: 'Tap the + button to add your first expense or income.',
+    title: 'Nothing logged this month',
+    text: 'The page stays blank until you add an expense or income with the seed button.',
   },
   expense: {
     title: 'No expenses this month',
-    text: 'Expenses you add will show up here.',
+    text: 'Money out you add will show up on this page.',
   },
   income: {
     title: 'No income this month',
-    text: 'Income you add will show up here.',
+    text: 'Money in you add will show up on this page.',
   },
 };
 
@@ -64,6 +68,7 @@ export default function HistoryScreen() {
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [rowError, setRowError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isFocused, setIsFocused] = useState(true);
 
   const { categories, refresh: refreshCategories } = useCategories();
   const { transactions, isLoading, isOffline, error, refetch, deleteTransaction } =
@@ -75,22 +80,49 @@ export default function HistoryScreen() {
     return map;
   }, [categories]);
 
-  const groups = useMemo(
-    () => groupTransactionsByDay(filterTransactions(transactions, filter)),
+  const filtered = useMemo(
+    () => filterTransactions(transactions, filter),
     [transactions, filter],
   );
 
-  // Flat position of each row, used to stagger the list entrance.
-  const rowIndexById = useMemo(() => {
-    const indexes = new Map<string, number>();
-    let index = 0;
+  const groups = useMemo(() => groupTransactionsByDay(filtered), [filtered]);
+
+  const totals = useMemo(() => {
+    let income = 0;
+    let expenses = 0;
+
+    for (const transaction of filtered) {
+      if (transaction.type === 'income') income += transaction.amount;
+      else expenses += transaction.amount;
+    }
+
+    return { income: roundMoney(income), expenses: roundMoney(expenses) };
+  }, [filtered]);
+
+  const counts = useMemo<Record<HistoryFilter, number>>(() => {
+    let expense = 0;
+    let income = 0;
+
+    for (const transaction of transactions) {
+      if (transaction.type === 'income') income += 1;
+      else expense += 1;
+    }
+
+    return { all: transactions.length, expense, income };
+  }, [transactions]);
+
+  // 1-based position of each row in the visible ledger, used for the "01" line
+  // numbers and to stagger the list entrance.
+  const entryById = useMemo(() => {
+    const entries = new Map<string, number>();
+    let entry = 1;
     for (const group of groups) {
       for (const transaction of group.transactions) {
-        indexes.set(transaction.id, index);
-        index += 1;
+        entries.set(transaction.id, entry);
+        entry += 1;
       }
     }
-    return indexes;
+    return entries;
   }, [groups]);
 
   // Refresh after any write anywhere in the app (adding, editing or deleting).
@@ -104,13 +136,18 @@ export default function HistoryScreen() {
   const isFirstFocus = useRef(true);
   useFocusEffect(
     useCallback(() => {
+      setIsFocused(true);
+
       if (isFirstFocus.current) {
         isFirstFocus.current = false;
-        return;
+        return () => setIsFocused(false);
       }
+
       void refetch();
       // Categories can be created from the Add transaction screen.
       void refreshCategories();
+
+      return () => setIsFocused(false);
     }, [refetch, refreshCategories]),
   );
 
@@ -155,6 +192,8 @@ export default function HistoryScreen() {
               if (result.error) {
                 setRowError(result.error);
                 swipeable.close();
+              } else {
+                setRowError(null);
               }
             });
           },
@@ -165,121 +204,176 @@ export default function HistoryScreen() {
   }
 
   const emptyCopy = EMPTY_COPY[filter];
+  const isInitialError = Boolean(error) && transactions.length === 0;
+  const bannerText = rowError ?? (transactions.length > 0 ? error : null);
 
   return (
     <View style={styles.root}>
-      <HistoryHeader
-        filter={filter}
-        onChangeFilter={(next) => {
-          setFilter(next);
-          setRowError(null);
-        }}
-        onPressReports={() => router.push('/reports')}
+      <View
+        pointerEvents="none"
+        style={[styles.marginLeft, { top: insets.top + 12 }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.marginRight, { top: insets.top + 12 }]}
       />
 
-      <View style={[styles.sheet, { marginTop: insets.top + 136 }]}>
-        {isLoading && transactions.length === 0 ? (
+      {isLoading && transactions.length === 0 ? (
+        <ScrollView
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={styles.loading}
+          showsVerticalScrollIndicator={false}>
           <HistorySkeleton />
-        ) : error && transactions.length === 0 ? (
-          <View style={styles.state}>
-            <View style={styles.errorCard}>
-              <Text style={styles.errorTitle}>History didn’t load</Text>
-              <Text style={styles.errorText}>{error}</Text>
-              <Button
-                label="Try again"
-                onPress={() => {
-                  void refetch();
-                }}
-              />
+        </ScrollView>
+      ) : (
+        <ScrollView
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor={colors.ink}
+              colors={[colors.ink]}
+              progressBackgroundColor={colors.paper}
+            />
+          }
+          showsVerticalScrollIndicator={false}>
+          <HistoryHeader onPressReports={() => router.push('/reports')} />
+
+          {isOffline ? (
+            <View style={styles.offline}>
+              <WifiOff size={12} color={colors.inkMuted} strokeWidth={1.8} />
+              <Text style={styles.offlineText}>Offline · showing saved data</Text>
             </View>
-          </View>
-        ) : (
-          <ScrollView
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isRefreshing}
-                onRefresh={handleRefresh}
-                tintColor={colors.primary}
-                colors={[colors.primary]}
-              />
-            }>
-            <MonthSelector
+          ) : null}
+
+          <View style={styles.month}>
+            <MonthStepper
               label={formatMonthYear(month)}
               onPrevious={() => shiftMonth(-1)}
               onNext={() => shiftMonth(1)}
             />
+          </View>
 
-            {isOffline ? <OfflinePill /> : null}
+          <View style={styles.filters}>
+            <FilterPills
+              value={filter}
+              counts={counts}
+              onChange={(next) => {
+                setFilter(next);
+                setRowError(null);
+              }}
+            />
+          </View>
 
-            {rowError ?? error ? (
-              <View style={styles.banner}>
-                <Text style={styles.bannerText}>{rowError ?? error}</Text>
+          {bannerText ? (
+            <View style={styles.banner}>
+              <Text style={styles.bannerText}>{bannerText}</Text>
+            </View>
+          ) : null}
+
+          {isInitialError ? null : (
+            <>
+              <View style={styles.totals}>
+                <HistoryTotals income={totals.income} expenses={totals.expenses} />
               </View>
-            ) : null}
 
-            {groups.length === 0 ? (
-              <View style={styles.empty}>
-                <View style={styles.emptyIcon}>
-                  <ReceiptText size={26} color={colors.primary} strokeWidth={2} />
-                </View>
-                <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
-                <Text style={styles.emptyText}>{emptyCopy.text}</Text>
+              <View style={styles.tear}>
+                <View style={styles.tearRule} />
+                <Perforation />
               </View>
-            ) : (
-              <>
-                <View style={styles.groups}>
-                  {groups.map((group) => (
-                    <View key={group.date} style={styles.group}>
-                      <View style={styles.groupHeader}>
-                        <Text style={styles.groupDate}>
-                          {formatDayGroup(parseDateOnly(group.date))}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.groupTotal,
-                            group.total > 0
-                              ? styles.incomeTotal
-                              : group.total < 0
-                                ? styles.expenseTotal
-                                : null,
-                          ]}>
-                          {formatDayTotal(group.total)}
-                        </Text>
-                      </View>
+            </>
+          )}
 
-                      <View style={styles.rows}>
-                        {group.transactions.map((transaction) => (
-                          <AnimatedListItem
-                            key={transaction.id}
-                            index={rowIndexById.get(transaction.id) ?? 0}>
-                            <SwipeableTransactionRow
-                              transaction={transaction}
-                              category={
-                                transaction.category_id
-                                  ? (categoryById.get(transaction.category_id) ?? null)
-                                  : null
-                              }
-                              onPress={() => openTransaction(transaction)}
-                              onDelete={(swipeable) => confirmDelete(transaction, swipeable)}
-                            />
-                          </AnimatedListItem>
-                        ))}
-                      </View>
+          {isInitialError ? (
+            <View style={styles.state}>
+              <View style={styles.stateStamp}>
+                <Text style={styles.stateStampText}>PAGE UNAVAILABLE</Text>
+              </View>
+              <Text style={styles.stateTitle}>The ledger didn’t open.</Text>
+              <Text style={styles.stateText}>{error}</Text>
+              <View style={styles.stateAction}>
+                <PaperButton
+                  label="Try again"
+                  onPress={() => {
+                    void refetch();
+                  }}
+                />
+              </View>
+            </View>
+          ) : groups.length === 0 ? (
+            <View style={styles.state}>
+              <View style={styles.stateStamp}>
+                <Text style={styles.stateStampText}>EMPTY PAGE</Text>
+              </View>
+              <Text style={styles.stateTitle}>{emptyCopy.title}</Text>
+              <Text style={styles.stateText}>{emptyCopy.text}</Text>
+            </View>
+          ) : (
+            <>
+              <View style={styles.groups}>
+                {groups.map((group) => (
+                  <View key={group.date} style={styles.group}>
+                    <View style={styles.dayHeading}>
+                      <Text style={styles.dayDate} numberOfLines={1}>
+                        {formatLedgerDayHeading(parseDateOnly(group.date))}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.dayTotal,
+                          group.total > 0
+                            ? styles.dayIncome
+                            : group.total < 0
+                              ? styles.dayExpense
+                              : null,
+                        ]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}>
+                        {formatDayTotal(group.total)}
+                      </Text>
                     </View>
-                  ))}
-                </View>
 
-                <View style={styles.hintRow}>
-                  <ChevronsLeft size={14} color={colors.placeholder} strokeWidth={2} />
-                  <Text style={styles.hintText}>Swipe left to delete · tap to edit</Text>
-                </View>
-              </>
-            )}
-          </ScrollView>
-        )}
-      </View>
+                    {group.transactions.map((transaction) => {
+                      const category = transaction.category_id
+                        ? (categoryById.get(transaction.category_id) ?? null)
+                        : null;
+                      const categoryLabel =
+                        category?.name ??
+                        (transaction.type === 'income' ? 'Income' : 'Expense');
+                      const meta = transaction.note?.trim()
+                        ? categoryLabel
+                        : transaction.type === 'income'
+                          ? 'INCOME'
+                          : 'EXPENSE';
+                      const entry = entryById.get(transaction.id) ?? 1;
+
+                      return (
+                        <AnimatedListItem key={transaction.id} index={entry - 1}>
+                          <SwipeableTransactionRow
+                            transaction={transaction}
+                            category={category}
+                            entry={entry}
+                            meta={meta}
+                            onPress={() => openTransaction(transaction)}
+                            onDelete={(swipeable) => confirmDelete(transaction, swipeable)}
+                          />
+                        </AnimatedListItem>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
+
+              <View style={styles.bottomRule} />
+              <Text style={styles.hint}>TAP ENTRY TO EDIT  ·  SWIPE LEFT TO REMOVE</Text>
+            </>
+          )}
+        </ScrollView>
+      )}
+
+      {isFocused ? <StatusBar style="dark" /> : null}
     </View>
   );
 }
@@ -287,136 +381,169 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.paper,
   },
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    ...shadows.sheet,
+  marginLeft: {
+    position: 'absolute',
+    left: 13,
+    bottom: 16,
+    width: 1,
+    backgroundColor: colors.ledgerMargin,
+  },
+  marginRight: {
+    position: 'absolute',
+    right: 13,
+    bottom: 16,
+    width: 1,
+    backgroundColor: colors.ledgerMargin,
   },
   content: {
-    paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg - 2,
+    paddingBottom: 32,
+  },
+  loading: {
+    flexGrow: 1,
+  },
+  offline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginHorizontal: 20,
+    marginTop: 8,
+  },
+  offlineText: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 12,
+    letterSpacing: 0.4,
+    color: colors.inkMuted,
+  },
+  month: {
+    marginHorizontal: 20,
+    marginTop: 14,
+  },
+  filters: {
+    marginHorizontal: 20,
+    marginTop: 10,
+  },
+  banner: {
+    marginHorizontal: 20,
+    marginTop: 10,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.ruleStrong,
+  },
+  bannerText: {
+    fontFamily: fonts.monoRegular,
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.moneyOut,
+  },
+  totals: {
+    marginHorizontal: 20,
+  },
+  tear: {
+    position: 'relative',
+  },
+  tearRule: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 5,
+    height: 1,
+    backgroundColor: colors.ledgerRule,
   },
   groups: {
-    gap: spacing.tight,
+    paddingHorizontal: 20,
   },
   group: {
-    gap: spacing.tight,
+    marginTop: 16,
   },
-  groupHeader: {
+  dayHeading: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: spacing.xs,
+    gap: 10,
+    minHeight: 21,
+    marginBottom: 3,
   },
-  groupDate: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
+  dayDate: {
+    flexShrink: 1,
+    fontFamily: fonts.mono,
+    fontSize: 9.5,
+    lineHeight: 13,
+    letterSpacing: 1,
+    color: colors.ink,
   },
-  groupTotal: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
+  dayTotal: {
+    flexShrink: 0,
+    fontFamily: fonts.mono,
+    fontSize: 10.5,
+    lineHeight: 14,
+    textAlign: 'right',
+    color: colors.inkMuted,
   },
-  incomeTotal: {
-    color: colors.income,
+  dayIncome: {
+    color: colors.ink,
   },
-  expenseTotal: {
-    color: colors.expense,
+  dayExpense: {
+    color: colors.moneyOut,
   },
-  rows: {
-    gap: spacing.tight,
+  bottomRule: {
+    marginHorizontal: 20,
+    marginTop: 18,
+    height: 1,
+    backgroundColor: colors.ledgerRule,
   },
-  hintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.micro,
-  },
-  hintText: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.placeholder,
-  },
-  empty: {
-    alignItems: 'center',
-    gap: spacing.tight,
-    paddingVertical: spacing.huge,
-    paddingHorizontal: spacing.xxl,
-  },
-  emptyIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.pill,
-  },
-  emptyTitle: {
-    fontFamily: fonts.semiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: colors.text,
+  hint: {
+    marginTop: 13,
+    paddingHorizontal: 20,
     textAlign: 'center',
-  },
-  emptyText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  banner: {
-    padding: spacing.md,
-    backgroundColor: colors.expenseTint,
-    borderRadius: radii.md,
-  },
-  bannerText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    fontFamily: fonts.monoRegular,
+    fontSize: 8,
+    lineHeight: 11,
+    letterSpacing: 0.25,
+    color: colors.inkMuted,
   },
   state: {
-    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    gap: spacing.md,
+    paddingHorizontal: 32,
+    paddingTop: 46,
+    paddingBottom: 28,
+    gap: 10,
+  },
+  stateStamp: {
+    borderWidth: 1.2,
+    borderColor: colors.ink,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginBottom: 2,
+  },
+  stateStampText: {
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 11,
+    letterSpacing: 0.8,
+    color: colors.ink,
+  },
+  stateTitle: {
+    maxWidth: 280,
+    fontFamily: fonts.display,
+    fontSize: 26,
+    lineHeight: 30,
+    letterSpacing: -0.52,
+    textAlign: 'center',
+    color: colors.ink,
   },
   stateText: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  errorCard: {
-    width: '100%',
-    gap: spacing.md,
-    padding: spacing.xl,
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.pill,
-  },
-  errorTitle: {
-    fontFamily: fonts.semiBold,
+    maxWidth: 270,
+    fontFamily: fonts.serifItalic,
     fontSize: 16,
-    lineHeight: 22,
-    color: colors.text,
+    lineHeight: 21,
+    textAlign: 'center',
+    color: colors.inkSoft,
   },
-  errorText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
+  stateAction: {
+    marginTop: 8,
   },
 });

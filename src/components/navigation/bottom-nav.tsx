@@ -1,17 +1,17 @@
-import type { BottomTabBarProps } from 'expo-router/tabs';
 import { router } from 'expo-router';
+import type { BottomTabBarProps } from 'expo-router/tabs';
 import {
+  AlignLeft,
   House,
   LayoutGrid,
-  List,
-  Plus,
-  Settings,
+  SlidersHorizontal,
   type LucideIcon,
 } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AddSeedButton } from '@/components/larder/seed-tray';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type NavTab = {
   route: string;
@@ -19,12 +19,12 @@ type NavTab = {
   icon: LucideIcon;
 };
 
-// Home, History, [FAB], Categories, Settings — Figma node 4:92.
+// Home, History, Categories, Settings + the seed add button (Figma node 105:533).
 const TABS: NavTab[] = [
-  { route: 'index', label: 'Home', icon: House },
-  { route: 'history', label: 'History', icon: List },
-  { route: 'categories', label: 'Categories', icon: LayoutGrid },
-  { route: 'settings', label: 'Settings', icon: Settings },
+  { route: 'index', label: 'HOME', icon: House },
+  { route: 'history', label: 'HISTORY', icon: AlignLeft },
+  { route: 'categories', label: 'CATEGORIES', icon: LayoutGrid },
+  { route: 'settings', label: 'SETTINGS', icon: SlidersHorizontal },
 ];
 
 export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
@@ -65,11 +65,8 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
         activeScale={0.94}
         activeOpacity={0.85}
         style={styles.tab}>
-        <Icon
-          size={layout.tabIconSize}
-          color={isActive ? colors.primary : colors.placeholder}
-          strokeWidth={2}
-        />
+        {isActive ? <View style={styles.marker} /> : null}
+        <Icon size={20} color={isActive ? colors.paper : colors.paperMuted} strokeWidth={1.6} />
         <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
           {tab.label}
         </Text>
@@ -78,32 +75,17 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
   };
 
   return (
-    <View style={[styles.wrapper, { height: layout.tabBarHeight + insets.bottom }]}>
-      <View
-        style={[
-          styles.bar,
-          {
-            height: layout.tabBarHeight + insets.bottom,
-            paddingBottom: insets.bottom,
-          },
-        ]}>
+    <View style={[styles.wrapper, { paddingBottom: insets.bottom }]}>
+      <View style={styles.bar}>
         <View style={styles.tabs}>
           {renderTab(TABS[0])}
           {renderTab(TABS[1])}
-
-          <View style={styles.fabSlot}>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Add transaction"
-              onPress={() => router.push('/add-transaction')}
-              activeScale={0.94}
-              style={styles.fab}>
-              <Plus size={22} color={colors.white} strokeWidth={2.5} />
-            </PressableScale>
-          </View>
-
           {renderTab(TABS[2])}
           {renderTab(TABS[3])}
+        </View>
+
+        <View style={styles.addSlot}>
+          <AddSeedButton onPress={() => router.push('/add-transaction')} />
         </View>
       </View>
     </View>
@@ -112,54 +94,46 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
 
 const styles = StyleSheet.create({
   wrapper: {
-    position: 'relative',
-    justifyContent: 'flex-end',
-    backgroundColor: 'transparent',
-    pointerEvents: 'box-none',
+    backgroundColor: colors.ink,
   },
   bar: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    ...shadows.nav,
+    height: 64,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: colors.ink,
   },
   tabs: {
+    flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    alignItems: 'stretch',
   },
   tab: {
-    width: layout.tabItemWidth,
-    height: 44,
+    flex: 1,
+    height: 64,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
+    paddingTop: 14,
+    gap: 7,
+  },
+  marker: {
+    position: 'absolute',
+    top: 5,
+    width: 22,
+    height: 3,
+    backgroundColor: colors.seedGold,
   },
   label: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    lineHeight: 14,
-    color: colors.placeholder,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 11,
+    letterSpacing: 0.51,
+    color: colors.paperMuted,
   },
   labelActive: {
-    fontFamily: fonts.semiBold,
-    color: colors.primary,
+    color: colors.paper,
   },
-  fabSlot: {
-    width: 56,
-    height: 44,
+  addSlot: {
+    width: 84,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fab: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.pill + 2,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.fab,
   },
 });

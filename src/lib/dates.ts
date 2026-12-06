@@ -95,6 +95,32 @@ export function monthRange(month: Date): { from: string; to: string } {
   };
 }
 
+/** "THU 4 DEC" — the date line at the top of the v3 Home ledger. */
+export function formatLedgerDate(date: Date): string {
+  return `${WEEKDAYS[date.getDay()].toUpperCase()} ${date.getDate()} ${MONTHS[
+    date.getMonth()
+  ].toUpperCase()}`;
+}
+
+/** "THU" — the weekday strip on the v3 day ladder. */
+export function formatLedgerWeekday(date: Date): string {
+  return WEEKDAYS[date.getDay()].toUpperCase();
+}
+
+/** "TODAY" or "NOV 29  /  SUNDAY" — a day heading in the v3 History ledger. */
+export function formatLedgerDayHeading(date: Date, today: Date = new Date()): string {
+  if (daysBetween(today, date) === 0) return 'TODAY';
+
+  return `${MONTHS[date.getMonth()].toUpperCase()} ${date.getDate()}  /  ${WEEKDAYS[
+    date.getDay()
+  ].toUpperCase()}`;
+}
+
+/** A new date `offset` days after `date`, keeping local midnight. */
+export function addDays(date: Date, offset: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+}
+
 /** "Today", "Yesterday", or "Nov 29" (adds the year when it is not this year). */
 export function formatDayGroup(date: Date, today: Date = new Date()): string {
   const days = daysBetween(today, date);
@@ -111,6 +137,14 @@ export function formatDayGroup(date: Date, today: Date = new Date()): string {
 /** "Dec 8, 2026" — compact date for settings rows. */
 export function formatShortDate(date: Date): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+}
+
+/** "DEC 08, 2026" — the allowance stamp in the v3 Keeper's Record. */
+export function formatStampDate(date: Date): string {
+  return `${MONTHS[date.getMonth()].toUpperCase()} ${String(date.getDate()).padStart(
+    2,
+    '0',
+  )}, ${date.getFullYear()}`;
 }
 
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
