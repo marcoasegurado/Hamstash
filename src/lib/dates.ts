@@ -95,6 +95,23 @@ export function monthRange(month: Date): { from: string; to: string } {
   };
 }
 
+/** "THU 4 DEC" — the date line at the top of the v3 Home ledger. */
+export function formatLedgerDate(date: Date): string {
+  return `${WEEKDAYS[date.getDay()].toUpperCase()} ${date.getDate()} ${MONTHS[
+    date.getMonth()
+  ].toUpperCase()}`;
+}
+
+/** "THU" — the weekday strip on the v3 day ladder. */
+export function formatLedgerWeekday(date: Date): string {
+  return WEEKDAYS[date.getDay()].toUpperCase();
+}
+
+/** A new date `offset` days after `date`, keeping local midnight. */
+export function addDays(date: Date, offset: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+}
+
 /** "Today", "Yesterday", or "Nov 29" (adds the year when it is not this year). */
 export function formatDayGroup(date: Date, today: Date = new Date()): string {
   const days = daysBetween(today, date);

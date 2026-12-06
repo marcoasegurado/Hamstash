@@ -263,6 +263,18 @@ Depends on Step 17.
 - [ ] Recurring generation (Step 22) only runs online
       **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once.
 
+## Step 24 — Larder redesign: theme, Home v3 and bottom nav
+
+The approved v3 "Larder" identity. Later redesign steps (History, Categories, Settings, auth and the remaining modals) still use the old purple theme until their own steps.
+
+- [x] Add the Larder colour tokens (paper, ink, mood slabs, rules, money-out, seed gold) and load Bricolage Grotesque, DM Mono and Instrument Serif Italic
+- [x] Shared paper primitives: perforation, stamp, ledger summary, ledger row, paper button, day ladder, seed tray and the four mood mascots
+- [x] Pure helpers for mood, percent left, seed value/slots, day ladder and the daily-pace sentence
+- [x] Home v3: one layout with Happy / Calm / Worried / Sad slabs, left-to-spend amount, seed tray, pace note and the latest three ledger rows
+- [x] Dark-ink bottom nav with four tabs and the seed-shaped add button
+- [x] Keep pull-to-refresh, focus/data refresh, app-resume refresh, offline line, error retry and allowance notifications
+      **Done when:** Home renders all four moods from the real allowance data and the new nav opens every tab and Add transaction. ✅
+
 ---
 
 ## Later ideas

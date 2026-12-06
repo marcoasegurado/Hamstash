@@ -57,6 +57,36 @@ export const colors = {
   // Full-cheek mascot used by the Reports empty/error states (node 52:110).
   mascotFur: '#F6B65C',
   mascotInk: '#1F1B3B',
+
+  // ── The Larder (v3 identity, Figma node 105:280) ──────────────────────────
+  /** Cream paper behind every v3 screen. */
+  paper: '#F3ECDA',
+  /** Dark green ink used for type, rules and the bottom nav. */
+  ink: '#26332B',
+  inkSoft: 'rgba(38, 51, 43, 0.75)',
+  inkMuted: 'rgba(38, 51, 43, 0.65)',
+  inkFaint: 'rgba(38, 51, 43, 0.45)',
+  /** Ledger rule lines on the paper. */
+  rule: 'rgba(38, 51, 43, 0.14)',
+  ruleStrong: 'rgba(38, 51, 43, 0.32)',
+  /** Mood slabs, from most healthy to most strained. */
+  sage: '#D9E4D3',
+  hay: '#E9E2C4',
+  apricot: '#F2D8B2',
+  clay: '#E6C9BC',
+  /** Only ever used for money out. */
+  moneyOut: '#B5523B',
+  seedGold: '#EBB878',
+
+  // Paper / ink washes for v3 chrome that sits on top of the tokens above.
+  /** Cream at 80%, for secondary text on dark ink. */
+  paperSoft: 'rgba(243, 236, 218, 0.8)',
+  /** Cream at 55%, for inactive nav items. */
+  paperMuted: 'rgba(243, 236, 218, 0.55)',
+  /** Ink at 10%, for skeleton fills. */
+  inkWash: 'rgba(38, 51, 43, 0.10)',
+  /** Ink at 18%, for skeleton outlines. */
+  inkLine: 'rgba(38, 51, 43, 0.18)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

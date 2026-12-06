@@ -7,6 +7,18 @@ export const fonts = {
   medium: 'Inter_500Medium',
   semiBold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
+
+  // ── The Larder (v3 identity) ──────────────────────────────────────────────
+  /** Bricolage Grotesque carries money, headings and transaction names. */
+  display: 'BricolageGrotesque_800ExtraBold',
+  displayBold: 'BricolageGrotesque_700Bold',
+  displaySemiBold: 'BricolageGrotesque_600SemiBold',
+  displayMedium: 'BricolageGrotesque_500Medium',
+  /** DM Mono carries ledger labels, meta lines and tiny stamps. */
+  mono: 'DMMono_500Medium',
+  monoRegular: 'DMMono_400Regular',
+  /** The hamster's voice. */
+  serifItalic: 'InstrumentSerif_400Regular_Italic',
 } as const;
 
 export const typography = {
