@@ -139,6 +139,14 @@ export function formatShortDate(date: Date): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
+/** "DEC 08, 2026" — the allowance stamp in the v3 Keeper's Record. */
+export function formatStampDate(date: Date): string {
+  return `${MONTHS[date.getMonth()].toUpperCase()} ${String(date.getDate()).padStart(
+    2,
+    '0',
+  )}, ${date.getFullYear()}`;
+}
+
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
 export function formatTransactionDate(date: Date, today: Date = new Date()): string {
   const days = daysBetween(today, date);

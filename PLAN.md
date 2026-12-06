@@ -301,6 +301,19 @@ Figma: Categories v3 node `113:371`. The register/edit screen has no Figma card,
 - [x] Keep monthly limits, pull-to-refresh, focus refresh, offline line, loading / empty / error states
       **Done when:** Categories matches the shelf index at 360 × 800 and registering, editing and deleting labels all work. ✅
 
+## Step 27 — Larder redesign: Settings v3 (The Keeper's Record)
+
+Figma: Settings v3 node `118:450`. The PIN & biometrics row stays hidden (out of scope), and the reminders fold into the same numbered ledger language.
+
+- [x] Sage keeper header: "THE LARDER / KEEPER'S RECORD", the Settings title, KEEPER 01 stamp and the paper perforation
+- [x] 01 / Account: mascot in a sage circle, signed-in label, account name and caption
+- [x] 02 / Allowance rules: per-cycle amount and next top-up with edit pencils, loading skeletons and the error retry
+- [x] 03 / Preferences: numbered recurring and change-password rows with the hairline rule and muted glyphs
+- [x] 04 / Notifications: both reminder toggles, reminder time, and the permission / error banners in the ledger style
+- [x] Sign out control plus the offline line, dark status bar on paper and the app version
+- [x] Remove the old purple settings rows and avatar
+      **Done when:** Settings matches the Keeper's Record at 360 × 800, allowance editing still works, the reminder toggles still work, and sign out still asks first. ✅
+
 ---
 
 ## Later ideas

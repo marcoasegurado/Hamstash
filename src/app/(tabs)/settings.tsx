@@ -1,22 +1,25 @@
 import Constants from 'expo-constants';
-import { useRouter } from 'expo-router';
-import { Calendar, KeyRound, LogOut, Repeat2, Wallet } from 'lucide-react-native';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Lock, LogOut, Repeat2, WifiOff } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AllowanceSheet } from '@/components/settings/allowance-sheet';
 import { ChangePasswordSheet } from '@/components/settings/change-password-sheet';
 import { NotificationSettings } from '@/components/settings/notification-settings';
-import { ProfileAvatar } from '@/components/settings/profile-avatar';
+import { SettingsAccountCard } from '@/components/settings/settings-account-card';
+import { SettingsAllowancePanel } from '@/components/settings/settings-allowance-panel';
 import { SettingsHeader } from '@/components/settings/settings-header';
-import { SettingsRow } from '@/components/settings/settings-row';
+import { SettingsPreferenceRow } from '@/components/settings/settings-preference-row';
+import { SettingsSection } from '@/components/settings/settings-section';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
-import { formatShortDate, parseDateOnly } from '@/lib/dates';
+import { formatStampDate, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
-import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -24,11 +27,20 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session, signOut, changePassword } = useAuth();
-  const { allowance, isLoading, isSaving, error, saveAllowance, refetch } = useAllowance();
+  const { allowance, isLoading, isSaving, isOffline, error, saveAllowance, refetch } = useAllowance();
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isPasswordSheetOpen, setIsPasswordSheetOpen] = useState(false);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState(true);
+
+  // Keep the light status bar from the other tabs from leaking onto paper.
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, []),
+  );
 
   const username = session?.user.user_metadata?.username;
   const accountLabel =
@@ -37,9 +49,8 @@ export default function SettingsScreen() {
       : (session?.user.email ?? 'Not signed in');
 
   const amountLabel = allowance ? formatCurrency(Number(allowance.amount)) : 'Not set yet';
-
   const nextDateLabel = allowance
-    ? formatShortDate(parseDateOnly(allowance.next_date))
+    ? formatStampDate(parseDateOnly(allowance.next_date))
     : 'Not set yet';
 
   async function handleChangePassword(currentPassword: string, newPassword: string) {
@@ -64,41 +75,34 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.root}>
-      <SettingsHeader />
+      <View pointerEvents="none" style={[styles.marginLeft, { top: insets.top + 16 }]} />
+      <View pointerEvents="none" style={[styles.marginRight, { top: insets.top + 16 }]} />
 
-      <View style={[styles.sheet, { marginTop: insets.top + 116 }]}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.profileCard}>
-            <ProfileAvatar />
+      <ScrollView
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}>
+        <SettingsHeader />
 
-            <View style={styles.profileTexts}>
-              <Text style={styles.profileLabel}>Signed in as</Text>
-              <Text style={styles.profileAccount} numberOfLines={1}>
-                {accountLabel}
-              </Text>
-            </View>
+        {isOffline ? (
+          <View style={styles.offline}>
+            <WifiOff size={12} color={colors.inkMuted} strokeWidth={1.8} />
+            <Text style={styles.offlineText}>Offline · showing saved data</Text>
           </View>
+        ) : null}
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Allowance</Text>
+        <View style={styles.body}>
+          <SettingsSection number="01" title="ACCOUNT">
+            <SettingsAccountCard accountLabel={accountLabel} />
+          </SettingsSection>
 
-            <View style={styles.card}>
-              <SettingsRow
-                icon={Wallet}
-                title="Allowance amount"
-                value={amountLabel}
-                valueLoading={isLoading}
-                onPress={() => setIsSheetOpen(true)}
-              />
-              <SettingsRow
-                icon={Calendar}
-                title="Next allowance date"
-                value={nextDateLabel}
-                valueLoading={isLoading}
-                onPress={() => setIsSheetOpen(true)}
-                showDivider
-              />
-            </View>
+          <SettingsSection number="02" title="ALLOWANCE RULES">
+            <SettingsAllowancePanel
+              amountLabel={amountLabel}
+              nextDateLabel={nextDateLabel}
+              isLoading={isLoading}
+              onPress={() => setIsSheetOpen(true)}
+            />
 
             {error ? (
               <View style={styles.banner}>
@@ -112,11 +116,29 @@ export default function SettingsScreen() {
                   onPress={() => {
                     void refetch();
                   }}>
-                  <Text style={styles.retry}>Try again</Text>
+                  <Text style={styles.bannerLink}>TRY AGAIN</Text>
                 </PressableScale>
               </View>
             ) : null}
-          </View>
+          </SettingsSection>
+
+          <SettingsSection number="03" title="PREFERENCES">
+            <SettingsPreferenceRow
+              number="01"
+              icon={Repeat2}
+              title="Recurring transactions"
+              description="Weekly and monthly entries"
+              onPress={() => router.push('/recurring')}
+            />
+            <SettingsPreferenceRow
+              number="02"
+              icon={Lock}
+              title="Change password"
+              description="Update your account password"
+              onPress={() => setIsPasswordSheetOpen(true)}
+            />
+            <View style={styles.sectionRule} />
+          </SettingsSection>
 
           {allowance ? (
             <NotificationSettings
@@ -125,34 +147,22 @@ export default function SettingsScreen() {
             />
           ) : null}
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Account</Text>
+          <Text style={styles.caption}>SECURITY AND SCHEDULE CONTROLS</Text>
 
-            <View style={styles.card}>
-              <SettingsRow
-                icon={Repeat2}
-                title="Recurring transactions"
-                onPress={() => router.push('/recurring')}
-              />
-              <SettingsRow
-                icon={KeyRound}
-                title="Change password"
-                onPress={() => setIsPasswordSheetOpen(true)}
-                showDivider
-              />
-              <SettingsRow
-                icon={LogOut}
-                title="Log out"
-                tone="danger"
-                onPress={confirmLogout}
-                showDivider
-              />
-            </View>
-          </View>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Sign out of Hamstash"
+            onPress={confirmLogout}
+            activeScale={0.98}
+            activeOpacity={0.7}
+            style={styles.signOut}>
+            <LogOut size={18} color={colors.moneyOut} strokeWidth={2} />
+            <Text style={styles.signOutLabel}>SIGN OUT OF HAMSTASH</Text>
+          </PressableScale>
 
-          <Text style={styles.version}>Hamstash v{APP_VERSION}</Text>
-        </ScrollView>
-      </View>
+          <Text style={styles.version}>HAMSTASH v{APP_VERSION}</Text>
+        </View>
+      </ScrollView>
 
       <AllowanceSheet
         visible={isSheetOpen}
@@ -168,6 +178,8 @@ export default function SettingsScreen() {
         onClose={() => setIsPasswordSheetOpen(false)}
         onSubmit={handleChangePassword}
       />
+
+      {isFocused ? <StatusBar style="dark" /> : null}
     </View>
   );
 }
@@ -175,85 +187,98 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.paper,
   },
-  sheet: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    ...shadows.sheet,
+  marginLeft: {
+    position: 'absolute',
+    left: 13,
+    bottom: 16,
+    width: 1,
+    backgroundColor: colors.ledgerMargin,
+  },
+  marginRight: {
+    position: 'absolute',
+    right: 13,
+    bottom: 16,
+    width: 1,
+    backgroundColor: colors.ledgerMargin,
   },
   content: {
-    paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg,
+    paddingBottom: 28,
   },
-  profileCard: {
+  body: {
+    paddingHorizontal: 20,
+  },
+  offline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: 24,
-    ...shadows.cardSoft,
+    gap: 6,
+    marginHorizontal: 20,
+    marginTop: 10,
   },
-  profileTexts: {
-    flex: 1,
-    gap: spacing.xxs,
+  offlineText: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 12,
+    letterSpacing: 0.4,
+    color: colors.inkMuted,
   },
-  profileLabel: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.textMuted,
-  },
-  profileAccount: {
-    fontFamily: fonts.semiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: colors.text,
-  },
-  section: {
-    gap: spacing.tight,
-  },
-  sectionTitle: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  card: {
-    overflow: 'hidden',
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.pill,
-    borderRadius: radii.pill,
+  sectionRule: {
+    height: 1,
+    marginTop: 8,
+    backgroundColor: colors.ink,
   },
   banner: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    backgroundColor: colors.expenseTint,
-    borderRadius: radii.md,
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: colors.moneyOut,
   },
   bannerText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    fontFamily: fonts.monoRegular,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.moneyOut,
   },
-  retry: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+  bannerLink: {
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    letterSpacing: 0.5,
+    color: colors.moneyOut,
+  },
+  caption: {
+    marginTop: 12,
+    fontFamily: fonts.monoRegular,
+    fontSize: 7.5,
+    lineHeight: 11,
+    letterSpacing: 0.25,
+    color: colors.inkMuted,
+  },
+  signOut: {
+    minHeight: 48,
+    marginTop: 26,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  signOutLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 13,
+    letterSpacing: 0.5,
+    color: colors.moneyOut,
   },
   version: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.placeholder,
+    marginTop: 18,
     textAlign: 'center',
+    fontFamily: fonts.monoRegular,
+    fontSize: 7.5,
+    lineHeight: 11,
+    letterSpacing: 0.3,
+    color: colors.inkMuted,
   },
 });
