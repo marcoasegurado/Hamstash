@@ -69,6 +69,10 @@ export const colors = {
   /** Ledger rule lines on the paper. */
   rule: 'rgba(38, 51, 43, 0.14)',
   ruleStrong: 'rgba(38, 51, 43, 0.32)',
+  /** Hairline rules inside the History ledger (Figma node 110:345). */
+  ledgerRule: '#D8CEB8',
+  /** Thin page margins down the left and right of the ledger. */
+  ledgerMargin: '#E6DDC9',
   /** Mood slabs, from most healthy to most strained. */
   sage: '#D9E4D3',
   hay: '#E9E2C4',

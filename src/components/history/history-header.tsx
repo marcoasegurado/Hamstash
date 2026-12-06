@@ -1,64 +1,51 @@
-import { Sparkle } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PurpleWave } from '@/components/decorations/purple-wave';
-import { FilterPills } from '@/components/history/filter-pills';
 import { ReportsIcon } from '@/components/history/reports-icon';
-import { Coin } from '@/components/ui/coin';
+import { Stamp } from '@/components/larder/stamp';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import type { HistoryFilter } from '@/lib/transaction-groups';
-import { colors, fonts, layout, radii } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type HistoryHeaderProps = {
-  filter: HistoryFilter;
-  onChangeFilter: (filter: HistoryFilter) => void;
   onPressReports: () => void;
 };
 
 /**
- * Purple History header (Figma node 31:3). Search is deferred to v2, so the
- * Reports button from frame 47:1344 takes the free header slot.
+ * The Ledger's bookplate (Figma node 110:345). Search is still deferred, so the
+ * Reports entry point takes the free "Find" slot in the top-right corner.
  */
-export function HistoryHeader({
-  filter,
-  onChangeFilter,
-  onPressReports,
-}: HistoryHeaderProps) {
+export function HistoryHeader({ onPressReports }: HistoryHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.header, { height: insets.top + 136 }]}>
-      <View style={styles.wave} pointerEvents="none">
-        <PurpleWave />
-      </View>
+    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={styles.top}>
+        <View style={styles.left}>
+          <Text style={styles.eyebrow}>THE LARDER  /  ENTRY BOOK</Text>
+          <Text
+            style={styles.title}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}>
+            The Ledger
+          </Text>
+        </View>
 
-      <View style={styles.decorations} pointerEvents="none">
-        <Coin size={26} top={10} left={24} />
-        <Coin size={28} top={54} left={212} />
-        <Coin size={26} top={106} left={298} />
+        <View style={styles.right}>
+          <Stamp label="BOOK 01" />
 
-        <Sparkle size={14} color={colors.white} fill={colors.white} style={styles.sparkleOne} />
-        <Sparkle size={10} color={colors.white} fill={colors.white} style={styles.sparkleTwo} />
-        <Sparkle size={10} color={colors.white} fill={colors.white} style={styles.sparkleThree} />
-      </View>
-
-      <Text style={[styles.title, { top: insets.top + 24 }]} numberOfLines={1}>
-        History
-      </Text>
-
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel="Open reports"
-        hitSlop={6}
-        onPress={onPressReports}
-        activeScale={0.94}
-        style={[styles.reportsButton, { top: insets.top + 26 }]}>
-        <ReportsIcon size={20} />
-      </PressableScale>
-
-      <View style={[styles.filters, { top: insets.top + 80 }]}>
-        <FilterPills value={filter} onChange={onChangeFilter} />
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Open reports"
+            hitSlop={12}
+            onPress={onPressReports}
+            activeScale={0.94}
+            activeOpacity={0.7}
+            style={styles.reports}>
+            <ReportsIcon size={14} color={colors.inkMuted} />
+            <Text style={styles.reportsLabel}>REPORTS</Text>
+          </PressableScale>
+        </View>
       </View>
     </View>
   );
@@ -66,62 +53,48 @@ export function HistoryHeader({
 
 const styles = StyleSheet.create({
   header: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: 'hidden',
+    paddingHorizontal: 20,
   },
-  wave: {
-    position: 'absolute',
-    top: 0,
-    left: -30,
-    right: -30,
-    height: 218,
+  top: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
   },
-  decorations: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+  left: {
+    flex: 1,
+    minWidth: 0,
   },
-  sparkleOne: {
-    position: 'absolute',
-    top: 20,
-    left: 96,
-  },
-  sparkleTwo: {
-    position: 'absolute',
-    top: 22,
-    left: 264,
-  },
-  sparkleThree: {
-    position: 'absolute',
-    top: 70,
-    left: 150,
+  eyebrow: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 12,
+    letterSpacing: 1.05,
+    color: colors.ink,
   },
   title: {
-    position: 'absolute',
-    left: layout.screenPadding,
-    right: layout.screenPadding + 48,
-    fontFamily: fonts.bold,
-    fontSize: 28,
-    lineHeight: 34,
-    color: colors.white,
+    marginTop: 2,
+    fontFamily: fonts.display,
+    fontSize: 36,
+    lineHeight: 41,
+    letterSpacing: -0.9,
+    color: colors.ink,
   },
-  reportsButton: {
-    position: 'absolute',
-    right: layout.screenPadding,
-    width: 40,
-    height: 40,
-    borderRadius: radii.pill,
+  right: {
+    alignItems: 'flex-end',
+    marginTop: 16,
+  },
+  reports: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.whiteGhost,
+    gap: 4,
+    marginTop: 6,
+    paddingVertical: 3,
   },
-  filters: {
-    position: 'absolute',
-    left: layout.screenPadding,
+  reportsLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    lineHeight: 11,
+    letterSpacing: 0.9,
+    color: colors.inkMuted,
   },
 });

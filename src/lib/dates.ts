@@ -107,6 +107,15 @@ export function formatLedgerWeekday(date: Date): string {
   return WEEKDAYS[date.getDay()].toUpperCase();
 }
 
+/** "TODAY" or "NOV 29  /  SUNDAY" — a day heading in the v3 History ledger. */
+export function formatLedgerDayHeading(date: Date, today: Date = new Date()): string {
+  if (daysBetween(today, date) === 0) return 'TODAY';
+
+  return `${MONTHS[date.getMonth()].toUpperCase()} ${date.getDate()}  /  ${WEEKDAYS[
+    date.getDay()
+  ].toUpperCase()}`;
+}
+
 /** A new date `offset` days after `date`, keeping local midnight. */
 export function addDays(date: Date, offset: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);

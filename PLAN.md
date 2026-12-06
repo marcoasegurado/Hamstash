@@ -275,6 +275,19 @@ The approved v3 "Larder" identity. Later redesign steps (History, Categories, Se
 - [x] Keep pull-to-refresh, focus/data refresh, app-resume refresh, offline line, error retry and allowance notifications
       **Done when:** Home renders all four moods from the real allowance data and the new nav opens every tab and Add transaction. ✅
 
+## Step 25 — Larder redesign: History v3 (The Ledger)
+
+Figma: History v3 node `110:345` (page `105:280`). Search stays deferred, so Reports takes the top-right slot.
+
+- [x] Bookplate header: "THE LARDER / ENTRY BOOK", "The Ledger", BOOK 01 stamp and the Reports button
+- [x] Ruled month stepper built from the new v3 `MonthStepper`
+- [x] All / Expenses / Income tabs with live entry counts and the active underline
+- [x] NET MOVEMENT / IN / OUT totals that follow the active filter
+- [x] Perforated tear edge, numbered ledger rows, day headings and per-day totals
+- [x] Keep tap-to-edit, swipe-to-delete with confirmation, pull-to-refresh, focus/data refresh, app-resume refresh, the offline line, and loading/empty/error states
+- [x] Opaque entry rows so the swipe delete action only appears after swiping
+      **Done when:** History matches the Larder ledger at 360 × 800 and every interaction still works. ✅
+
 ---
 
 ## Later ideas

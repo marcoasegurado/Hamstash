@@ -1,57 +1,165 @@
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TransactionRowSkeleton } from '@/components/history/transaction-row-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
-import { radii, layout, spacing } from '@/theme';
+import { colors } from '@/theme';
 
-/** Loading state for the History screen: month pill, day groups and rows. */
-export function HistorySkeleton() {
+function LedgerSkeletonLine() {
   return (
-    <View style={styles.content} accessible accessibilityLabel="Loading your history">
-      <View style={styles.monthRow}>
-        <Skeleton width={36} height={36} radius={radii.row} delay={0} />
-        <Skeleton width={128} height={16} delay={60} />
-        <Skeleton width={36} height={36} radius={radii.row} delay={120} />
+    <View style={styles.entry}>
+      <Skeleton width={18} height={9} radius={0} style={styles.fill} />
+      <View style={styles.entryTexts}>
+        <Skeleton width={124} height={12} radius={0} style={styles.fill} />
+        <Skeleton width={82} height={8} radius={0} style={styles.fill} />
+      </View>
+      <Skeleton width={58} height={9} radius={0} style={styles.fill} />
+    </View>
+  );
+}
+
+/** Paper-coloured placeholder for History v3 while the month loads. */
+export function HistorySkeleton() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      style={[styles.page, { paddingTop: insets.top + 12 }]}
+      accessible
+      accessibilityLabel="Loading the ledger">
+      <View style={styles.top}>
+        <View style={styles.left}>
+          <Skeleton width={142} height={9} radius={0} style={styles.fill} />
+          <Skeleton width={186} height={34} radius={0} style={[styles.fill, styles.title]} />
+        </View>
+        <View style={styles.right}>
+          <Skeleton width={64} height={22} radius={0} style={styles.fill} />
+          <Skeleton width={50} height={9} radius={0} style={[styles.fill, styles.reports]} />
+        </View>
       </View>
 
-      <View style={styles.group}>
-        <View style={styles.groupHeader}>
-          <Skeleton width={64} height={11} delay={120} />
-          <Skeleton width={58} height={11} delay={160} />
-        </View>
-        <TransactionRowSkeleton delay={180} />
-        <TransactionRowSkeleton delay={240} />
+      <View style={styles.month}>
+        <Skeleton width={16} height={24} radius={0} style={styles.fill} />
+        <Skeleton width={148} height={14} radius={0} style={styles.fill} />
+        <Skeleton width={16} height={24} radius={0} style={styles.fill} />
       </View>
 
-      <View style={styles.group}>
-        <View style={styles.groupHeader}>
-          <Skeleton width={84} height={11} delay={220} />
-          <Skeleton width={52} height={11} delay={260} />
+      <View style={styles.filters}>
+        <Skeleton width={40} height={9} radius={0} style={styles.fill} />
+        <Skeleton width={62} height={9} radius={0} style={styles.fill} />
+        <Skeleton width={54} height={9} radius={0} style={styles.fill} />
+      </View>
+
+      <View style={styles.totals}>
+        <View style={styles.net}>
+          <Skeleton width={80} height={8} radius={0} style={styles.fill} />
+          <Skeleton width={166} height={36} radius={0} style={[styles.fill, styles.amount]} />
         </View>
-        <TransactionRowSkeleton delay={280} />
+        <View style={styles.side}>
+          <Skeleton width={98} height={10} radius={0} style={styles.fill} />
+          <Skeleton width={98} height={10} radius={0} style={styles.fill} />
+        </View>
+      </View>
+
+      <View style={styles.tear} />
+
+      <View style={styles.rows}>
+        <Skeleton width={74} height={9} radius={0} style={styles.fill} />
+        <LedgerSkeletonLine />
+        <LedgerSkeletonLine />
+        <Skeleton width={98} height={9} radius={0} style={[styles.fill, styles.day]} />
+        <LedgerSkeletonLine />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg - 2,
+  page: {
+    paddingHorizontal: 20,
+    paddingBottom: 32,
   },
-  monthRow: {
+  fill: {
+    backgroundColor: colors.inkWash,
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  left: {
+    gap: 8,
+  },
+  title: {
+    marginTop: 2,
+  },
+  right: {
+    alignItems: 'flex-end',
+    gap: 14,
+    marginTop: 7,
+  },
+  reports: {
+    marginRight: 2,
+  },
+  month: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 16,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.ledgerRule,
   },
-  group: {
-    gap: spacing.tight,
-  },
-  groupHeader: {
+  filters: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 12,
+    paddingTop: 7,
+    paddingBottom: 9,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.ledgerRule,
+  },
+  totals: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 18,
+    paddingBottom: 20,
+  },
+  net: {
+    gap: 8,
+  },
+  amount: {
+    marginTop: 2,
+  },
+  side: {
+    gap: 12,
+    marginRight: 2,
+  },
+  tear: {
+    height: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.ledgerRule,
+    marginTop: 4,
+  },
+  rows: {
+    paddingTop: 16,
+    gap: 10,
+  },
+  day: {
+    marginTop: 7,
+  },
+  entry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.ledgerRule,
+  },
+  entryTexts: {
+    flex: 1,
+    gap: 6,
+    marginLeft: 10,
   },
 });
