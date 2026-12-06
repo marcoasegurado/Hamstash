@@ -51,6 +51,16 @@ const MASCOT_WIDTH = {
   sad: 150,
 } as const;
 
+/** Scale the big balance down as it grows so it always fits beside the ladder. */
+function heroAmountType(whole: string): { fontSize: number; lineHeight: number } {
+  const length = whole.length;
+  if (length <= 4) return { fontSize: 72, lineHeight: 76 };
+  if (length === 5) return { fontSize: 68, lineHeight: 72 };
+  if (length === 6) return { fontSize: 58, lineHeight: 62 };
+  if (length === 7) return { fontSize: 50, lineHeight: 54 };
+  return { fontSize: 44, lineHeight: 48 };
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -196,16 +206,22 @@ export default function HomeScreen() {
 
                 <View style={styles.slabMain}>
                   <Text style={styles.heroLabel}>LEFT TO SPEND</Text>
-                  <Text
-                    style={styles.heroAmount}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.45}>
-                    {overspent ? '−' : ''}
-                    <Text style={styles.heroCurrency}>₱</Text>
-                    <Text style={styles.heroWhole}>{whole}</Text>
-                    <Text style={styles.heroCents}>.{cents}</Text>
-                  </Text>
+                  <View style={styles.heroAmountRow}>
+                    <Text style={styles.heroCurrency} allowFontScaling={false}>
+                      {overspent ? '−₱' : '₱'}
+                    </Text>
+                    <Text
+                      style={[styles.heroWhole, heroAmountType(whole)]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.35}
+                      allowFontScaling={false}>
+                      {whole}
+                    </Text>
+                    <Text style={styles.heroCents} allowFontScaling={false}>
+                      .{cents}
+                    </Text>
+                  </View>
 
                   <View style={styles.heroRule} />
 
@@ -423,6 +439,7 @@ const styles = StyleSheet.create({
   },
   slabMain: {
     flex: 1,
+    minWidth: 0,
   },
   heroLabel: {
     fontFamily: fonts.mono,
@@ -431,28 +448,32 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     color: colors.inkSoft,
   },
-  heroAmount: {
+  heroAmountRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     marginTop: 4,
-    fontFamily: fonts.display,
-    fontSize: 72,
-    lineHeight: 76,
-    letterSpacing: -2.16,
-    color: colors.ink,
   },
   heroCurrency: {
+    marginTop: 4,
     fontFamily: fonts.displayBold,
     fontSize: 24,
     lineHeight: 28,
+    color: colors.ink,
   },
   heroWhole: {
+    flexShrink: 1,
+    minWidth: 0,
     fontFamily: fonts.display,
-    fontSize: 72,
-    lineHeight: 76,
+    letterSpacing: -1.8,
+    color: colors.ink,
   },
   heroCents: {
+    alignSelf: 'flex-end',
+    marginBottom: 10,
     fontFamily: fonts.mono,
     fontSize: 16,
     lineHeight: 20,
+    color: colors.ink,
   },
   heroRule: {
     height: 1,

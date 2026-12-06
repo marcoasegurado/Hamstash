@@ -80,27 +80,29 @@ export function AddSeedButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       activeScale={0.94}
       style={styles.addButton}>
-      <Svg
-        width={64}
-        height={40}
-        viewBox="0 0 64 40"
-        fill="none"
-        style={styles.addSeedArt}>
-        <Path
-          d="M62 20C46.5 4 25 1 12.5 6C3.5 10 3.5 30 12.5 34C25 39 46.5 36 62 20Z"
-          fill={colors.seedGold}
-          stroke={colors.ink}
-          strokeWidth={1.6}
-        />
-        <Path
-          d="M16 12C26 8.5 40 10 51 16M13 20H54M16 28C26 31.5 40 30 51 24"
-          stroke={colors.ink}
-          strokeOpacity={0.28}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-        />
-      </Svg>
-      <Plus size={22} color={colors.ink} strokeWidth={2.4} />
+      <View style={styles.addSeedBox}>
+        <Svg
+          width={64}
+          height={40}
+          viewBox="0 0 64 40"
+          fill="none"
+          style={styles.addSeedArt}>
+          <Path
+            d="M62 20C46.5 4 25 1 12.5 6C3.5 10 3.5 30 12.5 34C25 39 46.5 36 62 20Z"
+            fill={colors.seedGold}
+            stroke={colors.ink}
+            strokeWidth={1.6}
+          />
+          <Path
+            d="M16 12C26 8.5 40 10 51 16M13 20H54M16 28C26 31.5 40 30 51 24"
+            stroke={colors.ink}
+            strokeOpacity={0.28}
+            strokeWidth={1.4}
+            strokeLinecap="round"
+          />
+        </Svg>
+        <Plus size={22} color={colors.ink} strokeWidth={2.4} />
+      </View>
     </PressableScale>
   );
 }
@@ -118,8 +120,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addButton: {
-    width: 68,
-    height: 44,
+    width: 76,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addSeedBox: {
+    width: 64,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -127,5 +135,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
+    transform: [{ rotate: '-18deg' }],
   },
 });
