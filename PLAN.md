@@ -337,6 +337,20 @@ Figma: Sign up v3 node `121:593`. Figma shows three fields; the app needs a user
 - [x] Add the excited mascot from Figma node `53:161` and keep keyboard-aware scrolling and the dark status bar
       **Done when:** Sign up matches the First Entry at 360 × 800 and a new account can be created with a username, email and password. ✅
 
+## Step 30 — Larder redesign: Add transaction v3 (The Entry Slip)
+
+Figma: Transaction v3 node `116:399`. Covers both the new entry and the edit entry.
+
+- [x] Slip header with the "THE LARDER / NEW ENTRY" eyebrow, "Add to the ledger" title, ENTRY / 01 stamp, back box and calm mascot
+- [x] MONEY OUT / MONEY IN slip tabs with the − and + signs, red and moss selected fills
+- [x] Big ruled amount line with the ₱ mark, `.00` cents suffix and the full-amount hint
+- [x] CATEGORY grid of 76 × 31 chips with uppercase mono labels, sage selection and the dashed NEW slot
+- [x] Ruled DATE, REPEAT and NOTE / OPTIONAL lines, with the repeat choices underlined
+- [x] "THIS ENTRY WILL BE ADDED TO YOUR <MONTH> LEDGER" meta line and the moss POST EXPENSE / POST INCOME action
+- [x] Paper background with margin rules, paper-toned skeleton and success overlay
+- [x] Keep edit mode, category creation, repeat schedules, validation, keyboard-aware scrolling and the load-error state
+      **Done when:** Add transaction matches the Entry Slip at 360 × 800 and saving an expense or income still works. ✅
+
 ---
 
 ## Later ideas
