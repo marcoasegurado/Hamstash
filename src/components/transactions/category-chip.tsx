@@ -2,9 +2,9 @@ import { Plus } from 'lucide-react-native';
 import { StyleSheet, Text } from 'react-native';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { accentForColor } from '@/lib/category-colors';
+import { glyphColorForCategory } from '@/lib/category-glyph';
 import { iconForCategory } from '@/lib/category-icons';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 import type { Category } from '@/types/models';
 
 type CategoryChipProps = {
@@ -13,6 +13,7 @@ type CategoryChipProps = {
   onPress: (category: Category) => void;
 };
 
+/** One 76 × 31 slot in the entry-category grid (Figma node 116:496). */
 export function CategoryChip({ category, isSelected, onPress }: CategoryChipProps) {
   const Icon = iconForCategory(category.icon);
 
@@ -22,15 +23,16 @@ export function CategoryChip({ category, isSelected, onPress }: CategoryChipProp
       accessibilityLabel={category.name}
       accessibilityState={{ selected: isSelected }}
       onPress={() => onPress(category)}
-      activeScale={0.95}
-      style={[styles.chip, isSelected ? styles.selected : styles.idle]}>
+      activeScale={0.96}
+      activeOpacity={0.75}
+      style={[styles.chip, isSelected && styles.selected]}>
       <Icon
         size={16}
-        color={isSelected ? colors.white : accentForColor(category.color ?? colors.textMuted)}
+        color={glyphColorForCategory(category.color)}
         strokeWidth={2}
       />
-      <Text style={[styles.label, isSelected ? styles.labelSelected : styles.labelIdle]} numberOfLines={1}>
-        {category.name}
+      <Text style={styles.label} numberOfLines={1}>
+        {category.name.toUpperCase()}
       </Text>
     </PressableScale>
   );
@@ -42,53 +44,43 @@ export function NewCategoryChip({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="New category"
       onPress={onPress}
-      activeScale={0.95}
+      activeScale={0.96}
+      activeOpacity={0.75}
       style={[styles.chip, styles.new]}>
-      <Plus size={16} color={colors.primary} strokeWidth={2.5} />
-      <Text style={[styles.label, styles.newLabel]}>New</Text>
+      <Plus size={16} color={colors.inkMuted} strokeWidth={2} />
+      <Text style={[styles.label, styles.newLabel]} numberOfLines={1}>
+        NEW
+      </Text>
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
+    width: '23.75%',
+    height: 31,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.micro,
-    maxWidth: '100%',
-    paddingLeft: spacing.md,
-    paddingRight: spacing.lg - 2,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-  },
-  idle: {
-    backgroundColor: colors.white,
-    borderColor: colors.border,
+    gap: 4,
+    paddingHorizontal: 4,
   },
   selected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    ...shadows.segment,
+    backgroundColor: colors.sage,
   },
   new: {
-    backgroundColor: colors.white,
-    borderColor: colors.primaryLighter,
+    borderWidth: 1,
+    borderColor: colors.ledgerRule,
     borderStyle: 'dashed',
   },
   label: {
     flexShrink: 1,
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  labelIdle: {
-    color: colors.primaryDark,
-  },
-  labelSelected: {
-    color: colors.white,
+    fontFamily: fonts.mono,
+    fontSize: 7.2,
+    lineHeight: 10,
+    letterSpacing: 0.15,
+    color: colors.ink,
   },
   newLabel: {
-    color: colors.primary,
+    color: colors.inkMuted,
   },
 });

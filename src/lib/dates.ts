@@ -147,6 +147,26 @@ export function formatStampDate(date: Date): string {
   )}, ${date.getFullYear()}`;
 }
 
+/** "NOVEMBER" — the ledger month named under the v3 entry slip. */
+export function formatLedgerMonth(date: Date): string {
+  return MONTHS_LONG[date.getMonth()].toUpperCase();
+}
+
+/** "TODAY  ·  DEC 04, 2026" — the date line on the v3 entry slip. */
+export function formatEntryDate(date: Date, today: Date = new Date()): string {
+  const days = daysBetween(today, date);
+  const day =
+    days === 0
+      ? 'TODAY'
+      : days === -1
+        ? 'YESTERDAY'
+        : days === 1
+          ? 'TOMORROW'
+          : WEEKDAYS[date.getDay()].toUpperCase();
+
+  return `${day}  ·  ${formatStampDate(date)}`;
+}
+
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
 export function formatTransactionDate(date: Date, today: Date = new Date()): string {
   const days = daysBetween(today, date);

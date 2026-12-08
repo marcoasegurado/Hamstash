@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   scrim: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.paper,
     zIndex: 10,
     elevation: 10,
   },
@@ -142,9 +142,9 @@ const styles = StyleSheet.create({
     color: colors.coinText,
   },
   label: {
-    fontFamily: fonts.bold,
-    fontSize: 20,
-    lineHeight: 26,
-    color: colors.primaryDark,
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.ink,
   },
 });
