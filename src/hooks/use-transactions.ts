@@ -30,11 +30,17 @@ type UseTransactionsResult = {
   addTransaction: (input: TransactionInput) => Promise<TransactionResult>;
   updateTransaction: (id: string, input: TransactionInput) => Promise<TransactionResult>;
   getTransaction: (id: string) => Promise<TransactionResult>;
+  /** Undo a just-created entry, optionally removing its repeat schedule too. */
+  deleteTransaction: (
+    id: string,
+    recurringId?: string | null,
+  ) => Promise<{ error: string | null }>;
 };
 
 const SAVE_ERROR = 'Could not save the transaction. Check your connection and try again.';
 const UPDATE_ERROR = 'Could not save your changes. Check your connection and try again.';
 const LOAD_ERROR = 'Could not load that transaction. Try again in a moment.';
+const DELETE_ERROR = 'Could not undo the entry. Check your connection and try again.';
 const NOT_FOUND_ERROR = 'That transaction could not be found.';
 const REPEAT_ERROR =
   'Could not save the repeat schedule. Run the latest Supabase migration and try again.';
@@ -214,5 +220,47 @@ export function useTransactions(): UseTransactionsResult {
     [userId],
   );
 
-  return { isSaving, addTransaction, updateTransaction, getTransaction };
+  const deleteTransaction = useCallback(
+    async (id: string, recurringId: string | null = null): Promise<{ error: string | null }> => {
+      if (!userId) {
+        return { error: 'You need to be logged in to undo an entry.' };
+      }
+
+      try {
+        // The schedule goes first so the deleted entry is not recreated.
+        if (recurringId) {
+          const { error: scheduleError } = await supabase
+            .from('recurring_transactions')
+            .delete()
+            .eq('id', recurringId)
+            .eq('user_id', userId);
+
+          if (scheduleError) {
+            console.warn('Removing the repeat schedule failed:', scheduleError.message);
+            return { error: DELETE_ERROR };
+          }
+        }
+
+        const { error } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', userId);
+
+        if (error) {
+          console.warn('Undoing the transaction failed:', error.message);
+          return { error: DELETE_ERROR };
+        }
+
+        notifyDataChanged();
+        return { error: null };
+      } catch (error) {
+        console.warn('Undoing the transaction failed:', error);
+        return { error: DELETE_ERROR };
+      }
+    },
+    [userId],
+  );
+
+  return { isSaving, addTransaction, updateTransaction, getTransaction, deleteTransaction };
 }

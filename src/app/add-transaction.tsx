@@ -6,6 +6,7 @@ import { Alert, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryFormSheet } from '@/components/categories/category-form-sheet';
+import { useToast } from '@/components/feedback/toast-provider';
 import { AddTransactionHeader } from '@/components/transactions/add-transaction-header';
 import { AmountCard } from '@/components/transactions/amount-card';
 import { CategoryChip, NewCategoryChip } from '@/components/transactions/category-chip';
@@ -13,7 +14,6 @@ import { EntryDateField } from '@/components/transactions/entry-date-field';
 import { EntryNoteField } from '@/components/transactions/entry-note-field';
 import { EntryRepeatField } from '@/components/transactions/entry-repeat-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
-import { SaveSuccess } from '@/components/transactions/save-success';
 import {
   CategoryChipsSkeleton,
   TransactionFormSkeleton,
@@ -26,7 +26,7 @@ import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import { useTransactions } from '@/hooks/use-transactions';
 import { fetchCategoryMonthSpent } from '@/lib/category-spending';
-import { formatLedgerMonth, parseDateOnly, toDateOnly } from '@/lib/dates';
+import { formatLedgerMonth, formatToastDay, parseDateOnly, toDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts } from '@/theme';
 import type { RepeatChoice, TransactionType } from '@/types/models';
@@ -45,7 +45,9 @@ export default function AddTransactionScreen() {
     addCategory,
     refetch: refetchCategories,
   } = useCategories();
-  const { addTransaction, updateTransaction, getTransaction, isSaving } = useTransactions();
+  const { addTransaction, updateTransaction, getTransaction, deleteTransaction, isSaving } =
+    useTransactions();
+  const { showSavedToast } = useToast();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
 
@@ -62,7 +64,6 @@ export default function AddTransactionScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoadingTransaction, setIsLoadingTransaction] = useState(isEditing);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
 
   const keyboardHeight = useKeyboardHeight();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -156,9 +157,32 @@ export default function AddTransactionScreen() {
 
     await warnIfOverLimit();
 
-    // Celebrate the save, then head back (the overlay reports when it is done).
+    // Show the saved slip over the bottom nav, then head back.
     Keyboard.dismiss();
-    setIsSaved(true);
+
+    const categoryName = categories.find((item) => item.id === categoryId)?.name ?? null;
+    const subject = (note.trim() || categoryName || (type === 'expense' ? 'Expense' : 'Income'))
+      .slice(0, 22);
+    const verb = isEditing ? 'updated' : type === 'expense' ? 'saved' : 'added';
+    const savedId = result.transaction?.id;
+    const onUndo =
+      !isEditing && repeat === 'never' && savedId
+        ? () => {
+            void deleteTransaction(savedId).then((undo) => {
+              if (undo.error) Alert.alert('Could not undo the entry', undo.error);
+            });
+          }
+        : undefined;
+
+    showSavedToast({
+      type,
+      title: `${subject} ${verb}`,
+      detail: `${(categoryName ?? (type === 'expense' ? 'Expense' : 'Income')).toUpperCase()}  ·  ${formatToastDay(date)}`,
+      amount: `${type === 'expense' ? '−' : '+'}${formatCurrency(parsedAmount)}`,
+      onUndo,
+    });
+
+    goBack();
   }
 
   /**
@@ -419,8 +443,6 @@ export default function AddTransactionScreen() {
         onChange={setDate}
         onClose={() => setShowDatePicker(false)}
       />
-
-      {isSaved ? <SaveSuccess onDone={goBack} /> : null}
     </View>
   );
 }

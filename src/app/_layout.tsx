@@ -21,6 +21,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ToastProvider } from '@/components/feedback/toast-provider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
 import { useRunDueRecurring } from '@/hooks/use-run-due-recurring';
@@ -88,7 +89,7 @@ function RootNavigator() {
   }
 
   return (
-    <>
+    <ToastProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -103,7 +104,7 @@ function RootNavigator() {
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
       </Stack>
-    </>
+    </ToastProvider>
   );
 }
 

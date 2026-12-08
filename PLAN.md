@@ -351,6 +351,18 @@ Figma: Transaction v3 node `116:399`. Covers both the new entry and the edit ent
 - [x] Keep edit mode, category creation, repeat schedules, validation, keyboard-aware scrolling and the load-error state
       **Done when:** Add transaction matches the Entry Slip at 360 × 800 and saving an expense or income still works. ✅
 
+## Step 31 — Larder redesign: Transaction saved toast
+
+Figma: `119:464` (Toast / Transaction Saved) and the interaction kit at `119:515`. Replaces the full-screen mascot overlay.
+
+- [x] Root-level toast host above the bottom navigation (survives the trip back from the entry slip)
+- [x] 320 × 78 paper slip: flow accent bar, sage mascot field, LEDGER UPDATED eyebrow, title, category · day detail, signed amount
+- [x] Red accent for money out, moss for money in; UNDO outlined in the same accent
+- [x] Show for about 4 seconds with a soft fade/slide, reduced-motion friendly
+- [x] UNDO removes the entry it just created (repeat saves show no undo)
+- [x] Edit saves show "updated" without undo
+      **Done when:** Saving from the entry slip lands back on the previous screen with the toast above the nav, and UNDO removes the new entry. ✅
+
 ---
 
 ## Later ideas

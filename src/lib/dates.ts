@@ -167,6 +167,17 @@ export function formatEntryDate(date: Date, today: Date = new Date()): string {
   return `${day}  ·  ${formatStampDate(date)}`;
 }
 
+/** "TODAY", "YESTERDAY", "TOMORROW", or "DEC 04" — the saved-toast detail line. */
+export function formatToastDay(date: Date, today: Date = new Date()): string {
+  const days = daysBetween(today, date);
+
+  if (days === 0) return 'TODAY';
+  if (days === -1) return 'YESTERDAY';
+  if (days === 1) return 'TOMORROW';
+
+  return `${MONTHS[date.getMonth()].toUpperCase()} ${String(date.getDate()).padStart(2, '0')}`;
+}
+
 /** "Today, Nov 30, 2026", "Yesterday, …", or "Mon, Dec 1, 2026". */
 export function formatTransactionDate(date: Date, today: Date = new Date()): string {
   const days = daysBetween(today, date);
