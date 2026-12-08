@@ -314,6 +314,55 @@ Figma: Settings v3 node `118:450`. The PIN & biometrics row stays hidden (out of
 - [x] Remove the old purple settings rows and avatar
       **Done when:** Settings matches the Keeper's Record at 360 × 800, allowance editing still works, the reminder toggles still work, and sign out still asks first. ✅
 
+## Step 28 — Larder redesign: Login v3 (The Larder Entry) + Home tear fix
+
+Figma: Login v3 node `121:544`. Login keeps the username lookup, so field 01 is labelled "USERNAME OR EMAIL" instead of "EMAIL ADDRESS".
+
+- [x] Sage member-entry header with the MEMBER 01 stamp, headline, happy mascot and torn edge
+- [x] Ruled entry fields with the index, divider, mono label, ink baseline and password eye
+- [x] Moss OPEN MY LARDER action, forgot-password link, privacy line and create-account footer
+- [x] Keep keyboard-aware scrolling, validation, the error line and the dark status bar on paper
+- [x] Sit the Home and prompt perforations on the slab's bottom edge so the notches read as a ticket tear
+      **Done when:** Login matches the Larder Entry at 360 × 800, username login still works, and the Home tear reads as a ticket edge. ✅
+
+## Step 29 — Larder redesign: Sign up v3 (The First Entry)
+
+Figma: Sign up v3 node `121:593`. Figma shows three fields; the app needs a username, so field 01 is added and the existing email/password requirements are kept.
+
+- [x] Sage first-entry header with the NEW MEMBER stamp, headline, excited mascot and torn edge
+- [x] Ruled fields for username, email, password and confirm password, each with the ledger baseline and eye controls
+- [x] Password note, error and confirmation-notice lines in the ledger style
+- [x] Moss CREATE MY LEDGER action with a creating state
+- [x] Already-have-a-ledger footer that returns to the existing Login screen
+- [x] Add the excited mascot from Figma node `53:161` and keep keyboard-aware scrolling and the dark status bar
+      **Done when:** Sign up matches the First Entry at 360 × 800 and a new account can be created with a username, email and password. ✅
+
+## Step 30 — Larder redesign: Add transaction v3 (The Entry Slip)
+
+Figma: Transaction v3 node `116:399`. Covers both the new entry and the edit entry.
+
+- [x] Slip header with the "THE LARDER / NEW ENTRY" eyebrow, "Add to the ledger" title, ENTRY / 01 stamp, back box and calm mascot
+- [x] MONEY OUT / MONEY IN slip tabs with the − and + signs, red and moss selected fills
+- [x] Big ruled amount line with the ₱ mark, `.00` cents suffix and the full-amount hint
+- [x] CATEGORY grid of 76 × 31 chips with uppercase mono labels, sage selection and the dashed NEW slot
+- [x] Ruled DATE, REPEAT and NOTE / OPTIONAL lines, with the repeat choices underlined
+- [x] "THIS ENTRY WILL BE ADDED TO YOUR <MONTH> LEDGER" meta line and the moss POST EXPENSE / POST INCOME action
+- [x] Paper background with margin rules, paper-toned skeleton and success overlay
+- [x] Keep edit mode, category creation, repeat schedules, validation, keyboard-aware scrolling and the load-error state
+      **Done when:** Add transaction matches the Entry Slip at 360 × 800 and saving an expense or income still works. ✅
+
+## Step 31 — Larder redesign: Transaction saved toast
+
+Figma: `119:464` (Toast / Transaction Saved) and the interaction kit at `119:515`. Replaces the full-screen mascot overlay.
+
+- [x] Root-level toast host above the bottom navigation (survives the trip back from the entry slip)
+- [x] 320 × 78 paper slip: flow accent bar, sage mascot field, LEDGER UPDATED eyebrow, title, category · day detail, signed amount
+- [x] Red accent for money out, moss for money in; UNDO outlined in the same accent
+- [x] Show for about 4 seconds with a soft fade/slide, reduced-motion friendly
+- [x] UNDO removes the entry it just created (repeat saves show no undo)
+- [x] Edit saves show "updated" without undo
+      **Done when:** Saving from the entry slip lands back on the previous screen with the toast above the nav, and UNDO removes the new entry. ✅
+
 ---
 
 ## Later ideas

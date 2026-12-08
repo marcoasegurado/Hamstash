@@ -1,8 +1,7 @@
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
 type TypeToggleProps = {
@@ -11,17 +10,18 @@ type TypeToggleProps = {
 };
 
 const SEGMENTS = [
-  { type: 'expense', label: 'Expense', icon: ArrowUpRight },
-  { type: 'income', label: 'Income', icon: ArrowDownLeft },
+  { type: 'expense', sign: '−', label: 'MONEY OUT' },
+  { type: 'income', sign: '+', label: 'MONEY IN' },
 ] as const;
 
-/** Expense / Income segmented control (Figma node 27:14). */
+/** Money out / money in slip tabs (Figma node 116:408–413). */
 export function TypeToggle({ value, onChange }: TypeToggleProps) {
   return (
     <View style={styles.container}>
       {SEGMENTS.map((segment) => {
         const isSelected = value === segment.type;
-        const Icon = segment.icon;
+        const selectedStyle =
+          segment.type === 'expense' ? styles.selectedOut : styles.selectedIn;
 
         return (
           <PressableScale
@@ -30,15 +30,15 @@ export function TypeToggle({ value, onChange }: TypeToggleProps) {
             accessibilityLabel={segment.label}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onChange(segment.type)}
-            activeScale={0.97}
-            activeOpacity={0.9}
-            style={[styles.segment, isSelected && styles.segmentSelected]}>
-            <Icon
-              size={18}
-              color={isSelected ? colors.white : colors.textMuted}
-              strokeWidth={2}
-            />
-            <Text style={[styles.label, isSelected && styles.labelSelected]}>{segment.label}</Text>
+            activeScale={0.98}
+            activeOpacity={0.85}
+            style={[styles.segment, isSelected && selectedStyle]}>
+            <Text style={[styles.sign, isSelected && styles.labelSelected]}>
+              {segment.sign}
+            </Text>
+            <Text style={[styles.label, isSelected && styles.labelSelected]}>
+              {segment.label}
+            </Text>
           </PressableScale>
         );
       })}
@@ -48,33 +48,42 @@ export function TypeToggle({ value, onChange }: TypeToggleProps) {
 
 const styles = StyleSheet.create({
   container: {
+    width: 246,
     flexDirection: 'row',
-    padding: spacing.xs,
-    gap: spacing.xs,
-    backgroundColor: colors.white,
-    borderRadius: radii.pill,
-    ...shadows.cardSoft,
+    gap: 8,
   },
   segment: {
-    flex: 1,
-    height: 44,
+    width: 119,
+    height: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
-    borderRadius: radii.md,
+    gap: 7,
+    borderWidth: 1,
+    borderColor: colors.ink,
   },
-  segmentSelected: {
-    backgroundColor: colors.primary,
-    ...shadows.segment,
+  selectedOut: {
+    backgroundColor: colors.moneyOut,
+    borderColor: colors.moneyOut,
+  },
+  selectedIn: {
+    backgroundColor: colors.moss,
+    borderColor: colors.moss,
+  },
+  sign: {
+    fontFamily: fonts.display,
+    fontSize: 20,
+    lineHeight: 24,
+    color: colors.ink,
   },
   label: {
-    fontFamily: fonts.semiBold,
-    fontSize: 15,
-    lineHeight: 20,
-    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    letterSpacing: 0.35,
+    color: colors.ink,
   },
   labelSelected: {
-    color: colors.white,
+    color: colors.paper,
   },
 });

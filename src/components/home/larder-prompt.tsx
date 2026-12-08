@@ -37,7 +37,9 @@ export function LarderPrompt({
         <PaperButton label={actionLabel} onPress={onPress} />
       </View>
 
-      <Perforation />
+      <View style={styles.perforation} pointerEvents="none">
+        <Perforation />
+      </View>
     </View>
   );
 }
@@ -82,5 +84,12 @@ const styles = StyleSheet.create({
   },
   action: {
     marginTop: 26,
+  },
+  // Straddle the slab's bottom edge so the holes read as a torn ticket edge.
+  perforation: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: -5,
   },
 });

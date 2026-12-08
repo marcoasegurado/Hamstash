@@ -1,42 +1,34 @@
-import { Check, StickyNote } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Check } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import {
-  Alert,
-  Keyboard,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryFormSheet } from '@/components/categories/category-form-sheet';
+import { useToast } from '@/components/feedback/toast-provider';
 import { AddTransactionHeader } from '@/components/transactions/add-transaction-header';
 import { AmountCard } from '@/components/transactions/amount-card';
 import { CategoryChip, NewCategoryChip } from '@/components/transactions/category-chip';
-import { DateField } from '@/components/transactions/date-field';
+import { EntryDateField } from '@/components/transactions/entry-date-field';
+import { EntryNoteField } from '@/components/transactions/entry-note-field';
+import { EntryRepeatField } from '@/components/transactions/entry-repeat-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
-import { SaveSuccess } from '@/components/transactions/save-success';
 import {
   CategoryChipsSkeleton,
   TransactionFormSkeleton,
 } from '@/components/transactions/transaction-form-skeleton';
 import { TypeToggle } from '@/components/transactions/type-toggle';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { RepeatField } from '@/components/ui/repeat-field';
-import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useAuth } from '@/hooks/use-auth';
+import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import { useTransactions } from '@/hooks/use-transactions';
 import { fetchCategoryMonthSpent } from '@/lib/category-spending';
-import { parseDateOnly, toDateOnly } from '@/lib/dates';
+import { formatLedgerMonth, formatToastDay, parseDateOnly, toDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
-import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
 import type { RepeatChoice, TransactionType } from '@/types/models';
 
 export default function AddTransactionScreen() {
@@ -53,7 +45,9 @@ export default function AddTransactionScreen() {
     addCategory,
     refetch: refetchCategories,
   } = useCategories();
-  const { addTransaction, updateTransaction, getTransaction, isSaving } = useTransactions();
+  const { addTransaction, updateTransaction, getTransaction, deleteTransaction, isSaving } =
+    useTransactions();
+  const { showSavedToast } = useToast();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
 
@@ -70,7 +64,6 @@ export default function AddTransactionScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoadingTransaction, setIsLoadingTransaction] = useState(isEditing);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
 
   const keyboardHeight = useKeyboardHeight();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -164,9 +157,32 @@ export default function AddTransactionScreen() {
 
     await warnIfOverLimit();
 
-    // Celebrate the save, then head back (the overlay reports when it is done).
+    // Show the saved slip over the bottom nav, then head back.
     Keyboard.dismiss();
-    setIsSaved(true);
+
+    const categoryName = categories.find((item) => item.id === categoryId)?.name ?? null;
+    const subject = (note.trim() || categoryName || (type === 'expense' ? 'Expense' : 'Income'))
+      .slice(0, 22);
+    const verb = isEditing ? 'updated' : type === 'expense' ? 'saved' : 'added';
+    const savedId = result.transaction?.id;
+    const onUndo =
+      !isEditing && repeat === 'never' && savedId
+        ? () => {
+            void deleteTransaction(savedId).then((undo) => {
+              if (undo.error) Alert.alert('Could not undo the entry', undo.error);
+            });
+          }
+        : undefined;
+
+    showSavedToast({
+      type,
+      title: `${subject} ${verb}`,
+      detail: `${(categoryName ?? (type === 'expense' ? 'Expense' : 'Income')).toUpperCase()}  ·  ${formatToastDay(date)}`,
+      amount: `${type === 'expense' ? '−' : '+'}${formatCurrency(parsedAmount)}`,
+      onUndo,
+    });
+
+    goBack();
   }
 
   /**
@@ -205,185 +221,212 @@ export default function AddTransactionScreen() {
     return result;
   }
 
-  const saveLabel = isEditing
-    ? 'Save changes'
-    : type === 'expense'
-      ? 'Save expense'
-      : 'Save income';
+  const saveLabel = isSaving
+    ? 'POSTING…'
+    : isEditing
+      ? 'SAVE CHANGES'
+      : type === 'expense'
+        ? 'POST EXPENSE'
+        : 'POST INCOME';
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
-
-      <AddTransactionHeader
-        onBack={goBack}
-        title={isEditing ? 'Edit transaction' : 'Add transaction'}
-      />
+      <StatusBar style="dark" />
 
       <View
-        style={[styles.sheetBackground, { top: insets.top + 126 }]}
+        style={[styles.marginLine, styles.marginLeft, { top: insets.top + 16 }]}
+        pointerEvents="none"
+      />
+      <View
+        style={[styles.marginLine, styles.marginRight, { top: insets.top + 16 }]}
         pointerEvents="none"
       />
 
-      {isEditing && isLoadingTransaction ? (
-        <ScrollView
-          style={[styles.scroll, { top: insets.top + 84 }]}
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: insets.bottom + spacing.xxl },
-          ]}
-          showsVerticalScrollIndicator={false}>
-          <TransactionFormSkeleton />
-        </ScrollView>
-      ) : loadFailed ? (
-        <View style={[styles.loadState, { top: insets.top + 126 }]}>
-          <View style={styles.loadErrorCard}>
-            <Text style={styles.loadErrorTitle}>Couldn’t open that transaction</Text>
-            <Text style={styles.loadErrorText}>{loadFailed}</Text>
-            <Button label="Go back" onPress={goBack} />
-          </View>
-        </View>
-      ) : (
       <ScrollView
         ref={scrollRef}
-        style={[styles.scroll, { top: insets.top + 84 }]}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + spacing.xxl + keyboardHeight },
+          {
+            paddingTop: insets.top + 20,
+            paddingBottom: insets.bottom + 28 + keyboardHeight,
+          },
         ]}
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}>
-        <TypeToggle
-          value={type}
-          onChange={(next) => {
-            setType(next);
-            setError(null);
-          }}
+        <AddTransactionHeader
+          onBack={goBack}
+          eyebrow={isEditing ? 'THE LARDER  /  EDIT ENTRY' : 'THE LARDER  /  NEW ENTRY'}
+          title={isEditing ? 'Edit the entry' : 'Add to the ledger'}
+          stamp={isEditing ? 'ENTRY  /  EDIT' : 'ENTRY  /  01'}
         />
 
-        <AmountCard
-          value={amount}
-          onChangeText={(next) => {
-            setAmount(next);
-            setError(null);
-          }}
-        />
-
-        <View style={styles.categorySection}>
-          <View style={styles.categoryHeader}>
-            <View style={styles.categoryTitleRow}>
-              <Text style={styles.categoryTitle}>Category</Text>
-              {type === 'income' ? <Text style={styles.optional}>Optional</Text> : null}
-            </View>
+        {isLoadingTransaction ? (
+          <TransactionFormSkeleton />
+        ) : loadFailed ? (
+          <View style={styles.loadErrorCard}>
+            <Text style={styles.loadErrorTitle}>Couldn’t open that transaction</Text>
+            <Text style={styles.loadErrorText}>{loadFailed}</Text>
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel="Manage categories"
-              hitSlop={8}
-              activeScale={0.97}
-              activeOpacity={0.6}
-              onPress={() => router.dismissTo('/categories')}>
-              <Text style={styles.manage}>Manage</Text>
+              accessibilityLabel="Go back"
+              activeScale={0.99}
+              activeOpacity={0.85}
+              onPress={goBack}
+              style={styles.loadErrorButton}>
+              <Text style={styles.loadErrorButtonLabel}>GO BACK</Text>
             </PressableScale>
           </View>
+        ) : (
+          <>
+            <View style={styles.toggle}>
+              <TypeToggle
+                value={type}
+                onChange={(next) => {
+                  setType(next);
+                  setError(null);
+                }}
+              />
+            </View>
 
-          {isLoadingCategories ? (
-            <CategoryChipsSkeleton />
-          ) : (
-            <>
-              <View style={styles.chips}>
-                {categories.map((category) => (
-                  <CategoryChip
-                    key={category.id}
-                    category={category}
-                    isSelected={category.id === categoryId}
-                    onPress={(selected) => {
-                      // Income categories are optional, so tapping the
-                      // selected chip again clears it.
-                      const isClearing = type === 'income' && selected.id === categoryId;
-                      setCategoryId(isClearing ? null : selected.id);
-                      setError(null);
-                    }}
-                  />
-                ))}
-                <NewCategoryChip onPress={() => setShowCategoryForm(true)} />
+            <View style={styles.amount}>
+              <AmountCard
+                type={type}
+                value={amount}
+                onChangeText={(next) => {
+                  setAmount(next);
+                  setError(null);
+                }}
+                onFocus={ensureVisible}
+              />
+            </View>
+
+            <View style={styles.categorySection}>
+              <View style={styles.categoryHeader}>
+                <Text style={styles.categoryTitle}>CATEGORY</Text>
+
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel="Manage categories"
+                  hitSlop={8}
+                  activeScale={0.97}
+                  activeOpacity={0.6}
+                  onPress={() => router.dismissTo('/categories')}>
+                  <Text style={styles.manage}>MANAGE</Text>
+                </PressableScale>
               </View>
 
-              {type === 'income' ? (
-                <Text style={styles.hint}>Optional — tap a selected category to clear it.</Text>
-              ) : null}
+              <View style={styles.categoryRule} />
 
-              {categoriesError && categories.length === 0 ? (
-                <View style={styles.categoriesError}>
-                  <Text style={styles.error}>{categoriesError}</Text>
-                  <PressableScale
-                    accessibilityRole="button"
-                    accessibilityLabel="Try loading categories again"
-                    hitSlop={8}
-                    activeScale={0.97}
-                    activeOpacity={0.6}
-                    onPress={() => {
-                      void refetchCategories();
-                    }}>
-                    <Text style={styles.manage}>Try again</Text>
-                  </PressableScale>
-                </View>
-              ) : null}
-            </>
-          )}
-        </View>
+              {isLoadingCategories ? (
+                <CategoryChipsSkeleton />
+              ) : (
+                <>
+                  <View style={styles.chips}>
+                    {categories.map((category) => (
+                      <CategoryChip
+                        key={category.id}
+                        category={category}
+                        isSelected={category.id === categoryId}
+                        onPress={(selected) => {
+                          // Income categories are optional, so tapping the
+                          // selected chip again clears it.
+                          const isClearing = type === 'income' && selected.id === categoryId;
+                          setCategoryId(isClearing ? null : selected.id);
+                          setError(null);
+                        }}
+                      />
+                    ))}
+                    <NewCategoryChip onPress={() => setShowCategoryForm(true)} />
+                  </View>
 
-        <DateField
-          value={date}
-          onPress={() => {
-            setShowDatePicker(true);
-          }}
-        />
+                  {type === 'income' ? (
+                    <Text style={styles.hint}>
+                      Optional — tap a selected category to clear it.
+                    </Text>
+                  ) : null}
 
-        {isEditing ? null : (
-          <RepeatField
-            value={repeat}
-            onChange={(next) => {
-              setRepeat(next);
-              setError(null);
-            }}
-          />
+                  {categoriesError && categories.length === 0 ? (
+                    <View style={styles.categoriesError}>
+                      <Text style={styles.error}>{categoriesError}</Text>
+                      <PressableScale
+                        accessibilityRole="button"
+                        accessibilityLabel="Try loading categories again"
+                        hitSlop={8}
+                        activeScale={0.97}
+                        activeOpacity={0.6}
+                        onPress={() => {
+                          void refetchCategories();
+                        }}>
+                        <Text style={styles.manage}>TRY AGAIN</Text>
+                      </PressableScale>
+                    </View>
+                  ) : null}
+                </>
+              )}
+            </View>
+
+            <View style={styles.dateField}>
+              <EntryDateField
+                value={date}
+                onPress={() => {
+                  setShowDatePicker(true);
+                }}
+              />
+            </View>
+
+            {isEditing ? null : (
+              <View style={styles.repeatField}>
+                <EntryRepeatField
+                  value={repeat}
+                  onChange={(next) => {
+                    setRepeat(next);
+                    setError(null);
+                  }}
+                />
+              </View>
+            )}
+
+            <View style={styles.noteField}>
+              <EntryNoteField
+                value={note}
+                onChangeText={(next) => {
+                  setNote(next);
+                  setError(null);
+                }}
+                onFocus={ensureVisible}
+              />
+            </View>
+
+            <Text style={styles.meta}>
+              {`THIS ENTRY WILL BE ADDED TO YOUR ${formatLedgerMonth(date)} LEDGER`}
+            </Text>
+
+            {error ? (
+              <Text style={styles.error} accessibilityLiveRegion="polite">
+                {error}
+              </Text>
+            ) : null}
+
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={saveLabel}
+              accessibilityState={{ busy: isSaving, disabled: isSaving }}
+              disabled={isSaving}
+              activeScale={0.99}
+              activeOpacity={0.85}
+              onPress={() => {
+                void handleSave();
+              }}
+              style={[styles.primary, isSaving && styles.primaryBusy]}>
+              <Text style={styles.primaryLabel}>{saveLabel}</Text>
+              <Check size={19} color={colors.paper} strokeWidth={2.5} />
+            </PressableScale>
+          </>
         )}
-
-        <Input
-          label="Note"
-          icon={StickyNote}
-          iconColor={colors.primary}
-          value={note}
-          onChangeText={(next) => {
-            setNote(next);
-            setError(null);
-          }}
-          placeholder="e.g., Lunch with friends (optional)"
-          maxLength={120}
-          autoCapitalize="sentences"
-          returnKeyType="done"
-          onFocus={ensureVisible}
-        />
-
-        {error ? (
-          <Text style={styles.error} accessibilityLiveRegion="polite">
-            {error}
-          </Text>
-        ) : null}
-
-        <Button
-          label={saveLabel}
-          onPress={() => {
-            void handleSave();
-          }}
-          loading={isSaving}
-          rightIcon={<Check size={18} color={colors.white} strokeWidth={2.5} />}
-        />
       </ScrollView>
-      )}
 
       <CategoryFormSheet
         visible={showCategoryForm}
@@ -400,8 +443,6 @@ export default function AddTransactionScreen() {
         onChange={setDate}
         onClose={() => setShowDatePicker(false)}
       />
-
-      {isSaved ? <SaveSuccess onDone={goBack} /> : null}
     </View>
   );
 }
@@ -409,114 +450,150 @@ export default function AddTransactionScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.paper,
   },
-  sheetBackground: {
+  marginLine: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    ...shadows.sheet,
+    bottom: 16,
+    width: 1,
+    backgroundColor: colors.ledgerMargin,
   },
-  scroll: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+  marginLeft: {
+    left: 13,
   },
-  loadState: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    gap: spacing.md,
-  },
-  loadErrorCard: {
-    width: '100%',
-    gap: spacing.md,
-    padding: spacing.xl,
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.pill,
-  },
-  loadErrorTitle: {
-    fontFamily: fonts.semiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: colors.text,
-  },
-  loadErrorText: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
+  marginRight: {
+    right: 14,
   },
   content: {
-    paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.micro,
-    gap: spacing.lg - 2,
+    flexGrow: 1,
+    paddingHorizontal: 20,
+  },
+  toggle: {
+    marginTop: 8,
+  },
+  amount: {
+    marginTop: 20,
   },
   categorySection: {
-    gap: spacing.tight,
+    marginTop: 16,
   },
   categoryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  categoryTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+    gap: 10,
   },
   categoryTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.text,
-  },
-  optional: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 1,
-    overflow: 'hidden',
-    borderRadius: radii.pill,
-    backgroundColor: colors.pill,
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 14,
+    letterSpacing: 0.8,
+    color: colors.ink,
   },
   manage: {
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.primary,
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    lineHeight: 13,
+    letterSpacing: 0.45,
+    color: colors.inkMuted,
+  },
+  categoryRule: {
+    height: 1,
+    marginTop: 5,
+    backgroundColor: colors.ledgerRule,
   },
   chips: {
+    marginTop: 6,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    columnGap: 4,
+    rowGap: 6,
   },
   hint: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.textMuted,
+    marginTop: 8,
+    fontFamily: fonts.monoRegular,
+    fontSize: 8,
+    lineHeight: 12,
+    color: colors.inkMuted,
   },
   categoriesError: {
-    gap: spacing.xs,
+    marginTop: 8,
+    gap: 4,
+  },
+  dateField: {
+    marginTop: 22,
+  },
+  repeatField: {
+    marginTop: 17,
+  },
+  noteField: {
+    marginTop: 26,
+  },
+  meta: {
+    marginTop: 60,
+    fontFamily: fonts.monoRegular,
+    fontSize: 7.2,
+    lineHeight: 11,
+    letterSpacing: 0.1,
+    color: colors.inkMuted,
   },
   error: {
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.expense,
+    marginTop: 10,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 12,
+    color: colors.moneyOut,
+  },
+  primary: {
+    height: 56,
+    marginTop: 34,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.moss,
+  },
+  primaryBusy: {
+    opacity: 0.72,
+  },
+  primaryLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    lineHeight: 15,
+    letterSpacing: 1,
+    color: colors.paper,
+  },
+  loadErrorCard: {
+    marginTop: 40,
+    gap: 10,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: colors.ledgerRule,
+  },
+  loadErrorTitle: {
+    fontFamily: fonts.displayBold,
+    fontSize: 17,
+    lineHeight: 23,
+    color: colors.ink,
+  },
+  loadErrorText: {
+    fontFamily: fonts.monoRegular,
+    fontSize: 9,
+    lineHeight: 14,
+    color: colors.inkMuted,
+  },
+  loadErrorButton: {
+    height: 44,
+    marginTop: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.moss,
+  },
+  loadErrorButtonLabel: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    lineHeight: 13,
+    letterSpacing: 0.8,
+    color: colors.paper,
   },
 });

@@ -1,11 +1,14 @@
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
+import type { TransactionType } from '@/types/models';
 
 type AmountCardProps = {
   value: string;
   onChangeText: (value: string) => void;
+  type: TransactionType;
+  onFocus?: () => void;
 };
 
 /** Keeps digits and a single dot with at most two decimals. */
@@ -21,91 +24,107 @@ function sanitizeAmount(value: string): string {
   return `${wholePart === '' ? '0' : wholePart}.${decimals}`;
 }
 
-/** Big centered amount input (Figma node 27:25). */
-export function AmountCard({ value, onChangeText }: AmountCardProps) {
+/** The big ruled amount line on the entry slip (Figma node 116:414–419). */
+export function AmountCard({ value, onChangeText, type, onFocus }: AmountCardProps) {
   const inputRef = useRef<ComponentRef<typeof TextInput> | null>(null);
+  const accent = type === 'expense' ? colors.moneyOut : colors.moss;
 
-  // Grow with the text so the ₱ sign and digits stay centered together.
-  const inputWidth = Math.min(260, Math.max(110, value.length * 27 + 20));
-
-  function handleBlur() {
-    if (!value || value.endsWith('.')) return;
-
-    const parsed = Number(value);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      const formatted = parsed.toFixed(2);
-      if (formatted !== value) onChangeText(formatted);
-    }
-  }
+  // Keep the ₱, the digits and the cents suffix close together as the number grows.
+  const inputWidth = Math.min(244, Math.max(42, value.length * 33));
+  const showsCents = !value.includes('.');
 
   return (
-    <Pressable
-      accessible={false}
-      onPress={() => inputRef.current?.focus()}
-      style={styles.card}>
-      <Text style={styles.label}>How much?</Text>
+    <View>
+      <Text style={styles.label}>{'AMOUNT  /  PHP'}</Text>
 
-      <View style={styles.row}>
-        <Text style={styles.currency}>₱</Text>
+      <Pressable
+        accessible={false}
+        onPress={() => inputRef.current?.focus()}
+        style={styles.row}>
+        <Text style={[styles.currency, { color: accent }]} allowFontScaling={false}>
+          ₱
+        </Text>
+
         <TextInput
           ref={inputRef}
           value={value}
           onChangeText={(next) => onChangeText(sanitizeAmount(next))}
-          onBlur={handleBlur}
+          onFocus={onFocus}
           accessibilityLabel="Amount"
-          placeholder="0.00"
-          placeholderTextColor={colors.placeholder}
-          selectionColor={colors.primary}
-          cursorColor={colors.primary}
+          placeholder="0"
+          placeholderTextColor={colors.inkFaint}
+          selectionColor={accent}
+          cursorColor={accent}
           keyboardType="decimal-pad"
           inputMode="decimal"
           returnKeyType="done"
           maxLength={12}
-          selectTextOnFocus
           allowFontScaling={false}
           style={[styles.input, { width: inputWidth }]}
         />
-      </View>
-    </Pressable>
+
+        {showsCents ? (
+          <Text style={styles.cents} allowFontScaling={false}>
+            .00
+          </Text>
+        ) : null}
+      </Pressable>
+
+      <View style={styles.baseline} />
+      <Text style={styles.hint}>ENTER THE FULL TRANSACTION AMOUNT</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
-    ...shadows.card,
-  },
   label: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 8.5,
+    lineHeight: 13,
+    letterSpacing: 0.8,
+    color: colors.inkMuted,
   },
   row: {
+    marginTop: 2,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.micro,
+    alignItems: 'flex-end',
   },
   currency: {
-    fontFamily: fonts.bold,
-    fontSize: 30,
-    lineHeight: 38,
-    color: colors.primary,
+    marginBottom: 12,
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 42,
   },
   input: {
-    height: 58,
+    height: 68,
     padding: 0,
-    fontFamily: fonts.bold,
-    fontSize: 44,
-    lineHeight: 52,
-    color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 54,
+    lineHeight: 64,
+    letterSpacing: -1.2,
+    color: colors.ink,
     includeFontPadding: false,
-    textAlignVertical: 'center',
+    textAlignVertical: 'bottom',
+  },
+  cents: {
+    marginBottom: 13,
+    marginLeft: 2,
+    fontFamily: fonts.mono,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colors.ink,
+  },
+  baseline: {
+    height: 1,
+    backgroundColor: colors.ink,
+    marginTop: 2,
+  },
+  hint: {
+    marginTop: 6,
+    fontFamily: fonts.monoRegular,
+    fontSize: 7.5,
+    lineHeight: 11,
+    letterSpacing: 0.25,
+    color: colors.inkMuted,
   },
 });
