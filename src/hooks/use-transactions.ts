@@ -3,6 +3,15 @@ import { useCallback, useState } from 'react';
 import { roundMoney } from '@/lib/allowance';
 import { notifyDataChanged } from '@/lib/data-events';
 import { isValidDateOnly, nextRepeatDate } from '@/lib/dates';
+import { isNetworkFailure } from '@/lib/offline-cache';
+import {
+  createTransactionId,
+  findQueuedEntry,
+  queueCreate,
+  queueDelete,
+  queueUpdate,
+  type QueuedInput,
+} from '@/lib/offline-queue';
 import { runDueRecurring } from '@/lib/recurring';
 import { supabase } from '@/lib/supabase';
 import type { RecurringFrequency, Transaction, TransactionType } from '@/types/models';
@@ -23,6 +32,8 @@ export type TransactionInput = {
 export type TransactionResult = {
   error: string | null;
   transaction?: Transaction;
+  /** True when the phone was offline and the change is waiting to sync. */
+  queued?: boolean;
 };
 
 type UseTransactionsResult = {
@@ -44,6 +55,8 @@ const DELETE_ERROR = 'Could not undo the entry. Check your connection and try ag
 const NOT_FOUND_ERROR = 'That transaction could not be found.';
 const REPEAT_ERROR =
   'Could not save the repeat schedule. Run the latest Supabase migration and try again.';
+const REPEAT_OFFLINE_ERROR =
+  'Repeat schedules need a connection. Save this entry without Repeat, or try again once you are online.';
 
 function validate(input: TransactionInput): string | null {
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
@@ -63,6 +76,18 @@ function toRow(input: TransactionInput) {
     category_id: input.categoryId,
     date: input.date,
     note: input.note?.trim() ? input.note.trim() : null,
+  };
+}
+
+/** The shape the offline queue stores (no ids, no server timestamps). */
+function toQueuedInput(input: TransactionInput): QueuedInput {
+  const row = toRow(input);
+  return {
+    type: row.type,
+    amount: row.amount,
+    categoryId: row.category_id,
+    date: row.date,
+    note: row.note,
   };
 }
 
@@ -111,6 +136,8 @@ export function useTransactions(): UseTransactionsResult {
 
           if (recurringError) {
             console.warn('Saving the repeat schedule failed:', recurringError.message);
+            // A schedule only lives on the server, so this cannot be queued.
+            if (isNetworkFailure(recurringError)) return { error: REPEAT_OFFLINE_ERROR };
             return { error: REPEAT_ERROR };
           }
 
@@ -125,6 +152,20 @@ export function useTransactions(): UseTransactionsResult {
 
         if (error) {
           console.warn('Saving the transaction failed:', error.message);
+
+          // Offline: keep the entry on the phone and send it when back online.
+          if (isNetworkFailure(error)) {
+            const transactionId = createTransactionId();
+            const pending = await queueCreate(
+              userId,
+              transactionId,
+              toQueuedInput(input),
+              recurringId,
+            );
+            notifyDataChanged();
+            return { error: null, transaction: pending, queued: true };
+          }
+
           if (recurringId) {
             const { error: cleanupError } = await supabase
               .from('recurring_transactions')
@@ -146,7 +187,15 @@ export function useTransactions(): UseTransactionsResult {
         return { error: null, transaction: data };
       } catch (error) {
         console.warn('Saving the transaction failed:', error);
-        return { error: SAVE_ERROR };
+
+        // The request never reached the server: queue it. A repeat schedule
+        // may not exist yet, so a repeat save still has to fail.
+        if (frequency) return { error: REPEAT_OFFLINE_ERROR };
+
+        const transactionId = createTransactionId();
+        const pending = await queueCreate(userId, transactionId, toQueuedInput(input));
+        notifyDataChanged();
+        return { error: null, transaction: pending, queued: true };
       } finally {
         setIsSaving(false);
       }
@@ -166,6 +215,14 @@ export function useTransactions(): UseTransactionsResult {
       setIsSaving(true);
 
       try {
+        // An entry that never synced is still only in the queue: change it there.
+        const queued = await findQueuedEntry(userId, id);
+        if (queued) {
+          const pending = await queueUpdate(userId, id, toQueuedInput(input));
+          notifyDataChanged();
+          return { error: null, transaction: pending, queued: true };
+        }
+
         const { data, error } = await supabase
           .from('transactions')
           .update(toRow(input))
@@ -176,6 +233,13 @@ export function useTransactions(): UseTransactionsResult {
 
         if (error) {
           console.warn('Editing the transaction failed:', error.message);
+
+          if (isNetworkFailure(error)) {
+            const pending = await queueUpdate(userId, id, toQueuedInput(input));
+            notifyDataChanged();
+            return { error: null, transaction: pending, queued: true };
+          }
+
           return { error: UPDATE_ERROR };
         }
 
@@ -183,7 +247,10 @@ export function useTransactions(): UseTransactionsResult {
         return { error: null, transaction: data };
       } catch (error) {
         console.warn('Editing the transaction failed:', error);
-        return { error: UPDATE_ERROR };
+
+        const pending = await queueUpdate(userId, id, toQueuedInput(input));
+        notifyDataChanged();
+        return { error: null, transaction: pending, queued: true };
       } finally {
         setIsSaving(false);
       }
@@ -198,6 +265,10 @@ export function useTransactions(): UseTransactionsResult {
       }
 
       try {
+        // A queued change is the newest copy of this entry.
+        const queued = await findQueuedEntry(userId, id);
+        if (queued) return { error: null, transaction: queued, queued: true };
+
         const { data, error } = await supabase
           .from('transactions')
           .select('*')
@@ -227,6 +298,14 @@ export function useTransactions(): UseTransactionsResult {
       }
 
       try {
+        const queued = await findQueuedEntry(userId, id);
+        if (queued) {
+          // Nothing to delete online yet: just take it out of the queue.
+          await queueDelete(userId, id);
+          notifyDataChanged();
+          return { error: null };
+        }
+
         // The schedule goes first so the deleted entry is not recreated.
         if (recurringId) {
           const { error: scheduleError } = await supabase
@@ -237,6 +316,13 @@ export function useTransactions(): UseTransactionsResult {
 
           if (scheduleError) {
             console.warn('Removing the repeat schedule failed:', scheduleError.message);
+
+            if (isNetworkFailure(scheduleError)) {
+              await queueDelete(userId, id, recurringId);
+              notifyDataChanged();
+              return { error: null };
+            }
+
             return { error: DELETE_ERROR };
           }
         }
@@ -249,6 +335,13 @@ export function useTransactions(): UseTransactionsResult {
 
         if (error) {
           console.warn('Undoing the transaction failed:', error.message);
+
+          if (isNetworkFailure(error)) {
+            await queueDelete(userId, id, recurringId);
+            notifyDataChanged();
+            return { error: null };
+          }
+
           return { error: DELETE_ERROR };
         }
 
@@ -256,7 +349,10 @@ export function useTransactions(): UseTransactionsResult {
         return { error: null };
       } catch (error) {
         console.warn('Undoing the transaction failed:', error);
-        return { error: DELETE_ERROR };
+
+        await queueDelete(userId, id, recurringId);
+        notifyDataChanged();
+        return { error: null };
       }
     },
     [userId],

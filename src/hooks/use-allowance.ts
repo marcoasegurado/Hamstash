@@ -9,8 +9,9 @@ import {
   readCache,
   writeCache,
 } from '@/lib/offline-cache';
+import { applyQueue, readQueue } from '@/lib/offline-queue';
 import { supabase } from '@/lib/supabase';
-import type { Allowance } from '@/types/models';
+import type { Allowance, DisplayTransaction, Transaction } from '@/types/models';
 
 import { useAuth } from './use-auth';
 
@@ -47,6 +48,8 @@ type AllowanceSnapshot = {
   allowance: Allowance | null;
   spent: number;
   income: number;
+  /** The rows the totals were made from, so queued changes can be applied. */
+  rows?: Transaction[];
 };
 
 const LOAD_ERROR = 'Could not load your allowance. Try again in a moment.';
@@ -91,26 +94,56 @@ export function useAllowance(): UseAllowanceResult {
       setError(null);
 
       const cached = await readCache<AllowanceSnapshot>(userId, CACHE_KEYS.allowance);
+      const now = new Date();
+      const monthStart = toDateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
+
+      /** Sums the rows after folding in anything still waiting to sync. */
+      const totalsFor = async (
+        rows: Transaction[],
+        periodStart: string,
+      ): Promise<{ spent: number; income: number }> => {
+        const queued = await readQueue(userId);
+        const merged: DisplayTransaction[] = applyQueue(rows, queued, userId, {
+          from: periodStart,
+        });
+
+        let spent = 0;
+        let income = 0;
+        for (const row of merged) {
+          const amount = Number(row.amount);
+          if (row.type === 'expense') spent += amount;
+          else income += amount;
+        }
+        return { spent, income };
+      };
+
+      /** Puts a cached snapshot (with queued changes) on screen. */
+      const showSnapshot = async (snapshot: AllowanceSnapshot): Promise<void> => {
+        const periodStart = snapshot.allowance?.received_date ?? monthStart;
+        const totals = snapshot.rows
+          ? await totalsFor(snapshot.rows, periodStart)
+          : { spent: snapshot.spent, income: snapshot.income };
+
+        setAllowance(snapshot.allowance);
+        setSpent(totals.spent);
+        setIncome(totals.income);
+      };
 
       // Show the saved numbers right away on open, then let the fetch replace
       // them. When online this only prevents a spinner flash.
       if (cached && !silent && !hasLoaded.current) {
-        setAllowance(cached.allowance);
-        setSpent(cached.spent);
-        setIncome(cached.income);
+        await showSnapshot(cached);
         setIsLoading(false);
       }
 
-      const fallBackToCache = (
+      const fallBackToCache = async (
         failure: { message?: string; code?: string },
         message: string,
-      ): void => {
+      ): Promise<void> => {
         const offline = isNetworkFailure(failure);
 
         if (!hasLoaded.current && cached) {
-          setAllowance(cached.allowance);
-          setSpent(cached.spent);
-          setIncome(cached.income);
+          await showSnapshot(cached);
         }
 
         // Offline shows the saved numbers with the pill; any other failure
@@ -129,20 +162,17 @@ export function useAllowance(): UseAllowanceResult {
 
       if (allowanceError) {
         console.warn('Loading the allowance failed:', allowanceError.message);
-        fallBackToCache(allowanceError, LOAD_ERROR);
+        await fallBackToCache(allowanceError, LOAD_ERROR);
         setIsLoading(false);
         return;
       }
 
       // Without an allowance, fall back to the current month for the Home cards.
-      const now = new Date();
-      const periodStart =
-        allowanceRow?.received_date ??
-        toDateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
+      const periodStart = allowanceRow?.received_date ?? monthStart;
 
       const { data: rows, error: totalsError } = await supabase
         .from('transactions')
-        .select('amount, type')
+        .select('*')
         .eq('user_id', userId)
         .gte('date', periodStart);
 
@@ -154,24 +184,22 @@ export function useAllowance(): UseAllowanceResult {
           setSpent(0);
           setIncome(0);
         }
-        fallBackToCache(totalsError, SPEND_ERROR);
+        await fallBackToCache(totalsError, SPEND_ERROR);
         setIsLoading(false);
         return;
       }
 
-      let totalSpent = 0;
-      let totalIncome = 0;
-
-      for (const row of rows ?? []) {
-        const amount = Number(row.amount);
-        if (row.type === 'expense') totalSpent += amount;
-        else totalIncome += amount;
-      }
+      const periodRows = rows ?? [];
+      const { spent: totalSpent, income: totalIncome } = await totalsFor(
+        periodRows,
+        periodStart,
+      );
 
       const snapshot: AllowanceSnapshot = {
         allowance: allowanceRow,
         spent: totalSpent,
         income: totalIncome,
+        rows: periodRows,
       };
 
       setAllowance(allowanceRow);

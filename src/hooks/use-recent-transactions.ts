@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { CACHE_KEYS, isNetworkFailure, readCache, writeCache } from '@/lib/offline-cache';
+import { applyQueue, readQueue } from '@/lib/offline-queue';
 import { supabase } from '@/lib/supabase';
-import type { Transaction } from '@/types/models';
+import type { DisplayTransaction, Transaction } from '@/types/models';
 
 import { useAuth } from './use-auth';
 
 const LOAD_ERROR = 'Could not load your recent transactions. Try again in a moment.';
 
 type UseRecentTransactionsResult = {
-  transactions: Transaction[];
+  transactions: DisplayTransaction[];
   isLoading: boolean;
   /** True when the list on screen comes from the offline cache. */
   isOffline: boolean;
@@ -22,7 +23,7 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
 
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactions, setTransactions] = useState<DisplayTransaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +42,10 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
       setError(null);
 
       const cached = await readCache<Transaction[]>(userId, CACHE_KEYS.recentTransactions);
+      const queued = await readQueue(userId);
 
       if (cached && !silent) {
-        setTransactions(cached);
+        setTransactions(applyQueue(cached, queued, userId).slice(0, limit));
         setIsLoading(false);
       }
 
@@ -60,7 +62,7 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
         console.warn('Loading recent transactions failed:', selectError.message);
 
         if (offline) {
-          if (cached) setTransactions(cached);
+          if (cached) setTransactions(applyQueue(cached, queued, userId).slice(0, limit));
           setError(null);
         } else {
           setError(LOAD_ERROR);
@@ -72,7 +74,7 @@ export function useRecentTransactions(limit = 3): UseRecentTransactionsResult {
       }
 
       const rows = data ?? [];
-      setTransactions(rows);
+      setTransactions(applyQueue(rows, queued, userId).slice(0, limit));
       setIsOffline(false);
       setIsLoading(false);
       void writeCache(userId, CACHE_KEYS.recentTransactions, rows);

@@ -4,26 +4,28 @@ import type { Transaction, TransactionType } from '@/types/models';
 /** History filter pills: all transactions, expenses only, or income only. */
 export type HistoryFilter = 'all' | TransactionType;
 
-export type TransactionGroup = {
+export type TransactionGroup<T extends Transaction = Transaction> = {
   /** `YYYY-MM-DD` */
   date: string;
   /** Income minus expenses for that day. */
   total: number;
-  transactions: Transaction[];
+  transactions: T[];
 };
 
-export function filterTransactions(
-  transactions: Transaction[],
+export function filterTransactions<T extends Transaction>(
+  transactions: T[],
   filter: HistoryFilter,
-): Transaction[] {
+): T[] {
   return filter === 'all'
     ? transactions
     : transactions.filter((transaction) => transaction.type === filter);
 }
 
 /** Groups by day, newest first, and totals each day (income − expenses). */
-export function groupTransactionsByDay(transactions: Transaction[]): TransactionGroup[] {
-  const groups = new Map<string, TransactionGroup>();
+export function groupTransactionsByDay<T extends Transaction>(
+  transactions: T[],
+): TransactionGroup<T>[] {
+  const groups = new Map<string, TransactionGroup<T>>();
 
   for (const transaction of transactions) {
     const group = groups.get(transaction.date) ?? {
