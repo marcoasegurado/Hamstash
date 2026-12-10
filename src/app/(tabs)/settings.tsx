@@ -19,6 +19,7 @@ import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
 import { formatStampDate, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
+import { countQueuedChanges } from '@/lib/offline-queue';
 import { colors, fonts } from '@/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -60,7 +61,30 @@ export default function SettingsScreen() {
     return result;
   }
 
-  function confirmLogout() {
+  async function confirmLogout() {
+    const userId = session?.user.id ?? null;
+    // Entries saved offline live only on this phone, so they must not be lost silently.
+    const queued = userId ? await countQueuedChanges(userId) : 0;
+
+    if (queued > 0) {
+      Alert.alert(
+        'Entries are still waiting to sync',
+        `${queued} ${queued === 1 ? 'change has' : 'changes have'} not reached the ledger yet. ` +
+          'Signing out now removes them from this phone.',
+        [
+          { text: 'Keep me signed in', style: 'cancel' },
+          {
+            text: 'Sign out anyway',
+            style: 'destructive',
+            onPress: () => {
+              void signOut();
+            },
+          },
+        ],
+      );
+      return;
+    }
+
     Alert.alert('Log out?', 'You can log back in anytime with your username and password.', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -152,7 +176,9 @@ export default function SettingsScreen() {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Sign out of Hamstash"
-            onPress={confirmLogout}
+            onPress={() => {
+              void confirmLogout();
+            }}
             activeScale={0.98}
             activeOpacity={0.7}
             style={styles.signOut}>

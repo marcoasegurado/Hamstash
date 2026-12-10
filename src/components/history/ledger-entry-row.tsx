@@ -1,13 +1,14 @@
 import { Repeat2 } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PendingStamp } from '@/components/larder/pending-stamp';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts } from '@/theme';
-import type { Category, Transaction } from '@/types/models';
+import type { Category, DisplayTransaction } from '@/types/models';
 
 type LedgerEntryRowProps = {
-  transaction: Transaction;
+  transaction: DisplayTransaction;
   category: Category | null;
   /** 1-based position in the visible ledger; shown as "01", "02", … */
   entry: number;
@@ -32,7 +33,9 @@ export function LedgerEntryRow({
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`Entry ${entry}, ${title}, ${amount}, ${meta}`}
+      accessibilityLabel={`Entry ${entry}, ${title}, ${amount}, ${meta}${
+        transaction.pending ? ', waiting to sync' : ''
+      }`}
       accessibilityHint="Opens this transaction for editing"
       onPress={onPress}
       activeScale={0.99}
@@ -48,6 +51,7 @@ export function LedgerEntryRow({
           {transaction.recurring_id ? (
             <Repeat2 size={11} color={colors.inkMuted} strokeWidth={2} />
           ) : null}
+          {transaction.pending ? <PendingStamp /> : null}
         </View>
         <Text style={styles.meta} numberOfLines={1}>
           {meta}

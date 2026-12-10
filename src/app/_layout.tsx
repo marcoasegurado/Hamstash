@@ -24,6 +24,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/feedback/toast-provider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
+import { useOfflineSync } from '@/hooks/use-offline-sync';
 import { useRunDueRecurring } from '@/hooks/use-run-due-recurring';
 import { useSessionRefresh } from '@/hooks/use-session-refresh';
 import { configureNotifications } from '@/lib/notifications';
@@ -74,6 +75,8 @@ function RootNavigator() {
   useSessionRefresh();
   // Create any recurring transactions that became due while the app was away.
   useRunDueRecurring();
+  // Send entries that were saved without a connection.
+  useOfflineSync();
 
   // Wait for the saved session before deciding where to send the user.
   useAuthRedirect(isReady);

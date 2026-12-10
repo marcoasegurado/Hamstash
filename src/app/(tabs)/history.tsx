@@ -25,6 +25,7 @@ import { AnimatedListItem } from '@/components/ui/animated-list-item';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
+import { useFlushOfflineQueue } from '@/hooks/use-offline-sync';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
 import { roundMoney } from '@/lib/allowance';
 import { formatLedgerDayHeading, formatMonthYear, parseDateOnly } from '@/lib/dates';
@@ -73,6 +74,7 @@ export default function HistoryScreen() {
   const { categories, refresh: refreshCategories } = useCategories();
   const { transactions, isLoading, isOffline, error, refetch, deleteTransaction } =
     useTransactionHistory(month);
+  const flushQueue = useFlushOfflineQueue();
 
   const categoryById = useMemo(() => {
     const map = new Map<string, Category>();
@@ -143,17 +145,21 @@ export default function HistoryScreen() {
         return () => setIsFocused(false);
       }
 
-      void refetch();
+      // A save made offline is sent as soon as this screen is opened again.
+      void flushQueue({ announce: false }).then(() => {
+        void refetch();
+      });
       // Categories can be created from the Add transaction screen.
       void refreshCategories();
 
       return () => setIsFocused(false);
-    }, [refetch, refreshCategories]),
+    }, [flushQueue, refetch, refreshCategories]),
   );
 
   const refreshAll = useCallback(async () => {
+    await flushQueue({ announce: false });
     await Promise.all([refetch(), refreshCategories()]);
-  }, [refetch, refreshCategories]);
+  }, [flushQueue, refetch, refreshCategories]);
 
   // Retry when the app returns to the foreground, e.g. after airplane mode.
   useAppResume(() => {

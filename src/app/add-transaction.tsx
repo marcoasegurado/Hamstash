@@ -174,10 +174,15 @@ export default function AddTransactionScreen() {
           }
         : undefined;
 
+    // Without a connection the entry waits on the phone and syncs later.
+    const detail = `${(categoryName ?? (type === 'expense' ? 'Expense' : 'Income')).toUpperCase()}  ·  ${formatToastDay(date)}${
+      result.queued ? '  ·  PENDING SYNC' : ''
+    }`;
+
     showSavedToast({
       type,
       title: `${subject} ${verb}`,
-      detail: `${(categoryName ?? (type === 'expense' ? 'Expense' : 'Income')).toUpperCase()}  ·  ${formatToastDay(date)}`,
+      detail,
       amount: `${type === 'expense' ? '−' : '+'}${formatCurrency(parsedAmount)}`,
       onUndo,
     });

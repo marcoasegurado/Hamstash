@@ -29,6 +29,7 @@ import { useAllowanceAlerts } from '@/hooks/use-allowance-alerts';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
+import { useFlushOfflineQueue } from '@/hooks/use-offline-sync';
 import { useLarder } from '@/hooks/use-larder';
 import { useRecentTransactions } from '@/hooks/use-recent-transactions';
 import { formatDayGroup, formatLedgerDate, parseDateOnly, toDateOnly } from '@/lib/dates';
@@ -89,6 +90,7 @@ export default function HomeScreen() {
     isOffline: isCategoriesOffline,
     refresh: refreshCategories,
   } = useCategories();
+  const flushQueue = useFlushOfflineQueue();
 
   // One local notification the first time this period drops under 20% / 10%.
   useAllowanceAlerts({ summary, periodKey: allowance?.id ?? null });
@@ -137,18 +139,22 @@ export default function HomeScreen() {
         return () => setIsFocused(false);
       }
 
-      void refresh();
-      void refetchRecent();
+      // Send anything saved offline before reloading the numbers.
+      void flushQueue({ announce: false }).then(() => {
+        void refresh();
+        void refetchRecent();
+      });
       // Categories can be created from the Add transaction screen.
       void refreshCategories();
 
       return () => setIsFocused(false);
-    }, [refresh, refetchRecent, refreshCategories]),
+    }, [flushQueue, refresh, refetchRecent, refreshCategories]),
   );
 
   const refreshAll = useCallback(async () => {
+    await flushQueue({ announce: false });
     await Promise.all([refresh(), refetchRecent(), refreshCategories()]);
-  }, [refresh, refetchRecent, refreshCategories]);
+  }, [flushQueue, refresh, refetchRecent, refreshCategories]);
 
   // Retry when the app returns to the foreground, e.g. after airplane mode.
   useAppResume(() => {
