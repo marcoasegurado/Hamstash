@@ -20,6 +20,7 @@ import {
 } from '@/components/transactions/transaction-form-skeleton';
 import { TypeToggle } from '@/components/transactions/type-toggle';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAuth } from '@/hooks/use-auth';
 import { useCategories, type CategoryInput } from '@/hooks/use-categories';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -235,7 +236,7 @@ export default function AddTransactionScreen() {
         : 'POST INCOME';
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <StatusBar style="dark" />
 
       <View
@@ -448,7 +449,7 @@ export default function AddTransactionScreen() {
         onChange={setDate}
         onClose={() => setShowDatePicker(false)}
       />
-    </View>
+    </PageTransition>
   );
 }
 

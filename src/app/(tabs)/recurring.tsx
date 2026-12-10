@@ -17,6 +17,7 @@ import { RecurringHeader } from '@/components/recurring/recurring-header';
 import { RecurringSkeleton } from '@/components/recurring/recurring-skeleton';
 import { SwipeableRecurringRow } from '@/components/recurring/swipeable-recurring-row';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
+import { PageTransition } from '@/components/ui/page-transition';
 import { Button } from '@/components/ui/button';
 import { OfflinePill } from '@/components/ui/offline-pill';
 import { PressableScale } from '@/components/ui/pressable-scale';
@@ -182,7 +183,7 @@ export default function RecurringScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <RecurringHeader onBack={() => router.navigate('/settings')} />
 
       <View style={[styles.sheet, { marginTop: insets.top + 136 }]}>
@@ -269,7 +270,7 @@ export default function RecurringScreen() {
         onSave={handleSave}
         onDelete={handleSheetDelete}
       />
-    </View>
+    </PageTransition>
   );
 }
 

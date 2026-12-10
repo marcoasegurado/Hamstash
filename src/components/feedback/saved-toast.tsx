@@ -1,15 +1,11 @@
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { MoodMascot } from '@/components/larder/mood-mascot';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, DURATION, EASING, fonts } from '@/theme';
+import { useMotion } from '@/hooks/use-motion';
+import { colors, EASING, fonts, MOTION } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
 type SavedToastProps = {
@@ -27,18 +23,21 @@ type SavedToastProps = {
  * navigation after a save and stays until the provider dismisses it.
  */
 export function SavedToast({ type, title, detail, amount, onUndo, visible }: SavedToastProps) {
-  const isReducedMotion = useReducedMotion();
+  const { distance, duration } = useMotion();
   const progress = useSharedValue(0);
   const accent = type === 'expense' ? colors.moneyOut : colors.moss;
+  const travel = distance(8);
 
   useEffect(() => {
-    const duration = isReducedMotion ? 0 : DURATION.normal;
-    progress.value = withTiming(visible ? 1 : 0, { duration, easing: EASING.out });
-  }, [isReducedMotion, progress, visible]);
+    progress.value = withTiming(visible ? 1 : 0, {
+      duration: duration(visible ? MOTION.toastEnter : MOTION.toastExit),
+      easing: visible ? EASING.enter : EASING.exit,
+    });
+  }, [duration, progress, visible]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 14 }],
+    transform: [{ translateY: (1 - progress.value) * travel }],
   }));
 
   return (

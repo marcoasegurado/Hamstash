@@ -22,6 +22,7 @@ import { MonthStepper } from '@/components/larder/month-stepper';
 import { PaperButton } from '@/components/larder/paper-button';
 import { Perforation } from '@/components/larder/perforation';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
@@ -214,7 +215,7 @@ export default function HistoryScreen() {
   const bannerText = rowError ?? (transactions.length > 0 ? error : null);
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <View
         pointerEvents="none"
         style={[styles.marginLeft, { top: insets.top + 12 }]}
@@ -380,7 +381,7 @@ export default function HistoryScreen() {
       )}
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 

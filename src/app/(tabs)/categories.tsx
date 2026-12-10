@@ -19,6 +19,7 @@ import { CategoryLedgerRow } from '@/components/categories/category-ledger-row';
 import { CustomCategoryRow } from '@/components/categories/custom-category-row';
 import { PaperButton } from '@/components/larder/paper-button';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
+import { PageTransition } from '@/components/ui/page-transition';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useCategories } from '@/hooks/use-categories';
 import { useCategorySpending } from '@/hooks/use-category-spending';
@@ -117,7 +118,7 @@ export default function CategoriesScreen() {
   const bannerText = rowError ?? (categories.length > 0 ? error : null);
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <View
         pointerEvents="none"
         style={[styles.marginLeft, { top: insets.top + 16 }]}
@@ -262,7 +263,7 @@ export default function CategoriesScreen() {
       />
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 

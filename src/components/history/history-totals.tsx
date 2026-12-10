@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { formatCurrency, formatCurrencyCompact } from '@/lib/formatters';
 import { roundMoney } from '@/lib/allowance';
 import { colors, fonts } from '@/theme';
@@ -19,23 +20,35 @@ function signedCompact(amount: number, sign: '+' | '−'): string {
 export function HistoryTotals({ income, expenses }: HistoryTotalsProps) {
   const net = roundMoney(income - expenses);
   const amountBody = formatCurrency(Math.abs(net)).replace(/[^\d.,]/g, '');
-  const [whole = '0', cents = '00'] = amountBody.split('.');
   const sign = net > 0 ? '+' : net < 0 ? '−' : '';
 
   return (
     <View style={styles.row}>
       <View style={styles.net}>
         <Text style={styles.label}>NET MOVEMENT</Text>
-        <View style={styles.amountRow}>
-          <Text
-            style={[styles.amount, net < 0 && styles.moneyOut]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.45}>
-            {`${sign}₱${whole}`}
-          </Text>
-          <Text style={[styles.cents, net < 0 && styles.moneyOut]}>.{cents}</Text>
-        </View>
+        <AnimatedValue
+          value={`${sign}${amountBody}`}
+          containerStyle={styles.amountRow}
+          style={styles.amountLayer}>
+          {(key) => {
+            const isNegative = key.startsWith('−');
+            const body = isNegative || key.startsWith('+') ? key.slice(1) : key;
+            const [whole = '0', cents = '00'] = body.split('.');
+
+            return (
+              <>
+                <Text
+                  style={[styles.amount, isNegative && styles.moneyOut]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.45}>
+                  {`${isNegative ? '−' : key.startsWith('+') ? '+' : ''}₱${whole}`}
+                </Text>
+                <Text style={[styles.cents, isNegative && styles.moneyOut]}>.{cents}</Text>
+              </>
+            );
+          }}
+        </AnimatedValue>
       </View>
 
       <View style={styles.separator} />
@@ -43,23 +56,31 @@ export function HistoryTotals({ income, expenses }: HistoryTotalsProps) {
       <View style={styles.side}>
         <View style={styles.sideRow}>
           <Text style={styles.sideLabel}>IN</Text>
-          <Text
-            style={styles.sideAmount}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}>
-            {signedCompact(income, '+')}
-          </Text>
+          <AnimatedValue value={signedCompact(income, '+')} style={styles.sideAmountWrap}>
+            {(label) => (
+              <Text
+                style={styles.sideAmount}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
+                {label}
+              </Text>
+            )}
+          </AnimatedValue>
         </View>
         <View style={styles.sideRow}>
           <Text style={styles.sideLabel}>OUT</Text>
-          <Text
-            style={[styles.sideAmount, styles.moneyOut]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}>
-            {signedCompact(expenses, '−')}
-          </Text>
+          <AnimatedValue value={signedCompact(expenses, '−')} style={styles.sideAmountWrap}>
+            {(label) => (
+              <Text
+                style={[styles.sideAmount, styles.moneyOut]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
+                {label}
+              </Text>
+            )}
+          </AnimatedValue>
         </View>
       </View>
     </View>
@@ -88,6 +109,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     marginTop: 4,
+    minWidth: 0,
+  },
+  amountLayer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    minWidth: 0,
+  },
+  sideAmountWrap: {
+    flexShrink: 1,
     minWidth: 0,
   },
   amount: {

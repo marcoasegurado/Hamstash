@@ -15,6 +15,7 @@ import { AuthDecorations } from '@/components/auth/auth-decorations';
 import { AuthHeader } from '@/components/auth/auth-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
 import { usePasswordRecovery } from '@/hooks/use-password-recovery';
@@ -54,7 +55,7 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[styles.content, { paddingBottom: keyboardHeight }]}
@@ -163,7 +164,7 @@ export default function ResetPasswordScreen() {
 
         <AuthDecorations />
       </ScrollView>
-    </View>
+    </PageTransition>
   );
 }
 

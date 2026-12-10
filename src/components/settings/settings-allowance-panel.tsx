@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { Skeleton } from '@/components/ui/skeleton';
 import { colors, fonts } from '@/theme';
 
@@ -36,13 +37,17 @@ export function SettingsAllowancePanel({
             <Skeleton width={118} height={22} radius={4} color={colors.inkWash} style={styles.loadingAmount} />
           ) : (
             <View style={styles.valueRow}>
-              <Text
-                style={styles.amount}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}>
-                {amountLabel}
-              </Text>
+              <AnimatedValue value={amountLabel} style={styles.amountWrap}>
+                {(label) => (
+                  <Text
+                    style={styles.amount}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}>
+                    {label}
+                  </Text>
+                )}
+              </AnimatedValue>
               <Pencil size={14} color={colors.inkMuted} strokeWidth={2} />
             </View>
           )}
@@ -118,6 +123,10 @@ const styles = StyleSheet.create({
     lineHeight: 27,
     letterSpacing: -0.2,
     color: colors.ink,
+  },
+  amountWrap: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   date: {
     flexShrink: 1,

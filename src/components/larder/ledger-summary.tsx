@@ -1,6 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { formatCurrencyCompact } from '@/lib/formatters';
 import { colors, fonts } from '@/theme';
 
@@ -18,13 +19,17 @@ export function LedgerSummary({ income, expenses }: LedgerSummaryProps) {
           <ArrowDownLeft size={12} color={colors.ink} strokeWidth={1.8} />
           <Text style={styles.label}>INCOME</Text>
         </View>
-        <Text
-          style={styles.amount}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.65}>
-          {formatCurrencyCompact(income)}
-        </Text>
+        <AnimatedValue value={formatCurrencyCompact(income)} containerStyle={styles.amountWrap}>
+          {(label) => (
+            <Text
+              style={styles.amount}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.65}>
+              {label}
+            </Text>
+          )}
+        </AnimatedValue>
       </View>
 
       <View style={styles.divider} />
@@ -34,13 +39,17 @@ export function LedgerSummary({ income, expenses }: LedgerSummaryProps) {
           <ArrowUpRight size={12} color={colors.moneyOut} strokeWidth={1.8} />
           <Text style={styles.label}>EXPENSES</Text>
         </View>
-        <Text
-          style={[styles.amount, styles.expense]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.65}>
-          {formatCurrencyCompact(expenses)}
-        </Text>
+        <AnimatedValue value={formatCurrencyCompact(expenses)} containerStyle={styles.amountWrap}>
+          {(label) => (
+            <Text
+              style={[styles.amount, styles.expense]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.65}>
+              {label}
+            </Text>
+          )}
+        </AnimatedValue>
       </View>
     </View>
   );
@@ -83,6 +92,10 @@ const styles = StyleSheet.create({
     lineHeight: 36,
     letterSpacing: -0.64,
     color: colors.ink,
+  },
+  amountWrap: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   expense: {
     color: colors.moneyOut,

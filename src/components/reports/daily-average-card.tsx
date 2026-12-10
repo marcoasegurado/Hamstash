@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { formatCurrency } from '@/lib/formatters';
 import type { ReportDailyAverage } from '@/lib/reports';
 import { colors, fonts, radii, spacing } from '@/theme';
@@ -21,9 +22,13 @@ export function DailyAverageCard({ average, previousMonthLabel }: DailyAverageCa
       <View style={styles.left}>
         <Text style={styles.label}>Daily average</Text>
         <View style={styles.valueRow}>
-          <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-            {formatCurrency(average.current)}
-          </Text>
+          <AnimatedValue value={formatCurrency(average.current)} style={styles.valueWrap}>
+            {(label) => (
+              <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+                {label}
+              </Text>
+            )}
+          </AnimatedValue>
           <Text style={styles.perDay}>/ day</Text>
         </View>
         <Text style={styles.range}>{average.rangeLabel}</Text>
@@ -72,6 +77,10 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 34,
     color: colors.white,
+  },
+  valueWrap: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   perDay: {
     fontFamily: fonts.regular,

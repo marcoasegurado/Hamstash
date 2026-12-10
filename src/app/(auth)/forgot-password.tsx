@@ -15,6 +15,7 @@ import { AuthHeader } from '@/components/auth/auth-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
@@ -71,7 +72,7 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[styles.content, { paddingBottom: keyboardHeight }]}
@@ -165,7 +166,7 @@ export default function ForgotPasswordScreen() {
 
         <AuthDecorations />
       </ScrollView>
-    </View>
+    </PageTransition>
   );
 }
 

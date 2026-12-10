@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
+  interpolateColor,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, DURATION, shadows } from '@/theme';
+import { colors, DURATION, EASING, shadows } from '@/theme';
 
 type ToggleSwitchProps = {
   value: boolean;
@@ -28,14 +30,29 @@ export function ToggleSwitch({
   disabled,
   accessibilityLabel,
 }: ToggleSwitchProps) {
+  const isReducedMotion = useReducedMotion();
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {
-    progress.value = withTiming(value ? 1 : 0, { duration: DURATION.fast });
-  }, [progress, value]);
+    // Track and thumb travel together; reduced motion swaps the slide for a
+    // quick fade of the track colour only.
+    progress.value = withTiming(value ? 1 : 0, {
+      duration: isReducedMotion ? DURATION.feedback : DURATION.micro,
+      easing: EASING.move,
+    });
+  }, [isReducedMotion, progress, value]);
 
-  const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * THUMB_TRAVEL }],
+  const thumbStyle = useAnimatedStyle(() => {
+    const travel = isReducedMotion ? (value ? THUMB_TRAVEL : 0) : progress.value * THUMB_TRAVEL;
+    return { transform: [{ translateX: travel }] };
+  });
+
+  const trackStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      [colors.pill, colors.primary],
+    ),
   }));
 
   return (
@@ -47,7 +64,7 @@ export function ToggleSwitch({
       hitSlop={6}
       onPress={() => onValueChange(!value)}
       activeScale={0.94}
-      style={[styles.track, value ? styles.trackOn : styles.trackOff]}>
+      style={[styles.track, trackStyle as StyleProp<ViewStyle>]}>
       <Animated.View style={[styles.thumb, thumbStyle]} />
     </PressableScale>
   );
@@ -60,12 +77,6 @@ const styles = StyleSheet.create({
     borderRadius: TRACK_HEIGHT / 2,
     justifyContent: 'center',
     padding: 2,
-  },
-  trackOn: {
-    backgroundColor: colors.primary,
-  },
-  trackOff: {
-    backgroundColor: colors.pill,
   },
   thumb: {
     width: THUMB_SIZE,

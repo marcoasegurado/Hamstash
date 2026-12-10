@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { FadeInDown, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  LinearTransition,
+  useReducedMotion,
+} from 'react-native-reanimated';
 
 import { DURATION, EASING, STAGGER } from '@/theme';
 
@@ -24,10 +29,10 @@ export function AnimatedListItem({ index, children, style }: AnimatedListItemPro
       style={style}
       entering={
         isReducedMotion
-          ? undefined
-          : FadeInDown.delay(delay).duration(DURATION.normal).easing(EASING.out)
+          ? FadeIn.duration(DURATION.feedback)
+          : FadeInDown.delay(delay).duration(DURATION.standard).easing(EASING.enter)
       }
-      layout={isReducedMotion ? undefined : LinearTransition.duration(DURATION.normal)}>
+      layout={isReducedMotion ? undefined : LinearTransition.duration(DURATION.standard)}>
       {children}
     </Animated.View>
   );

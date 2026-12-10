@@ -12,6 +12,7 @@ import { ReportState } from '@/components/reports/report-state';
 import { SpendingByCategoryCard } from '@/components/reports/spending-by-category-card';
 import { TopCategoriesCard } from '@/components/reports/top-categories-card';
 import { OfflinePill } from '@/components/ui/offline-pill';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
 import { useReport } from '@/hooks/use-report';
@@ -76,7 +77,7 @@ export default function ReportsScreen() {
   const showEmpty = !isLoading && !showError && !hasData;
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <ReportHeader onBack={goBack} />
 
       <View style={[styles.sheet, { marginTop: insets.top + 112 }]}>
@@ -152,7 +153,7 @@ export default function ReportsScreen() {
           </ScrollView>
         )}
       </View>
-    </View>
+    </PageTransition>
   );
 }
 

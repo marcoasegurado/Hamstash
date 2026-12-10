@@ -23,6 +23,8 @@ import { Perforation } from '@/components/larder/perforation';
 import { SeedShape, SeedTray } from '@/components/larder/seed-tray';
 import { Stamp } from '@/components/larder/stamp';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
+import { AnimatedValue } from '@/components/ui/animated-value';
+import { PageTransition } from '@/components/ui/page-transition';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAllowanceAlerts } from '@/hooks/use-allowance-alerts';
@@ -177,10 +179,9 @@ export default function HomeScreen() {
   const left = summary?.left ?? 0;
   const overspent = left < 0;
   const amountBody = formatCurrency(Math.abs(left)).replace(/[^\d.,]/g, '');
-  const [whole = '0', cents = '00'] = amountBody.split('.');
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
@@ -212,22 +213,33 @@ export default function HomeScreen() {
 
                 <View style={styles.slabMain}>
                   <Text style={styles.heroLabel}>LEFT TO SPEND</Text>
-                  <View style={styles.heroAmountRow}>
-                    <Text style={styles.heroCurrency} allowFontScaling={false}>
-                      {overspent ? '−₱' : '₱'}
-                    </Text>
-                    <Text
-                      style={[styles.heroWhole, heroAmountType(whole)]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.35}
-                      allowFontScaling={false}>
-                      {whole}
-                    </Text>
-                    <Text style={styles.heroCents} allowFontScaling={false}>
-                      .{cents}
-                    </Text>
-                  </View>
+                  <AnimatedValue
+                    value={`${overspent ? '-' : '+'}${amountBody}`}
+                    containerStyle={styles.heroAmountRow}
+                    style={styles.heroAmountLayer}>
+                    {(key) => {
+                      const body = key.slice(1);
+                      const [wholePart = '0', centsPart = '00'] = body.split('.');
+                      return (
+                        <>
+                          <Text style={styles.heroCurrency} allowFontScaling={false}>
+                            {key.startsWith('-') ? '−₱' : '₱'}
+                          </Text>
+                          <Text
+                            style={[styles.heroWhole, heroAmountType(wholePart)]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.35}
+                            allowFontScaling={false}>
+                            {wholePart}
+                          </Text>
+                          <Text style={styles.heroCents} allowFontScaling={false}>
+                            .{centsPart}
+                          </Text>
+                        </>
+                      );
+                    }}
+                  </AnimatedValue>
 
                   <View style={styles.heroRule} />
 
@@ -402,7 +414,7 @@ export default function HomeScreen() {
       </ScrollView>
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 
@@ -467,6 +479,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginTop: 4,
+  },
+  heroAmountLayer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flexShrink: 1,
+    minWidth: 0,
   },
   heroCurrency: {
     marginTop: 4,

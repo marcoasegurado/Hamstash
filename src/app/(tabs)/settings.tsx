@@ -14,6 +14,7 @@ import { SettingsAllowancePanel } from '@/components/settings/settings-allowance
 import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsPreferenceRow } from '@/components/settings/settings-preference-row';
 import { SettingsSection } from '@/components/settings/settings-section';
+import { PageTransition } from '@/components/ui/page-transition';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
@@ -98,7 +99,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <View pointerEvents="none" style={[styles.marginLeft, { top: insets.top + 16 }]} />
       <View pointerEvents="none" style={[styles.marginRight, { top: insets.top + 16 }]} />
 
@@ -206,7 +207,7 @@ export default function SettingsScreen() {
       />
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 

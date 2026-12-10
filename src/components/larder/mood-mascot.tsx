@@ -1,4 +1,16 @@
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
+
+import { DURATION, EASING, MOTION } from '@/theme';
 
 /** The four allowance moods plus the excited welcome mascot (Figma node 53:161). */
 export type Mood = 'happy' | 'calm' | 'worried' | 'sad' | 'excited';
@@ -48,11 +60,87 @@ type MoodMascotProps = {
  * The hamster in one of four moods. Each mood exports its own viewBox, so we
  * render it at the size Figma used and let the transparent padding sit inside
  * the layout (the mascot rests on the shelf at the bottom of the slab).
+ *
+ * A mood change crossfades over 320 ms with one small settle gesture. The
+ * outgoing drawing stays underneath until the fade finishes, so the hamster
+ * never blinks out. Reduced motion keeps only the crossfade.
  */
 export function MoodMascot({ mood, width, height }: MoodMascotProps) {
   const art = ART[mood];
   const resolvedWidth = width ?? art.width;
   const resolvedHeight = height ?? (width ? (width * art.height) / art.width : art.height);
 
-  return <SvgXml xml={art.xml} width={resolvedWidth} height={resolvedHeight} />;
+  const isReducedMotion = useReducedMotion();
+  const [state, setState] = useState<{ displayed: Mood; previous: Mood | null }>({
+    displayed: mood,
+    previous: null,
+  });
+  const progress = useSharedValue(1);
+  const gesture = useSharedValue(1);
+
+  const clearPrevious = useCallback(() => {
+    setState((current) =>
+      current.previous === null ? current : { ...current, previous: null },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (mood === state.displayed) return;
+
+    setState({ displayed: mood, previous: state.displayed });
+
+    const fadeDuration = isReducedMotion ? DURATION.feedback : MOTION.mascot;
+    progress.value = 0;
+    progress.value = withTiming(
+      1,
+      { duration: fadeDuration, easing: EASING.enter },
+      (finished) => {
+        if (finished) runOnJS(clearPrevious)();
+      },
+    );
+
+    // One short "settle" — a tiny squash that returns to rest. No bounce, and
+    // nothing at all when reduced motion is on.
+    gesture.value = isReducedMotion
+      ? 1
+      : withSequence(
+          withTiming(0.97, {
+            duration: DURATION.feedback,
+            easing: EASING.exit,
+          }),
+          withTiming(1, {
+            duration: DURATION.expressive - DURATION.feedback,
+            easing: EASING.enter,
+          }),
+        );
+  }, [clearPrevious, gesture, isReducedMotion, mood, progress, state.displayed]);
+
+  const incomingStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: gesture.value }],
+  }));
+
+  const outgoingStyle = useAnimatedStyle(() => ({
+    opacity: 1 - progress.value,
+  }));
+
+  return (
+    <View style={{ width: resolvedWidth, height: resolvedHeight }}>
+      {state.previous !== null ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, outgoingStyle]}>
+          <SvgXml
+            xml={ART[state.previous].xml}
+            width={resolvedWidth}
+            height={resolvedHeight}
+          />
+        </Animated.View>
+      ) : null}
+
+      <Animated.View style={incomingStyle}>
+        <SvgXml xml={ART[state.displayed].xml} width={resolvedWidth} height={resolvedHeight} />
+      </Animated.View>
+    </View>
+  );
 }
