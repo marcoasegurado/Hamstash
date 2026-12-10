@@ -255,13 +255,13 @@ Designs exist for the Repeat option (node `65:188`), the recurring list (`72:158
 
 Depends on Step 17.
 
-- [ ] Queue add, edit, and delete in AsyncStorage with client-generated IDs (UUID) and a timestamp
-- [ ] Queued items show a "Pending sync" mark in History, and Home numbers include them
-- [ ] Sync the queue in order on reconnect, app resume, and screen focus. Retry on failure, and stop and ask for login if the session expired
-- [ ] Conflict rule: last write wins. An edit to a row deleted elsewhere is dropped with a short message
-- [ ] Never share the queue between accounts. Warn on logout if items are unsynced, then clear it
-- [ ] Recurring generation (Step 22) only runs online
-      **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once.
+- [x] Queue add, edit, and delete in AsyncStorage with client-generated IDs (UUID) and a timestamp
+- [x] Queued items show a "Pending sync" mark in History, and Home numbers include them
+- [x] Sync the queue in order on reconnect, app resume, and screen focus. Retry on failure, and stop and ask for login if the session expired
+- [x] Conflict rule: last write wins. An edit to a row deleted elsewhere is dropped with a short message
+- [x] Never share the queue between accounts. Warn on logout if items are unsynced, then clear it
+- [x] Recurring generation (Step 22) only runs online
+      **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once. ✅
 
 ## Step 24 — Larder redesign: theme, Home v3 and bottom nav
 
