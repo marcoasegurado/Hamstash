@@ -19,14 +19,15 @@ type SavedToastProps = {
 };
 
 /**
- * The "transaction saved" slip (Figma node 119:464). It sits above the bottom
- * navigation after a save and stays until the provider dismisses it.
+ * The "transaction saved" slip (Figma node 119:464). It drops in below the
+ * status bar after a save and stays until the provider dismisses it.
  */
 export function SavedToast({ type, title, detail, amount, onUndo, visible }: SavedToastProps) {
   const { distance, duration } = useMotion();
   const progress = useSharedValue(0);
   const accent = type === 'expense' ? colors.moneyOut : colors.moss;
-  const travel = distance(8);
+  // Negative travel: the slip starts slightly above and drops into place.
+  const travel = -distance(8);
 
   useEffect(() => {
     progress.value = withTiming(visible ? 1 : 0, {

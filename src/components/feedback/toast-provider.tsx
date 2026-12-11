@@ -36,8 +36,9 @@ const VISIBLE_MS = MOTION.toastVisible;
 const EXIT_MS = MOTION.toastExit;
 
 /**
- * Hosts the v3 saved-toast above the bottom navigation. It lives in the root
- * layout so the toast survives the trip back from the add-transaction screen.
+ * Hosts the v3 saved-toast below the status bar at the top of the screen. It
+ * lives in the root layout so the toast survives the trip back from the
+ * add-transaction screen.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -81,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
       {toast ? (
         <View
-          style={[styles.host, { bottom: insets.bottom + 76 }]}
+          style={[styles.host, { top: insets.top + 12 }]}
           pointerEvents={isVisible ? 'box-none' : 'none'}>
           <SavedToast
             type={toast.type}
