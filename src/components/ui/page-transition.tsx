@@ -25,6 +25,7 @@ type PageTransitionProps = {
 export function PageTransition({ children, style, offset = MOTION.pageOffset }: PageTransitionProps) {
   const { duration, distance } = useMotion();
   const progress = useSharedValue(0);
+  const travel = distance(offset);
 
   useEffect(() => {
     progress.value = withTiming(1, {
@@ -35,7 +36,7 @@ export function PageTransition({ children, style, offset = MOTION.pageOffset }: 
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateX: (1 - progress.value) * distance(offset) }],
+    transform: [{ translateX: (1 - progress.value) * travel }],
   }));
 
   return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;

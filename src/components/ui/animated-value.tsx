@@ -42,6 +42,7 @@ export function AnimatedValue<T extends string | number>({
     previous: null,
   });
   const progress = useSharedValue(1);
+  const travel = distance(offset);
 
   const clearPrevious = useCallback(() => {
     setState((current) =>
@@ -65,12 +66,12 @@ export function AnimatedValue<T extends string | number>({
 
   const incomingStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * distance(offset) }],
+    transform: [{ translateY: (1 - progress.value) * travel }],
   }));
 
   const outgoingStyle = useAnimatedStyle(() => ({
     opacity: 1 - progress.value,
-    transform: [{ translateY: -progress.value * distance(offset) }],
+    transform: [{ translateY: -progress.value * travel }],
   }));
 
   return (
