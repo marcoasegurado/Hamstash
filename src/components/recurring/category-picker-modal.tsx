@@ -1,7 +1,8 @@
 import { Ban, Check, X } from 'lucide-react-native';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/categories/category-icon';
+import { MotionSheet } from '@/components/ui/motion-sheet';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 import type { Category } from '@/types/models';
@@ -26,22 +27,14 @@ export function CategoryPickerModal({
   onClose,
 }: CategoryPickerModalProps) {
   return (
-    <Modal
+    <MotionSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          accessibilityLabel="Close the category picker"
-          onPress={onClose}
-        />
-
-        <View style={styles.card}>
-          <View style={styles.header}>
+      onClose={onClose}
+      variant="dialog"
+      backdropColor={colors.overlayStrong}
+      dismissLabel="Close the category picker">
+      <View style={styles.card}>
+        <View style={styles.header}>
             <Text style={styles.title}>Pick a category</Text>
             <PressableScale
               accessibilityRole="button"
@@ -107,21 +100,14 @@ export function CategoryPickerModal({
             ) : null}
           </ScrollView>
         </View>
-      </View>
-    </Modal>
+    </MotionSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    backgroundColor: colors.overlayStrong,
-  },
   card: {
-    width: '100%',
+    alignSelf: 'center',
+    width: '88%',
     maxHeight: '70%',
     padding: spacing.xl,
     backgroundColor: colors.white,

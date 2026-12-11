@@ -1,13 +1,13 @@
 import { Check, Lock, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MotionSheet } from '@/components/ui/motion-sheet';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { AuthResult } from '@/hooks/use-auth';
-import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import { colors, fonts, radii, spacing } from '@/theme';
 
@@ -26,7 +26,6 @@ export function ChangePasswordSheet({
   onSubmit,
 }: ChangePasswordSheetProps) {
   const insets = useSafeAreaInsets();
-  const keyboardHeight = useKeyboardHeight();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -76,22 +75,14 @@ export function ChangePasswordSheet({
   }
 
   return (
-    <Modal
+    <MotionSheet
       visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={resetAndClose}>
-      <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          accessibilityLabel="Close the change password form"
-          onPress={resetAndClose}
-        />
-
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
-          <View style={styles.handle} />
+      onClose={resetAndClose}
+      keyboardPadding
+      backdropColor={colors.overlay}
+      dismissLabel="Close the change password form"
+      contentStyle={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
+      <View style={styles.handle} />
 
           <View style={styles.titleRow}>
             <Text style={styles.title}>Change password</Text>
@@ -184,18 +175,11 @@ export function ChangePasswordSheet({
               rightIcon={<Check size={18} color={colors.white} strokeWidth={2.5} />}
             />
           </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </MotionSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.overlay,
-  },
   sheet: {
     maxHeight: '92%',
     backgroundColor: colors.white,

@@ -22,9 +22,11 @@ import { MonthStepper } from '@/components/larder/month-stepper';
 import { PaperButton } from '@/components/larder/paper-button';
 import { Perforation } from '@/components/larder/perforation';
 import { AnimatedListItem } from '@/components/ui/animated-list-item';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAppResume } from '@/hooks/use-app-resume';
 import { useCategories } from '@/hooks/use-categories';
 import { useDataRefresh } from '@/hooks/use-data-refresh';
+import { useFlushOfflineQueue } from '@/hooks/use-offline-sync';
 import { useTransactionHistory } from '@/hooks/use-transaction-history';
 import { roundMoney } from '@/lib/allowance';
 import { formatLedgerDayHeading, formatMonthYear, parseDateOnly } from '@/lib/dates';
@@ -73,6 +75,7 @@ export default function HistoryScreen() {
   const { categories, refresh: refreshCategories } = useCategories();
   const { transactions, isLoading, isOffline, error, refetch, deleteTransaction } =
     useTransactionHistory(month);
+  const flushQueue = useFlushOfflineQueue();
 
   const categoryById = useMemo(() => {
     const map = new Map<string, Category>();
@@ -143,17 +146,21 @@ export default function HistoryScreen() {
         return () => setIsFocused(false);
       }
 
-      void refetch();
+      // A save made offline is sent as soon as this screen is opened again.
+      void flushQueue({ announce: false }).then(() => {
+        void refetch();
+      });
       // Categories can be created from the Add transaction screen.
       void refreshCategories();
 
       return () => setIsFocused(false);
-    }, [refetch, refreshCategories]),
+    }, [flushQueue, refetch, refreshCategories]),
   );
 
   const refreshAll = useCallback(async () => {
+    await flushQueue({ announce: false });
     await Promise.all([refetch(), refreshCategories()]);
-  }, [refetch, refreshCategories]);
+  }, [flushQueue, refetch, refreshCategories]);
 
   // Retry when the app returns to the foreground, e.g. after airplane mode.
   useAppResume(() => {
@@ -208,7 +215,7 @@ export default function HistoryScreen() {
   const bannerText = rowError ?? (transactions.length > 0 ? error : null);
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <View
         pointerEvents="none"
         style={[styles.marginLeft, { top: insets.top + 12 }]}
@@ -374,7 +381,7 @@ export default function HistoryScreen() {
       )}
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 

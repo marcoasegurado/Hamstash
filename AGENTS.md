@@ -162,6 +162,7 @@ All tables have `id uuid primary key default gen_random_uuid()`, `user_id uuid n
 - Money uses the full form `₱1,250.00` everywhere, except the Home Income / Expenses summary cards, which use the compact form `₱2,000`.
 - Never allow zero or negative amounts. Validate every form and show friendly error messages.
 - **Recurring transactions:** a weekly or monthly schedule creates one transaction per occurrence, including missed ones, exactly once. Pausing stops future occurrences; deleting a schedule keeps the transactions it already created (their repeat link is cleared). Recurring generation only runs online and also runs after login and on app resume.
+- **Offline writes (v2 stage 2):** an add, edit, or delete made without a connection is queued on the phone per account (AsyncStorage) and replayed oldest-first once the app is online again. Queued rows show a `PENDING` stamp in History and Home, and Home totals include them. Last write wins; an edit to a row deleted elsewhere is dropped with a short message. The queue never mixes accounts, and signing out warns first and then clears it. Repeat schedules still need a connection.
 
 ## 7. Code conventions
  

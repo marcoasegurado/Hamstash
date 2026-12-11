@@ -3,8 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { notifyDataChanged } from '@/lib/data-events';
 import { monthKey, monthRange } from '@/lib/dates';
 import { CACHE_KEYS, isNetworkFailure, readCache, writeCache } from '@/lib/offline-cache';
+import {
+  applyQueue,
+  findQueuedEntry,
+  queueDelete,
+  readQueue,
+} from '@/lib/offline-queue';
 import { supabase } from '@/lib/supabase';
-import type { Transaction } from '@/types/models';
+import type { DisplayTransaction, Transaction } from '@/types/models';
 
 import { useAuth } from './use-auth';
 
@@ -45,7 +51,7 @@ export type DeleteResult = {
 };
 
 type UseTransactionHistoryResult = {
-  transactions: Transaction[];
+  transactions: DisplayTransaction[];
   isLoading: boolean;
   isDeleting: boolean;
   /** True when the list on screen comes from the offline cache. */
@@ -64,7 +70,7 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
   const { from, to } = monthRange(month);
   const key = monthKey(month);
 
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactions, setTransactions] = useState<DisplayTransaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
@@ -85,10 +91,13 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
 
       const cache = await readCache<HistoryCache>(userId, CACHE_KEYS.history);
       const cached = cache?.[key] ?? null;
+      // Changes saved offline are merged into whatever list is on screen.
+      const queued = await readQueue(userId);
+      const range = { from, to };
 
       if (!silent) {
         // Show the saved month immediately; the fetch below replaces it.
-        setTransactions(cached ?? []);
+        setTransactions(cached ? applyQueue(cached, queued, userId, range) : []);
         setIsLoading(Boolean(!cached));
       }
 
@@ -106,7 +115,7 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
         console.warn('Loading history failed:', selectError.message);
 
         if (offline) {
-          if (cached) setTransactions(cached);
+          if (cached) setTransactions(applyQueue(cached, queued, userId, range));
           setError(null);
         } else {
           setError(LOAD_ERROR);
@@ -118,7 +127,7 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
       }
 
       const rows = data ?? [];
-      setTransactions(rows);
+      setTransactions(applyQueue(rows, queued, userId, range));
       setIsOffline(false);
       setIsLoading(false);
 
@@ -142,14 +151,35 @@ export function useTransactionHistory(month: Date): UseTransactionHistoryResult 
       }
 
       setIsDeleting(true);
+
+      // An entry waiting in the queue is removed there; anything already on the
+      // server gets a real delete (or a queued one when the phone is offline).
+      const queued = await findQueuedEntry(userId, id);
+      if (queued) {
+        await queueDelete(userId, id);
+        setIsDeleting(false);
+        setTransactions((current) => current.filter((item) => item.id !== id));
+        notifyDataChanged();
+        return { error: null };
+      }
+
       const { error: deleteError } = await supabase
         .from('transactions')
         .delete()
         .eq('id', id)
         .eq('user_id', userId);
+
       setIsDeleting(false);
 
       if (deleteError) {
+        if (isNetworkFailure(deleteError)) {
+          // Offline: remember the delete and send it with the next sync.
+          await queueDelete(userId, id);
+          setTransactions((current) => current.filter((item) => item.id !== id));
+          notifyDataChanged();
+          return { error: null };
+        }
+
         console.warn('Deleting the transaction failed:', deleteError.message);
         return { error: DELETE_ERROR };
       }

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { SeedSlot } from '@/lib/larder';
 import { colors } from '@/theme';
@@ -52,22 +53,33 @@ export function HullShape({ size = 24 }: ShapeProps) {
 
 /** 40 slots max: full seeds first, then hollow hulls, with a hand-placed feel. */
 export function SeedTray({ slots }: { slots: SeedSlot[] }) {
-  return (
-    <View style={styles.tray}>
-      {slots.map((slot, index) => {
-        // Deterministic little rotations keep a 40-symbol grid from looking printed.
-        const rotation = ((index * 37) % 9) - 4;
-        const lift = ((index * 53) % 5) - 2;
+  // Only the composition matters: changing one seed for one hull re-draws the
+  // tray, while a re-render with the same seeds stays perfectly still.
+  const signature = slots.map((slot) => (slot === 'seed' ? '1' : '0')).join('');
 
-        return (
-          <View key={index} style={styles.cell}>
-            <View style={{ transform: [{ rotate: `${rotation}deg` }, { translateY: lift }] }}>
-              {slot === 'seed' ? <SeedShape /> : <HullShape />}
-            </View>
-          </View>
-        );
-      })}
-    </View>
+  return (
+    <AnimatedValue
+      value={signature}
+      containerStyle={styles.tray}
+      style={styles.trayLayer}>
+      {(key) => (
+        <>
+          {key.split('').map((slot, index) => {
+            // Deterministic little rotations keep a 40-symbol grid from looking printed.
+            const rotation = ((index * 37) % 9) - 4;
+            const lift = ((index * 53) % 5) - 2;
+
+            return (
+              <View key={index} style={styles.cell}>
+                <View style={{ transform: [{ rotate: `${rotation}deg` }, { translateY: lift }] }}>
+                  {slot === '1' ? <SeedShape /> : <HullShape />}
+                </View>
+              </View>
+            );
+          })}
+        </>
+      )}
+    </AnimatedValue>
   );
 }
 
@@ -112,6 +124,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginTop: 12,
+  },
+  trayLayer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
   },
   cell: {
     width: '12.5%',

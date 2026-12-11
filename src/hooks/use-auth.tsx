@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { clearOtherUsersCache, clearUserCache } from '@/lib/offline-cache';
+import { clearOtherUserQueues, clearUserQueue } from '@/lib/offline-queue';
 import { cancelAllReminders } from '@/lib/notifications';
 import { RECOVERY_REDIRECT_URL } from '@/lib/password-recovery';
 import { supabase } from '@/lib/supabase';
@@ -115,7 +116,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Saved data is per account: drop anything left behind by another user.
   useEffect(() => {
     const userId = session?.user.id;
-    if (userId) void clearOtherUsersCache(userId);
+    if (userId) {
+      void clearOtherUsersCache(userId);
+      void clearOtherUserQueues(userId);
+    }
   }, [session?.user.id]);
 
   const value = useMemo<AuthContextValue>(
@@ -170,7 +174,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Reminders name this account's allowance, so they must not outlive it.
         await cancelAllReminders();
         // Never leave another account's numbers on the phone.
-        if (userId) await clearUserCache(userId);
+        if (userId) {
+          await clearUserCache(userId);
+          await clearUserQueue(userId);
+        }
       },
       requestPasswordReset: async (usernameOrEmail) => {
         const identifier = usernameOrEmail.trim();

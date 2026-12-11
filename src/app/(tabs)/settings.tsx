@@ -14,11 +14,13 @@ import { SettingsAllowancePanel } from '@/components/settings/settings-allowance
 import { SettingsHeader } from '@/components/settings/settings-header';
 import { SettingsPreferenceRow } from '@/components/settings/settings-preference-row';
 import { SettingsSection } from '@/components/settings/settings-section';
+import { PageTransition } from '@/components/ui/page-transition';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { useAllowance } from '@/hooks/use-allowance';
 import { useAuth } from '@/hooks/use-auth';
 import { formatStampDate, parseDateOnly } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatters';
+import { countQueuedChanges } from '@/lib/offline-queue';
 import { colors, fonts } from '@/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -60,7 +62,30 @@ export default function SettingsScreen() {
     return result;
   }
 
-  function confirmLogout() {
+  async function confirmLogout() {
+    const userId = session?.user.id ?? null;
+    // Entries saved offline live only on this phone, so they must not be lost silently.
+    const queued = userId ? await countQueuedChanges(userId) : 0;
+
+    if (queued > 0) {
+      Alert.alert(
+        'Entries are still waiting to sync',
+        `${queued} ${queued === 1 ? 'change has' : 'changes have'} not reached the ledger yet. ` +
+          'Signing out now removes them from this phone.',
+        [
+          { text: 'Keep me signed in', style: 'cancel' },
+          {
+            text: 'Sign out anyway',
+            style: 'destructive',
+            onPress: () => {
+              void signOut();
+            },
+          },
+        ],
+      );
+      return;
+    }
+
     Alert.alert('Log out?', 'You can log back in anytime with your username and password.', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -74,7 +99,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       <View pointerEvents="none" style={[styles.marginLeft, { top: insets.top + 16 }]} />
       <View pointerEvents="none" style={[styles.marginRight, { top: insets.top + 16 }]} />
 
@@ -152,7 +177,9 @@ export default function SettingsScreen() {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Sign out of Hamstash"
-            onPress={confirmLogout}
+            onPress={() => {
+              void confirmLogout();
+            }}
             activeScale={0.98}
             activeOpacity={0.7}
             style={styles.signOut}>
@@ -180,7 +207,7 @@ export default function SettingsScreen() {
       />
 
       {isFocused ? <StatusBar style="dark" /> : null}
-    </View>
+    </PageTransition>
   );
 }
 

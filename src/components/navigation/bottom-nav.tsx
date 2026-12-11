@@ -7,11 +7,18 @@ import {
   SlidersHorizontal,
   type LucideIcon,
 } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AddSeedButton } from '@/components/larder/seed-tray';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { colors, fonts } from '@/theme';
+import { colors, DURATION, EASING, fonts } from '@/theme';
 
 type NavTab = {
   route: string;
@@ -26,6 +33,49 @@ const TABS: NavTab[] = [
   { route: 'categories', label: 'CATEGORIES', icon: LayoutGrid },
   { route: 'settings', label: 'SETTINGS', icon: SlidersHorizontal },
 ];
+
+type NavTabButtonProps = {
+  tab: NavTab;
+  isCurrent: boolean;
+  isActive: boolean;
+  onPress: () => void;
+};
+
+function NavTabButton({ tab, isCurrent, isActive, onPress }: NavTabButtonProps) {
+  const isReducedMotion = useReducedMotion();
+  const progress = useSharedValue(isActive ? 1 : 0);
+  const Icon = tab.icon;
+
+  useEffect(() => {
+    progress.value = withTiming(isActive ? 1 : 0, {
+      duration: isReducedMotion ? DURATION.feedback : DURATION.micro,
+      easing: EASING.move,
+    });
+  }, [isActive, isReducedMotion, progress]);
+
+  // The gold rule grows from its centre instead of popping on.
+  const markerStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scaleX: progress.value }],
+  }));
+
+  return (
+    <PressableScale
+      accessibilityRole="tab"
+      accessibilityLabel={tab.label}
+      accessibilityState={{ selected: isActive }}
+      onPress={onPress}
+      activeScale={0.94}
+      activeOpacity={0.85}
+      style={styles.tab}>
+      <Animated.View style={[styles.marker, markerStyle]} />
+      <Icon size={20} color={isActive ? colors.paper : colors.paperMuted} strokeWidth={1.6} />
+      <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
+        {tab.label}
+      </Text>
+    </PressableScale>
+  );
+}
 
 export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   // Hidden tabs keep the tab they were opened from highlighted.
@@ -43,14 +93,13 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
 
     const isCurrent = tab.route === currentRoute;
     const isActive = tab.route === activeRoute;
-    const Icon = tab.icon;
 
     return (
-      <PressableScale
+      <NavTabButton
         key={tab.route}
-        accessibilityRole="tab"
-        accessibilityLabel={tab.label}
-        accessibilityState={{ selected: isActive }}
+        tab={tab}
+        isCurrent={isCurrent}
+        isActive={isActive}
         onPress={() => {
           const event = emitter.emit({
             type: 'tabPress',
@@ -62,15 +111,7 @@ export function BottomNav({ state, emitter, navigateToTab, insets }: BottomTabBa
             navigateToTab(route.key);
           }
         }}
-        activeScale={0.94}
-        activeOpacity={0.85}
-        style={styles.tab}>
-        {isActive ? <View style={styles.marker} /> : null}
-        <Icon size={20} color={isActive ? colors.paper : colors.paperMuted} strokeWidth={1.6} />
-        <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
-          {tab.label}
-        </Text>
-      </PressableScale>
+      />
     );
   };
 

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Perforation } from '@/components/larder/perforation';
 import { Stamp } from '@/components/larder/stamp';
+import { MotionSheet } from '@/components/ui/motion-sheet';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { CategoryInput, CategoryMutationResult } from '@/hooks/use-categories';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -135,13 +135,13 @@ export function CategoryFormSheet({
   }
 
   return (
-    <Modal
+    <MotionSheet
       visible={visible}
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={onClose}>
-      <View style={[styles.root, { paddingBottom: keyboardHeight }]}>
-        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+      onClose={onClose}
+      variant="screen"
+      dismissLabel="Close the category editor"
+      contentStyle={[styles.root, { paddingBottom: keyboardHeight }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           <View style={styles.headerInner}>
             <View style={styles.topRow}>
               <Text style={styles.eyebrow} numberOfLines={1}>
@@ -356,8 +356,7 @@ export function CategoryFormSheet({
         </View>
 
         {visible ? <StatusBar style="dark" /> : null}
-      </View>
-    </Modal>
+    </MotionSheet>
   );
 }
 

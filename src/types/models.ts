@@ -9,5 +9,11 @@ export type RecurringTransaction =
 export type TransactionType = Transaction['type'];
 export type RecurringFrequency = RecurringTransaction['frequency'];
 
+/**
+ * A transaction as shown on screen. `pending` marks a change that is waiting in
+ * the offline queue (PLAN.md step 23) and has not reached Supabase yet.
+ */
+export type DisplayTransaction = Transaction & { pending?: boolean };
+
 /** The Add transaction Repeat field also offers "Never". */
 export type RepeatChoice = 'never' | RecurringFrequency;

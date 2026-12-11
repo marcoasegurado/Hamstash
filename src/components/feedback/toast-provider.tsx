@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SavedToast } from '@/components/feedback/saved-toast';
+import { MOTION } from '@/theme';
 import type { TransactionType } from '@/types/models';
 
 export type SavedToastPayload = {
@@ -29,10 +30,10 @@ type ToastContextValue = {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-/** How long the slip stays on screen (Figma: "about 4 seconds"). */
-const VISIBLE_MS = 4000;
+/** Toast recipe: 180 ms in, 2.2 s visible, 160 ms out. */
+const VISIBLE_MS = MOTION.toastVisible;
 /** Time for the fade/slide out before the slip unmounts. */
-const EXIT_MS = 200;
+const EXIT_MS = MOTION.toastExit;
 
 /**
  * Hosts the v3 saved-toast above the bottom navigation. It lives in the root

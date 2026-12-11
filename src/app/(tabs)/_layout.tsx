@@ -10,6 +10,9 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.paper },
+        // Same-level tab switches crossfade; the active tab marker carries the
+        // direction, so a horizontal slide would be noise.
+        animation: 'fade',
       }}
       tabBar={(props) => <BottomNav {...props} />}>
       <Tabs.Screen name="index" options={{ title: 'Home' }} />

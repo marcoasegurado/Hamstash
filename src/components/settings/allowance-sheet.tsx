@@ -1,22 +1,15 @@
 import { Wallet, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/transactions/date-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { MotionSheet } from '@/components/ui/motion-sheet';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import type { SaveAllowanceInput, SaveAllowanceResult } from '@/hooks/use-allowance';
-import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Allowance } from '@/types/models';
@@ -41,7 +34,6 @@ export function AllowanceSheet({
   onSubmit,
 }: AllowanceSheetProps) {
   const insets = useSafeAreaInsets();
-  const keyboardHeight = useKeyboardHeight();
 
   const [amount, setAmount] = useState('');
   const [receivedDate, setReceivedDate] = useState(() => new Date());
@@ -95,88 +87,78 @@ export function AllowanceSheet({
   }
 
   return (
-    <Modal
+    <MotionSheet
       visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={onClose}>
-      <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
+      onClose={onClose}
+      keyboardPadding
+      backdropColor={colors.overlay}
+      dismissLabel="Close the allowance form"
+      contentStyle={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
+      <View style={styles.handle} />
+
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>Allowance</Text>
+        <PressableScale
           accessibilityRole="button"
-          accessibilityLabel="Close the allowance form"
+          accessibilityLabel="Close"
+          hitSlop={8}
           onPress={onClose}
+          activeScale={0.97}
+          activeOpacity={0.7}
+          style={styles.close}>
+          <X size={18} color={colors.textMuted} strokeWidth={2.25} />
+        </PressableScale>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <Text style={styles.hint}>
+          Expenses from the received date count against this allowance. The next date powers
+          the days-to-go pill on Home.
+        </Text>
+
+        <Input
+          label="Allowance amount"
+          icon={Wallet}
+          value={amount}
+          onChangeText={(next) => {
+            setAmount(next);
+            setError(null);
+          }}
+          placeholder="e.g. 2000"
+          keyboardType="decimal-pad"
+          maxLength={12}
+          returnKeyType="done"
         />
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}>
-          <View style={styles.handle} />
+        <DateField
+          label="Received date"
+          value={receivedDate}
+          onPress={() => setOpenPicker('received')}
+        />
 
-          <View style={styles.titleRow}>
-            <Text style={styles.title}>Allowance</Text>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              hitSlop={8}
-              onPress={onClose}
-              activeScale={0.97}
-              activeOpacity={0.7}
-              style={styles.close}>
-              <X size={18} color={colors.textMuted} strokeWidth={2.25} />
-            </PressableScale>
-          </View>
+        <DateField
+          label="Next allowance date"
+          value={nextDate}
+          onPress={() => setOpenPicker('next')}
+        />
 
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}>
-            <Text style={styles.hint}>
-              Expenses from the received date count against this allowance. The next date powers
-              the days-to-go pill on Home.
-            </Text>
+        {error ? (
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
 
-            <Input
-              label="Allowance amount"
-              icon={Wallet}
-              value={amount}
-              onChangeText={(next) => {
-                setAmount(next);
-                setError(null);
-              }}
-              placeholder="e.g. 2000"
-              keyboardType="decimal-pad"
-              maxLength={12}
-              returnKeyType="done"
-            />
-
-            <DateField
-              label="Received date"
-              value={receivedDate}
-              onPress={() => setOpenPicker('received')}
-            />
-
-            <DateField
-              label="Next allowance date"
-              value={nextDate}
-              onPress={() => setOpenPicker('next')}
-            />
-
-            {error ? (
-              <Text style={styles.error} accessibilityLiveRegion="polite">
-                {error}
-              </Text>
-            ) : null}
-
-            <Button
-              label="Save allowance"
-              onPress={() => {
-                void handleSubmit();
-              }}
-              loading={isSaving}
-            />
-          </ScrollView>
-        </View>
-      </View>
+        <Button
+          label="Save allowance"
+          onPress={() => {
+            void handleSubmit();
+          }}
+          loading={isSaving}
+        />
+      </ScrollView>
 
       <TransactionDatePicker
         visible={openPicker === 'received'}
@@ -191,16 +173,11 @@ export function AllowanceSheet({
         onChange={setNextDate}
         onClose={() => setOpenPicker(null)}
       />
-    </Modal>
+    </MotionSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.overlay,
-  },
   sheet: {
     maxHeight: '92%',
     backgroundColor: colors.white,

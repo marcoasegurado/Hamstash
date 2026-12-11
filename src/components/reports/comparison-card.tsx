@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AnimatedValue } from '@/components/ui/animated-value';
 import { formatCurrency } from '@/lib/formatters';
 import type { ReportComparison } from '@/lib/reports';
 import { colors, fonts, radii, spacing } from '@/theme';
@@ -70,19 +71,27 @@ export function ComparisonCard({
             </View>
 
             <View style={styles.valueRow}>
-              <Text
-                style={[
-                  styles.value,
+              <AnimatedValue
+                value={
                   comparison.key === 'difference'
-                    ? comparison.current >= 0
-                      ? styles.valueGood
-                      : styles.valueBad
-                    : null,
-                ]}>
-                {comparison.key === 'difference'
-                  ? signed(comparison.current)
-                  : formatCurrency(comparison.current)}
-              </Text>
+                    ? signed(comparison.current)
+                    : formatCurrency(comparison.current)
+                }
+                style={styles.valueWrap}>
+                {(label) => (
+                  <Text
+                    style={[
+                      styles.value,
+                      comparison.key === 'difference'
+                        ? comparison.current >= 0
+                          ? styles.valueGood
+                          : styles.valueBad
+                        : null,
+                    ]}>
+                    {label}
+                  </Text>
+                )}
+              </AnimatedValue>
               <View style={styles.spacer} />
               <Text style={styles.previous}>
                 {previousMonthLabel}{' '}
@@ -218,6 +227,10 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 24,
     color: colors.text,
+  },
+  valueWrap: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   valueGood: {
     color: colors.income,

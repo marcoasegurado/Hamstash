@@ -199,6 +199,37 @@ Respect the user's "Reduce Motion" system setting.
 - Before adding a new animation, **check whether a shared component or constant already exists** and reuse it.
 - Match the existing code style, naming, and TypeScript conventions of the repo.
 
+### Motion tokens (source of truth)
+
+`src/theme/animation.ts` holds the values from the Figma *Motion Guidelines — The Larder* page:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `DURATION.feedback` | 120 ms | Press feedback |
+| `DURATION.micro` | 180 ms | Toggles, chips, selections |
+| `DURATION.standard` | 220 ms | Fades, amounts, lists, sheets |
+| `DURATION.navigation` | 260 ms | Page transitions |
+| `DURATION.expressive` | 360 ms | Mascot moods and deliberate beats |
+| `EASING.enter` | `cubic-bezier(0.22, 1, 0.36, 1)` | Decelerate into place |
+| `EASING.exit` | `cubic-bezier(0.4, 0, 1, 1)` | Accelerate away |
+| `EASING.move` | `cubic-bezier(0.2, 0, 0, 1)` | Travel and crossfades |
+
+Older aliases (`fast`, `normal`, `slow`, `progress`, `out`, `in`, `inOut`) still point at these values.
+
+### Shared motion primitives
+
+| Component / hook | Recipe |
+| --- | --- |
+| `PageTransition` | 260 ms fade with a 16 px horizontal slide; pages only |
+| `MotionSheet` | 220 ms enter with a 20–24 px rise and a 120 ms backdrop |
+| `AnimatedValue` | 220 ms crossfade + 6 px shift for financial values |
+| `AnimatedAmount` | Amount wrapper built on `AnimatedValue` |
+| `AnimatedListItem` | Staggered fade/slide for list rows (first 8 only) |
+| `PressableScale` | 120 ms press feedback, spring release |
+| `useMotion()` | Returns `duration()` / `distance()`; both fall back to 120 ms / 0 under reduced motion |
+
+Prefer these over new one-off animations.
+
 ---
 
 ## 10. Checklist before finishing any animation task

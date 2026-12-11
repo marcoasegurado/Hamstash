@@ -15,6 +15,7 @@ import { MoodMascot } from '@/components/larder/mood-mascot';
 import { Perforation } from '@/components/larder/perforation';
 import { Stamp } from '@/components/larder/stamp';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { PageTransition } from '@/components/ui/page-transition';
 import { useAuth } from '@/hooks/use-auth';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useKeyboardVisibleField } from '@/hooks/use-keyboard-visible-field';
@@ -74,7 +75,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PageTransition style={styles.root}>
       {isFocused ? <StatusBar style="dark" /> : null}
 
       <View style={[styles.marginLine, styles.marginLeft]} pointerEvents="none" />
@@ -208,7 +209,7 @@ export default function LoginScreen() {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </PageTransition>
   );
 }
 

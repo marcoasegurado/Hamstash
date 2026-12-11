@@ -129,6 +129,7 @@ Figma: Settings `34:2`
 ## Step 12 — Animations and polish
 
 - [x] Count-up animation for the allowance amount
+- [x] 220 ms amount crossfade with a 6 px shift (replaces the count-up)
 - [x] Progress bar fill animation
 - [x] List items slide in
 - [x] Save-success animation (coin into the hamster's cheeks)
@@ -255,13 +256,13 @@ Designs exist for the Repeat option (node `65:188`), the recurring list (`72:158
 
 Depends on Step 17.
 
-- [ ] Queue add, edit, and delete in AsyncStorage with client-generated IDs (UUID) and a timestamp
-- [ ] Queued items show a "Pending sync" mark in History, and Home numbers include them
-- [ ] Sync the queue in order on reconnect, app resume, and screen focus. Retry on failure, and stop and ask for login if the session expired
-- [ ] Conflict rule: last write wins. An edit to a row deleted elsewhere is dropped with a short message
-- [ ] Never share the queue between accounts. Warn on logout if items are unsynced, then clear it
-- [ ] Recurring generation (Step 22) only runs online
-      **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once.
+- [x] Queue add, edit, and delete in AsyncStorage with client-generated IDs (UUID) and a timestamp
+- [x] Queued items show a "Pending sync" mark in History, and Home numbers include them
+- [x] Sync the queue in order on reconnect, app resume, and screen focus. Retry on failure, and stop and ask for login if the session expired
+- [x] Conflict rule: last write wins. An edit to a row deleted elsewhere is dropped with a short message
+- [x] Never share the queue between accounts. Warn on logout if items are unsynced, then clear it
+- [x] Recurring generation (Step 22) only runs online
+      **Done when:** in airplane mode add an expense, turn the network back on, and it appears in Supabase exactly once. ✅
 
 ## Step 24 — Larder redesign: theme, Home v3 and bottom nav
 
@@ -358,7 +359,7 @@ Figma: `119:464` (Toast / Transaction Saved) and the interaction kit at `119:515
 - [x] Root-level toast host above the bottom navigation (survives the trip back from the entry slip)
 - [x] 320 × 78 paper slip: flow accent bar, sage mascot field, LEDGER UPDATED eyebrow, title, category · day detail, signed amount
 - [x] Red accent for money out, moss for money in; UNDO outlined in the same accent
-- [x] Show for about 4 seconds with a soft fade/slide, reduced-motion friendly
+- [x] Show for 2.2 seconds with a 180 ms enter / 160 ms exit, reduced-motion friendly
 - [x] UNDO removes the entry it just created (repeat saves show no undo)
 - [x] Edit saves show "updated" without undo
       **Done when:** Saving from the entry slip lands back on the previous screen with the toast above the nav, and UNDO removes the new entry. ✅

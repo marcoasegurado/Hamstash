@@ -1,14 +1,15 @@
 import { Repeat2 } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PendingStamp } from '@/components/larder/pending-stamp';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { iconForCategory } from '@/lib/category-icons';
 import { formatCurrency } from '@/lib/formatters';
 import { colors, fonts } from '@/theme';
-import type { Category, Transaction } from '@/types/models';
+import type { Category, DisplayTransaction } from '@/types/models';
 
 type LedgerTransactionRowProps = {
-  transaction: Transaction;
+  transaction: DisplayTransaction;
   category: Category | null;
   /** e.g. "Food · Today" — History may pass a different second half. */
   subtitle: string;
@@ -51,6 +52,7 @@ export function LedgerTransactionRow({
           {transaction.recurring_id ? (
             <Repeat2 size={11} color={colors.inkMuted} strokeWidth={2} />
           ) : null}
+          {transaction.pending ? <PendingStamp /> : null}
         </View>
       </View>
 

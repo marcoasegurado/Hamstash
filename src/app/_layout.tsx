@@ -19,11 +19,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ReduceMotion, ReducedMotionConfig } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/feedback/toast-provider';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
+import { useOfflineSync } from '@/hooks/use-offline-sync';
 import { useRunDueRecurring } from '@/hooks/use-run-due-recurring';
 import { useSessionRefresh } from '@/hooks/use-session-refresh';
 import { configureNotifications } from '@/lib/notifications';
@@ -45,6 +47,8 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
+      {/* Layout animations obey the system Reduce Motion setting by default. */}
+      <ReducedMotionConfig mode={ReduceMotion.System} />
       <SafeAreaProvider>
         <AuthProvider>
           <RootNavigator />
@@ -74,6 +78,8 @@ function RootNavigator() {
   useSessionRefresh();
   // Create any recurring transactions that became due while the app was away.
   useRunDueRecurring();
+  // Send entries that were saved without a connection.
+  useOfflineSync();
 
   // Wait for the saved session before deciding where to send the user.
   useAuthRedirect(isReady);
@@ -95,13 +101,14 @@ function RootNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
-          animation: 'slide_from_right',
+          // Pages crossfade while their content slides 16px (PageTransition).
+          animation: 'fade',
         }}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen
           name="add-transaction"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          options={{ presentation: 'modal', animation: 'fade' }}
         />
       </Stack>
     </ToastProvider>

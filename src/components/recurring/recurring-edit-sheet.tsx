@@ -2,8 +2,6 @@ import { Ban, Check, ChevronDown, Trash, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   Alert,
-  Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,10 +15,10 @@ import { CategoryPickerModal } from '@/components/recurring/category-picker-moda
 import { DateField } from '@/components/transactions/date-field';
 import { TransactionDatePicker } from '@/components/transactions/date-picker';
 import { Button } from '@/components/ui/button';
+import { MotionSheet } from '@/components/ui/motion-sheet';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { RepeatField } from '@/components/ui/repeat-field';
 import type { RecurringInput } from '@/hooks/use-recurring-transactions';
-import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { parseDateOnly, toDateOnly } from '@/lib/dates';
 import { colors, fonts, radii, spacing } from '@/theme';
 import type { Category, RecurringFrequency, RecurringTransaction } from '@/types/models';
@@ -46,7 +44,6 @@ export function RecurringEditSheet({
   onDelete,
 }: RecurringEditSheetProps) {
   const insets = useSafeAreaInsets();
-  const keyboardHeight = useKeyboardHeight();
 
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -133,24 +130,16 @@ export function RecurringEditSheet({
 
   return (
     <>
-      <Modal
+      <MotionSheet
         visible={visible}
-        transparent
-        animationType="slide"
-        statusBarTranslucent
-        onRequestClose={onClose}>
-        <View style={[styles.backdrop, { paddingBottom: keyboardHeight }]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            accessibilityRole="button"
-            accessibilityLabel="Close the recurring edit sheet"
-            onPress={onClose}
-          />
-
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xxxl }]}>
-            <View style={styles.handleRow}>
-              <View style={styles.handle} />
-            </View>
+        onClose={onClose}
+        keyboardPadding
+        backdropColor={colors.overlayStrong}
+        dismissLabel="Close the recurring edit sheet"
+        contentStyle={[styles.sheet, { paddingBottom: insets.bottom + spacing.xxxl }]}>
+        <View style={styles.handleRow}>
+          <View style={styles.handle} />
+        </View>
 
             <View style={styles.header}>
               <Text style={styles.title}>Edit recurring</Text>
@@ -264,16 +253,14 @@ export function RecurringEditSheet({
                 />
               </View>
             </ScrollView>
-          </View>
-        </View>
+      </MotionSheet>
 
-        <TransactionDatePicker
-          visible={showDatePicker}
-          value={nextRunDate}
-          onChange={setNextRunDate}
-          onClose={() => setShowDatePicker(false)}
-        />
-      </Modal>
+      <TransactionDatePicker
+        visible={showDatePicker}
+        value={nextRunDate}
+        onChange={setNextRunDate}
+        onClose={() => setShowDatePicker(false)}
+      />
 
       <CategoryPickerModal
         visible={showCategoryPicker}
@@ -292,11 +279,6 @@ export function RecurringEditSheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.overlayStrong,
-  },
   sheet: {
     maxHeight: '92%',
     paddingTop: spacing.md,
